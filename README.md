@@ -160,6 +160,15 @@ agent-skills/
       assets/
       demo/
       scripts/
+    character-turnaround-sheet/
+      SKILL.md
+      references/
+      assets/
+    image-to-rigged-character/
+      SKILL.md
+      references/
+      assets/
+      scripts/
     test-playable-web-games/
       SKILL.md
   illustration/
@@ -430,11 +439,13 @@ Combat animation and combat skills that read and look like Diablo IV, measured a
 - `lightning-energy-skill-vfx` - a skill's effects as one language in Three.js: lightning that reaches out as a stepped leader, flares, holds and fades, one discharge at a time, with forks of forks and hair-fine branchlets; a storm-cloud orb with plasma-globe arcs that churns in place and carries its own torn black shadow; ground strikes that crawl along the stone's cracks; refraction-only air fronts, sparks, fractured debris and ink-negative impact frames, with a reusable module, a five-beat demo on a scanned CC0 floor and a blind-judged scorecard.
 - `water-crystal-skill-vfx` - a water and crystal skill's effects as one language in Three.js: clear water that bends and mirrors instead of glowing teal; a sphere-traced water orb whose drop modes, capillary rings and drifting warp deform it in place, with a crisp inverted horizon and a silver rim; beaded streams wound up out of tide pools, a lash that whips into a torn, lopsided splash crown, and analytic ripple rings and rain; quartz traced against its own planes (total internal reflection, a clamped dispersion fringe, fracture discs, a white-hot root glow and a climbing resonance band) that grows out of the water and shatters into splinters resting on the rock with real contact; flat mirror pools with a moon-glitter column on a tidal rock flat laid out from target images, with a reusable module, a five-beat demo on a scanned CC0 floor and a target-image scorecard.
 
-### Game development (25)
+### Game development (30)
 
 Playable Three.js and browser-game workflows. See the [game-development guide](agent-skills/game-development/README.md) for the skill-selection table and system boundaries.
 
 From the Tideworks driving game: [Image to 3D Character](agent-skills/game-development/image-to-3d-character/SKILL.md), [Procedural 3D Cars](agent-skills/game-development/model-procedural-3d-cars/SKILL.md), [Retro 3D Worlds](agent-skills/game-development/build-retrofuturistic-3d-worlds/SKILL.md).
+
+From the three.js course's character section: [Character Turnaround Sheet](agent-skills/game-development/character-turnaround-sheet/SKILL.md) (brief, mood board, sheet, front and back views) and [Image to Rigged Character](agent-skills/game-development/image-to-rigged-character/SKILL.md) (Tripo H3.5 vs Smart Mesh, rig, idle, walk and run in three.js).
 
 Foundation and world:
 - [`build-ultra-realistic-game-interiors`](agent-skills/game-development/build-ultra-realistic-game-interiors/SKILL.md), `build-isometric-arpg`, `author-game-levels`, `build-game-map-editor`, `build-game-camera-controls`, `build-mobile-threejs-games`

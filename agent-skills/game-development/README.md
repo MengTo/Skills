@@ -9,6 +9,8 @@ Start with the narrowest matching skill. Combine skills only when the task cross
 | Need | Start with |
 | --- | --- |
 | Turn an approved character image into a Tripo master, rig and grounded idle | [image-to-3d-character](image-to-3d-character/SKILL.md) |
+| Design an original character and make a clean turnaround sheet plus the front and back views image-to-3D needs | [character-turnaround-sheet](character-turnaround-sheet/SKILL.md) |
+| Choose generated (H3.5) vs Smart Mesh, rig, and play idle, walk and run with cross-fades in three.js | [image-to-rigged-character](image-to-rigged-character/SKILL.md) |
 | Model a procedural Three.js fleet from measured body sections | [model-procedural-3d-cars](model-procedural-3d-cars/SKILL.md) |
 | Build a retrofuturistic port or city around a playable driving route | [build-retrofuturistic-3d-worlds](build-retrofuturistic-3d-worlds/SKILL.md) |
 | Build a complete playable vertical slice | [`build-isometric-arpg`](build-isometric-arpg/SKILL.md) |

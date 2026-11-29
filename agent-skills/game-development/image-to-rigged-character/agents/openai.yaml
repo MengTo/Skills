@@ -1,0 +1,4 @@
+interface:
+  display_name: "Image to Rigged Character"
+  short_description: "Generated model vs Smart Mesh, rig, and idle/walk/run in three.js"
+  default_prompt: "Use $image-to-rigged-character. Turn my front and back views into a rigged character that idles, walks and runs in a three.js page, and tell me which Tripo route to use."

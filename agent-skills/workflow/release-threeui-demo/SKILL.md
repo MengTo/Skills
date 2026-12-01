@@ -1,6 +1,6 @@
 ---
 name: release-threeui-demo
-description: Release an interactive web project on ThreeUI with a direct HTML preview, a verified 4K60 MP4, three open-source technique skills, and platform-specific Fil drafts for X, Threads and LinkedIn.
+description: Release an interactive web project on ThreeUI with a direct HTML preview, a verified 4K60 MP4, open-source technique skills, and one Fil post with platform variants for X, Threads and LinkedIn.
 ---
 
 # Release a ThreeUI demo
@@ -13,7 +13,7 @@ Identify the build revision, the model the user actually used, the thing they bu
 
 For a draft-only rehearsal, prepare the build, skill folders, recording and captions locally. Save to Fil if requested. A request for social drafts alongside an authorized ThreeUI and GitHub release permits those named releases. Track pending URLs in the handoff and insert verified links before marking a caption ready.
 
-Track revision, model credit, master filename and hash, live preview URL, three skill URLs, Fil node and media IDs. If someone edits the project before release, check which recordings, skills and claims the change affects.
+Track revision, model credit, master filename and hash, live preview URL, the individual GitHub skill URLs, Fil node and media IDs. If someone edits the project before release, check which recordings, skills and claims the change affects.
 
 ## Record the project in 4K at 60 fps
 
@@ -26,11 +26,11 @@ Track revision, model credit, master filename and hash, live preview URL, three 
    python3 scripts/verify_master.py "/path/to/demo.mp4"
    ```
 
-## Create three technique skills
+## Publish the technique skills
 
-Choose three independently reusable techniques demonstrated by the build. For Studio Glass they were background refraction, the button-press shader and the lit Three.js workspace. Use the release's own techniques for another project. Keep the workflow skill separate from the three deliverables.
+Use the number and scope of skills requested for the release. Choose independently reusable techniques demonstrated by the build. For Studio Glass they were background refraction, the button-press shader and the lit Three.js workspace. Use the release's own techniques for another project. Keep the workflow skill separate from the project skills.
 
-For each technique, inspect the corresponding implementation, check the destination for an existing skill, and create or improve its skill folder. Give it a trigger, the implementation steps that affect the outcome, and a small reproducible check. A refraction check might drag the glass across a straight window mullion and inspect how the edge bends. Validate each skill and exercise its example. When publishing the skills is in scope, push them to the agreed skills repository and verify each of the **three folder URLs** against the published revision. Only then describe them as open source.
+For each technique, inspect the corresponding implementation, check the destination for an existing skill, and create or improve its skill folder. Give it a trigger, the implementation steps that affect the outcome, and a small reproducible check. A refraction check might drag the glass across a straight window mullion and inspect how the edge bends. Validate each skill and exercise its example. When publishing the skills is in scope, push them to the agreed skills repository and verify one public GitHub folder URL per skill against the published revision. Only then describe them as open source.
 
 ## Publish the interactive HTML on ThreeUI
 
@@ -41,14 +41,14 @@ For each technique, inspect the corresponding implementation, check the destinat
 
 ## Prepare the social post
 
-Use one Fil social-post node with three platform variants. Put the same verified MP4 on each. Each caption leads with the credited model, what was built and a visible result. Use the direct preview URL in the tweet itself. See [Fil upload, copy and readback](references/fil-posts.md) for the node format, platform edits and link counts.
+Use one Fil social-post node with three platform variants. Put the same verified MP4 on each. Each caption leads with the credited model, what was built and a visible result. If the release includes a public demo, include its verified preview URL when requested. See [Fil upload, copy and readback](references/fil-posts.md) for the node format, platform edits and link counts.
 
 | Platform | Caption and links |
 | --- | --- |
-| X | One post. Include the demo and all three named skill links in its main text. Shorten the prose to fit the platform counter. |
-| Threads | One shorter post. Include the demo and two skill links. Choose the pair that best explains the build, such as refraction and the room. |
-| LinkedIn | One professional post. Explain the model's role, one implementation decision and what the viewer can try. Include the demo and the relevant named skills. Include all three for a resource share. |
+| X | One post. Put the requested links to individual skills in the main caption. Shorten the prose to fit the platform counter. |
+| Threads | One post. Fit each requested skill link in the caption, using individual GitHub release downloads when folder URLs and copy exceed the limit. |
+| LinkedIn | One professional post. Explain the model's role, one implementation decision and what the viewer can try. Include the demo and the relevant named skills. Link every requested skill. |
 
-Save drafts unless the user asks to schedule or publish to named platforms. Verify each saved variant and its attachment in Fil. If a tweet is published, open the returned X status URL, check the account and post, and include that permalink in the release handoff. If the user supplies an existing tweet URL, verify and use that specific link where requested. Distinguish the demo URL shared *inside* the tweet from the permalink *to* the published tweet.
+Save drafts unless the user asks to schedule or publish to named platforms. For a scheduled release, use the same post node for every destination and verify one active delivery per account at the requested local time. Follow the rescheduling steps in the Fil reference. If a tweet is published, open the returned X status URL, check the account and post, and include that permalink in the release handoff. If the user supplies an existing tweet URL, verify and use that specific link where requested. Distinguish the demo URL shared *inside* the tweet from the permalink *to* the published tweet.
 
-Hand back the live preview, the 4K60 master or its receipt, the three skills and the Fil post link. State which platform drafts were saved and which posts were actually published.
+Hand back the live preview, the 4K60 master or its receipt, the individual skills and the shared Fil post link. State which platform drafts were saved and which posts were actually published.

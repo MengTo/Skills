@@ -30,7 +30,7 @@ const draft = {
 };
 ```
 
-Use full HTTPS URLs as plain text. The demo link should open the interactive HTML directly. Link each skill to its own published folder. Before saving the X version, use Fil's platform counter, which accounts for X's link shortening. When space is tight, shorten labels and keep a single concrete interaction. The Threads version can keep the interaction and two skills. For LinkedIn, explain a design or engineering choice that the video actually shows, then name the resources readers can use.
+Use full HTTPS URLs as plain text. When a demo link is requested, point it at the interactive HTML. For an open-source skill release, link each skill to its own public GitHub folder. Verify the published SKILL.md against the release copy. If full URLs exceed the platform limit, use short, descriptive individual ZIP downloads from the same GitHub release. Download and inspect each ZIP before using its link. Before saving the X version, use Fil's platform counter, which accounts for X's link shortening. When space is tight, shorten labels and keep a single concrete interaction. For Threads, measure the final caption with all URLs included. Keep the requested links and trim the copy to fit. For LinkedIn, explain a design or engineering choice that the video actually shows, then name the resources readers can use.
 
 For example, a LinkedIn caption about Studio Glass could open with “I used GPT 6.2 Astra to recreate a designer's desk in Three.js. Pull the blinds and the shadows on the desk move with them.” Follow with how the blinds shape the light shafts, then give the live preview and labeled skill URLs. Replace the model and mechanism with evidence from the current project.
 
@@ -39,3 +39,11 @@ For example, a LinkedIn caption about Studio Glass could open with “I used GPT
 Read the node again. Check the active platform overrides, single-post counts, exact demo URL, skill URL sets and matching `facet:asset/` ID on all three. Preview each platform in Fil when available. Confirm the MP4 plays through its intended end and the links are in the captions. If a second thread item was used in a previous draft, move its requested links into the main caption before removing that item. Preserve unrelated authored replies unless the user asks for a single-post conversion.
 
 Return Fil's actual viewer URL. A saved draft has no public X status URL. For an authorized publish, use the status URL Fil or X returns. If publishing times out, check whether the post already exists before sending it again.
+
+## Schedule one post across platforms
+
+1. Read the current post variants and list existing Fil automations. Reuse the shared post node and its existing media. For a consolidation, read each old draft and preserve the latest copy and attachment for its platform.
+2. Write one item in each requested platform variant. Keep the top-level item in sync with the selected platform. Read the node back and verify each caption, link, and video.
+3. Convert the requested local date and time using the user's time zone. Schedule one delivery per platform and account, pointing all deliveries at that same node ID. Reschedule an existing delivery in place when it already targets the shared node.
+4. When replacing separate drafts, pause their old deliveries first. Verify the new ones before removing your superseded deliveries and drafts. If a call times out, read the queue before retrying.
+5. Return the shared post viewer link, local time and destination accounts. Confirm that the queue has exactly one enabled delivery per requested account and none at the superseded time.

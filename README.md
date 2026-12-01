@@ -443,6 +443,8 @@ Combat animation and combat skills that read and look like Diablo IV, measured a
 
 Playable Three.js and browser-game workflows. See the [game-development guide](agent-skills/game-development/README.md) for the skill-selection table and system boundaries.
 
+From Bellwater Post Town: [3D structures](agent-skills/game-development/site-3d-game-structures/SKILL.md), [Glass game UI](agent-skills/game-development/design-glass-game-hud/SKILL.md), [Game sound effects](agent-skills/game-development/author-game-foley/SKILL.md), [3D landscape textures](agent-skills/game-development/texture-3d-game-landscapes/SKILL.md), [3D build animation](agent-skills/game-development/animate-3d-construction/SKILL.md).
+
 From the Tideworks driving game: [Image to 3D Character](agent-skills/game-development/image-to-3d-character/SKILL.md), [Procedural 3D Cars](agent-skills/game-development/model-procedural-3d-cars/SKILL.md), [Retro 3D Worlds](agent-skills/game-development/build-retrofuturistic-3d-worlds/SKILL.md).
 
 From the three.js course's character section: [Character Turnaround Sheet](agent-skills/game-development/character-turnaround-sheet/SKILL.md) (brief, mood board, sheet, front and back views) and [Image to Rigged Character](agent-skills/game-development/image-to-rigged-character/SKILL.md) (Tripo H3.5 vs Smart Mesh, rig, idle, walk and run in three.js).

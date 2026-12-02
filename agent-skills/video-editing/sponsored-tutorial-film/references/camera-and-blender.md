@@ -22,6 +22,7 @@
 | Round 2 | on his "Push T12 further first": Vision measures showed his real head moves 2.5× more than T12. Rendered in **his real 28 Oct room with no matte** | the real room beat every composite by about 0.9 (6.05 vs 5.15; his real footage 9.15). Composites top out near 5: the face looks pasted on and the light disagrees |
 | Round 3 | a **hands-and-glances motion prompt** on the Andon calm twin: hands at chest height, side glances, shoulders that turn with the head; skin graded to his | **R3B 7.0** (the natural-motion webinar look 6.95, his real footage 8.5) |
 | Pick | "R3B, one pass": all 16 lines on R3B, $8.60; then "Yes, re-run both" for two lines, $1.00 | MA6's second take kept (wide mouth on 13 % of frames vs 18 %; his own 12 %). A re-run with the same audio and prompt gives nearly the same take: to change a line, change the prompt or the twin |
+| v8 (2 Dec) | C6 re-voiced: a new R3B clip from its new audio, $1.35 | a clip is tied to its wav: a re-voiced camera line always needs a new clip. Make it only from the final audio (a first clip on audio with a wrong word was wasted, $1.30) |
 
 What did nothing: a "lips never round into 'oo'" prompt (the "oo" follows the sound, and his real mouth rounds on
 those words too), and `motion_expressiveness: "less"` on a trained look (default on Turbo was better).

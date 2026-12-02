@@ -18,6 +18,13 @@ contradicts an old rule, the old rule is updated here and in `SKILL.md`.
 | Voice first | start speaking in the first second, no silent cold open (from the Astra film) | 19 Nov |
 | Script voice | grade five, talking to a friend, a few fillers, vary the "so" | 21 to 25 Nov |
 | Be concise | short answers, answer first | 4 Nov |
+| Highlights | "come on, please review all highlights and do them properly!!", "make every highlight an even, equal gap on all four sides … one gap value everywhere" | 2 Dec |
+| UI at 4K | "ui should be in 4k" | 2 Dec |
+| No running captions | "we don't need captions for everything i say right?" | 2 Dec |
+| Sound | "you're supposed to use earshot skill" (the skill's rules, not only its recordings) | 1 to 2 Dec |
+| The brief | "make sure everything follow their brief" (only the claims it allows) | 2 Dec |
+| The sponsor's product | "Base Code as an HTML demo of the real app, as accurately as possible", from the real session on his account | 2 Dec |
+| Stop line | stop at the weekly usage limit he names (95 % for this film), with a hand-over | 1 Dec |
 
 ## 26 Nov: the plan
 
@@ -122,6 +129,12 @@ a blueprint; five steps plus a 5-minute sponsor block (later 7 with the device c
 - Chapter e (8:38): "Issue with the selection, the highlight. I don't know why it's highlighting the TV." (it should
   frame the AC card's wind-direction controls)
 - e-hm5 (about 9:10 to 9:25): "Issue with text animation." (his robot note drawn over an agent row)
+- **Came of it** (2 Dec): a film-wide audit of every ring, callout, outline, highlight frame and chip at 0.25 s steps
+  and a look at all 302 targets; one logo-pill standard in all four kits; frames pulled inside the windows that clip
+  them (fixes in 26 scenes); browser outlines mapped through the window as drawn; the bubble glass leading its words in
+  all three kits (113 bubbles); every rule beside a list 28 px clear; e-hm3's frame exactly round the two
+  wind-direction controls. Before and after stills of his three examples for him. Later that day his draft 9 notes asked
+  for more (below).
 
 ### Stray frames (handled by a stray-frames session)
 
@@ -136,8 +149,10 @@ a blueprint; five steps plus a 5-minute sponsor block (later 7 with the device c
 
 - d-gh1 (about 6:12): "We have some sound effects issues, like this one … kind of off, kind of synthetic." "make sure
   to redo all the sound effects using Earshot skill."
+- **Came of it**: v8 (every sound an earshot recording), then on his draft 9 notes v9 by the skill's rules
+  (`sound.md`).
 
-### The hands-on first build, chapter d (script v8, in progress)
+### The hands-on first build, chapter d (script v8, voiced 2 Dec)
 
 - On d-c4, the first prompt ("Build a polished Mac lighting app…"): "I'm pretty sure my first prompt is not that. I'm
   pretty sure this prompt is not going to give you the result that we see here. I think it's important for the prompt
@@ -159,12 +174,13 @@ a blueprint; five steps plus a 5-minute sponsor block (later 7 with the device c
   Fable 5.2 medium as a coordinator. … I show a really strong reference. I use DreamLoop to make it super realistic …
   creating a loop with a target image, using Seedream 5.5, 5.0 Pro … it's self-verified … And then I also set a score
   and I asked for a score of 8 out of 10." "And I set the goal and I ask it to work for three to six hours." (Two words
-  were unclear in his dictation, the coordinator model's name and "the ___ file". Confirm them with him.)
+  were unclear in his dictation, the coordinator model's name and "the ___ file". The v8 draft he approved names the
+  coordinator as Fable 5.2 at medium.)
 - On GH1's Plugins page: "show a little where the plugins are, in the top right, top left. You click on it, it goes to
   the plugin, you search for it. You find the GitHub plugin, for example, and you can search for the skills. You can
   also mention that this is my repo of skills. These are the skills that I use."
 
-### Interludes between steps (script v8, in progress)
+### Interludes between steps (script v8, voiced 2 Dec as T4 and T7)
 
 - After e-t4's "step 2 done": "when I'm happy with the result or stage that I'm in, I commit and push it to the GitHub
   repo again. And then here, at any point, I can work with a team with Base Code in GitHub, or I can open source it or
@@ -184,15 +200,51 @@ a blueprint; five steps plus a 5-minute sponsor block (later 7 with the device c
 - "create a skill for everything, the whole video workflow that we use to create this … the whole styling, the whole
   scenes and composition of the video, and all the notes that I have done, the direction, and the results. And also
   reference the other skills that I use in video-editing skills. push to my github"
+- 3 Dec: "did you create a skill for the entire workflow from start to finish for this one? And if so, please update
+  it with the latest polish and changes to the workflow." **Came of it**: this version (drafts 8 and 9, round 6, the
+  highlight rule and its tool, labels, the earshot rules, the real sponsor session and the drawn product, strict
+  renders and the strays scan).
 
-## Open with him at the time of writing (2 Dec)
+## 2 Dec: draft 8, script v8, the sound redo
 
-- Draft 8: the strays and backdrop re-renders, the highlights round and the earshot sound redo, then the mix.
-- Script v8: chapter d's first prompt and hands-on build (Mac, web, iOS), and the interludes; then voice, build,
-  render.
-- The sponsor block needs sponsor access on his repo, the Dinner change built and merged with a real teammate, and
-  both pull requests captured. Until then it stays honest and capped.
-- Missing real material: GitHub captures at 200 % zoom, real HomePod footage, the macOS menu bar with the app's
-  icon, a garage-door take, a site that blocks headless capture.
-- The new sponsor lines and the 26-minute length need the sponsor's yes before release.
+- "Yes, voice them" for the v8 lines (`script-v8-draft.md`). **Came of it**: C4, C6, GH1, T4 and T7 voiced and the five
+  scenes rebuilt from real records only; the film 27:33.9; C6's new twin clip.
+- On the sound redo (v8, every sound an earshot recording): "did you fix the sound??", "the soundfx. you're supposed to
+  use earshot skill". **Came of it**: v9 by the skill's own rules, 32 sounds and the room (`sound.md`).
+- Draft 8's stray frames: **came of it** `strays.mjs --scan` for every render before its mix, `--strict` renders, and
+  the code causes fixed (`engine.md` §3).
+
+## 2 Dec: notes on draft 9
+
+- Highlights: "come on, please review all highlights and do them properly!!"; at 0:41 "still not highlighted
+  properly, be consistent with spacing"; "make every highlight an even, equal gap on all four sides … one gap value
+  everywhere"; at 6:19 the ring below and left of Plugins with the pointer over it; at 6:22 the search field's outline
+  larger than the field and off it. A click ring "shown only during the click". **Came of it**: the highlight rule
+  (`styling.md` §6) in every kit, drawn as an inset shadow inside the target's own parent; `tools/highlights.mjs`
+  (every highlight measured; exit 0 = clean; picture targets read with Apple Vision from 3 Dec).
+- At 0:28: "ui should be in 4k". **Came of it**: UI captured at 2 to 4×, drawn UI painted at the render's scale.
+- At 6:39: "we don't need captions for everything i say right?" **Came of it**: no running captions anywhere; labels of
+  1 to 4 words naming what is on screen.
+- "make sure everything follow their brief". **Came of it**: every sponsor sentence checked against the brief's
+  allowed claims; the sponsor's demo repo named as what it is, never as his.
+- "Base Code as an HTML demo of the real app, as accurately as possible". He OK'd running the real flow on his own
+  account; the teammate would not type the requests, so they were typed from his account in the teammate's words ("you
+  do it for him"). **Came of it**: the real session (request, fix, pull request, his review, the update, the check,
+  the merge), written down and captured; `bc-app.js`; the v9 lines that say who typed what.
+- **Came of it, overall**: fix round 6 by three helpers (chapter e and chapters f–h checked clean; a–d and i–l edited,
+  checks unfinished), stopped at his 95 % weekly limit with a hand-over.
+
+## Open with him at the time of writing (3 Dec)
+
+- Finish fix round 6 (a–d checks, i–l and the drawn Base Code scenes), then draft 10 on his "render" (about $2.50 to
+  $3), the strays scan, the mix and blind round 7.
+- Script v9's lines (who typed the teammate's requests, "at phone size") need his OK, then the sponsor's yes, then the
+  voice and a new twin clip for the one camera line among them.
+- V4 says "Approve. Merge." but he can't approve his own pull request: keep the words over the merge, or re-voice?
+- Missing real material: footage of the real HomePod mini, a photo of the teammate (with their OK), a Seedream 5.5
+  transparent PNG, a /goal row and a record of the three to six hours, a native iPhone build, a take of a lamp dragged
+  and dimmed, the macOS menu bar with the app's icon, a few tool logos, the speaker's card going offline, his 16 Oct
+  screen recording of the crawling shadows.
+- The new sponsor lines and the 27-minute length need the sponsor's yes before release.
+- Delete old drafts from Downloads once the new one is verified?
 - Pronunciation: "fal" heard as "Fall".

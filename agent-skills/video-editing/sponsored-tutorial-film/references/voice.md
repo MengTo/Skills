@@ -50,6 +50,13 @@ Gaps: 0.35 s between paragraphs and 0.90 s at chapter breaks. The film ends 1.2 
 **Takes log**: `voice/logs/v7-takes.jsonl`. v7's 29 new takes passed pace, head and tail, silence and word checks, for
 9,683 characters, inside the plan.
 
+**A re-voice after his notes** (v8, 2 Dec): voice only after his OK of the new lines ("Yes, voice them"). Five
+paragraphs, two takes each; C6 was voiced twice to change one word ("my" to "the": the skill it names is someone
+else's). The film went from 26:12.6 to 27:33.9, the words were re-timed on the new voice (`realign_words.py --write`:
+none under 40 ms, none inside a pause), and every scene after the new lines moved with its words. **A re-voiced
+`[CAM]` line needs a new twin clip** from its new `cam/KEY.wav` (C6: $1.35 on Avatar 6 Turbo; a first clip made on the
+audio with the wrong word, $1.30, was not used). Rebuild `judge/scenes.tsv` and the sound cues on the new times.
+
 ## 4. Word re-timing (`voice/realign_words.py`, 1 Dec)
 
 The first `words.js` took whisper's segment-split offsets, which had three faults:

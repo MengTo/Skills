@@ -23,6 +23,14 @@ Portable by default. Each skill should work for any user, repo, or workspace unl
 
 Browse [all runnable demos and recreation prompts](DEMOS.md).
 
+## Image-to-code landing pages
+
+The three skills behind my latest landing pages: design each page as an image first, build it to match, and keep the AI slop out.
+
+1. [Image to Code](agent-skills/web-design/image-to-code/SKILL.md) — Generate the page's design as images first, study them, then build the site to match them closely.
+2. [No AI Design Slop](agent-skills/ui/no-ai-design-slop/SKILL.md) — Catch and remove generic AI design defaults while you build, revise or review a page.
+3. [3D Sky Background](agent-skills/3d/3d-sky-background/SKILL.md) — Build a camera-correct sky with horizon haze, aligned sunlight and lighting that holds from day to night.
+
 ## Saltmere interaction skills
 
 1. [Hover Particle Dissolve](agent-skills/3d/hover-particle-dissolve/SKILL.md) — Brush grains off an actual model surface and let them settle back into its silhouette.
@@ -305,7 +313,7 @@ Conventions:
 
 ## Current library
 
-This snapshot contains **242 skills** across ten categories.
+This snapshot contains **243 skills** across ten categories.
 
 Use `find agent-skills -name SKILL.md | sort` for the source of truth.
 
@@ -468,8 +476,9 @@ Assets, performance, QA, and release:
 
 Demo: [`game-dev-character-model`](agent-skills/game-development/game-dev-character-model/demo/index.html) - a concept image, the A-pose before/after and the four check views of an original heroine.
 
-### Web design (105)
+### Web design (106)
 
+- [Image to Code](agent-skills/web-design/image-to-code/SKILL.md) — Generate the page's design as images first, study them, then build the site to match them closely.
 - [Gradient Border Flashlight](agent-skills/web-design/gradient-border-flashlight/SKILL.md) — Carry one soft pointer light across surfaces and adjacent gradient borders.
 - [Scroll Mesh Survey](agent-skills/web-design/scroll-mesh-survey/SKILL.md) — Sweep a reversible topology band over a living form.
 - [Sylva Field Guide Layout](agent-skills/web-design/sylva-field-guide-layout/SKILL.md) — Align field-guide typography, rules and figure captions.

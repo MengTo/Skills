@@ -2,6 +2,10 @@
 
 These are portable AgentSkills focused on **web design** (motion, 3D, UI styling, interactive embeds).
 
+## Image-first pages
+
+- [Image to Code](image-to-code/SKILL.md) · Generate the page's design as images first, study them, then build the site to match them closely.
+
 ## Folvra studio techniques
 
 - [Animated drawing backgrounds](animate-ink-landscapes/SKILL.md) · Draw a landscape in rough ink passes before the wash settles into the page.

@@ -317,7 +317,9 @@ This snapshot contains **243 skills** across ten categories.
 
 Use `find agent-skills -name SKILL.md | sort` for the source of truth.
 
-### 3D rendering (30)
+### 3D rendering (31)
+
+- [Rig Modular Characters](agent-skills/3d/rig-modular-characters/SKILL.md) — Turn character art into an armored rig with separate hair, checked motion and a native 4K review.
 
 - [Hover Particle Dissolve](agent-skills/3d/hover-particle-dissolve/SKILL.md) — Brush grains off an actual model surface and let them settle back into its silhouette.
 - [3D Feature Objects](agent-skills/3d/3d-feature-objects/SKILL.md) — Model and light a shelf of instruments that turn independently on hover.

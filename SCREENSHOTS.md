@@ -2,7 +2,7 @@
 
 Every skill that ships a `demo/` folder is shown as a real browser rendering of its local `demo/index.html`.
 
-- Captured demos: 153
+- Captured demos: 156
 - Browser viewport: 1280 x 720 (a few source pages export a slightly scaled JPEG)
 - Format: JPEG
 - Reveal hover effect: includes both default and interaction states
@@ -505,7 +505,7 @@ Gather the glass under the fingertip and send a refractive crest to the opposite
 
 [![Shade a Glass Button Press](agent-skills/ui/shade-glass-button-press/demo/preview.jpg)](agent-skills/ui/shade-glass-button-press/demo/index.html)
 
-## web-design (93)
+## web-design (96)
 
 ### add-mouse-driven-orbit
 
@@ -530,6 +530,14 @@ Add a restrained particle atmosphere inside one section with configurable shapes
 [Open demo](agent-skills/web-design/ambient-section-particles/demo/index.html) · [Skill](agent-skills/web-design/ambient-section-particles/SKILL.md) · [Prompt](agent-skills/web-design/ambient-section-particles/demo/PROMPT.md) · Local demo
 
 ![ambient-section-particles preview screenshot](agent-skills/web-design/ambient-section-particles/demo/preview.jpg)
+
+### animate-ink-landscapes
+
+Reveal a landscape drawing in irregular brush passes on scroll, then settle into the finished wash. Use for illustrated hero and footer backgrounds.
+
+[Open demo](agent-skills/web-design/animate-ink-landscapes/demo/index.html) · [Skill](agent-skills/web-design/animate-ink-landscapes/SKILL.md) · [Prompt](agent-skills/web-design/animate-ink-landscapes/demo/PROMPT.md) · Local demo
+
+![animate-ink-landscapes preview screenshot](agent-skills/web-design/animate-ink-landscapes/demo/preview.jpg)
 
 ### animation-on-scroll
 
@@ -730,6 +738,14 @@ Create a dark glass layout system with frosted premium shells, clean multi-colum
 [Open demo](agent-skills/web-design/dark-glass-clean-layout/demo/index.html) · [Skill](agent-skills/web-design/dark-glass-clean-layout/SKILL.md) · [Prompt](agent-skills/web-design/dark-glass-clean-layout/demo/PROMPT.md) · Local demo
 
 ![dark-glass-clean-layout preview screenshot](agent-skills/web-design/dark-glass-clean-layout/demo/preview.jpg)
+
+### design-neoclassical-pages
+
+Translate painted and engraved references into responsive neoclassical landing pages with paper surfaces, editorial type and working HTML controls.
+
+[Open demo](agent-skills/web-design/design-neoclassical-pages/demo/index.html) · [Skill](agent-skills/web-design/design-neoclassical-pages/SKILL.md) · [Prompt](agent-skills/web-design/design-neoclassical-pages/demo/PROMPT.md) · Local demo
+
+![design-neoclassical-pages preview screenshot](agent-skills/web-design/design-neoclassical-pages/demo/preview.jpg)
 
 ### dither-ascii-ink-hover
 
@@ -1070,6 +1086,14 @@ Build cursor-following spotlight reveals that expose a second aligned image thro
 #### Interaction state
 
 ![reveal-hover-effect interaction preview](agent-skills/web-design/reveal-hover-effect/demo/preview-feature.jpg)
+
+### reveal-ink-on-hover
+
+Build a local ink-proof reveal under the pointer on a painting or transparent cutout, with aligned artwork, soft brush edges, touch interaction and a keyboard alternative.
+
+[Open demo](agent-skills/web-design/reveal-ink-on-hover/demo/index.html) · [Skill](agent-skills/web-design/reveal-ink-on-hover/SKILL.md) · [Prompt](agent-skills/web-design/reveal-ink-on-hover/demo/PROMPT.md) · Local demo
+
+![reveal-ink-on-hover preview screenshot](agent-skills/web-design/reveal-ink-on-hover/demo/preview.jpg)
 
 ### scroll-mesh-survey
 

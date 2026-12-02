@@ -4,6 +4,9 @@ These are portable AgentSkills focused on **web design** (motion, 3D, UI styling
 
 ## Folvra studio techniques
 
+- [Animated drawing backgrounds](animate-ink-landscapes/SKILL.md) · Draw a landscape in rough ink passes before the wash settles into the page.
+- [Ink on hover](reveal-ink-on-hover/SKILL.md) · Reveal a registered ink drawing beneath the pointer on a painted cutout.
+- [Neoclassical UI](design-neoclassical-pages/SKILL.md) · Build a responsive ledger spread with a harbor painting, fine rules, and live account controls.
 - [Neoclassical Ledger UI](neoclassical-ledger-ui/SKILL.md) · Design parchment editorial interfaces with neoclassical object paintings, ledger typography and printed rules. Use for art-directed portfolios, finance showcases, or studio case studies.
 - [Dither and ASCII Ink Hover](dither-ascii-ink-hover/SKILL.md) · Reveal warm dither dots and ASCII marks beneath the pointer on an illustration using intersecting CSS masks. Use for a printed, holographic inspection effect with a one-pass scan.
 - [Generate a Ledger Logo Register](generate-ledger-logo-register/SKILL.md) · Generate a family of original fictional wordmarks on a Seedream contact sheet, extract transparent assets, and present them as a partner or studio logo register.

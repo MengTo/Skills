@@ -305,7 +305,7 @@ Conventions:
 
 ## Current library
 
-This snapshot contains **217 skills** across ten categories.
+This snapshot contains **242 skills** across ten categories.
 
 Use `find agent-skills -name SKILL.md | sort` for the source of truth.
 
@@ -468,7 +468,7 @@ Assets, performance, QA, and release:
 
 Demo: [`game-dev-character-model`](agent-skills/game-development/game-dev-character-model/demo/index.html) - a concept image, the A-pose before/after and the four check views of an original heroine.
 
-### Web design (102)
+### Web design (105)
 
 - [Gradient Border Flashlight](agent-skills/web-design/gradient-border-flashlight/SKILL.md) — Carry one soft pointer light across surfaces and adjacent gradient borders.
 - [Scroll Mesh Survey](agent-skills/web-design/scroll-mesh-survey/SKILL.md) — Sweep a reversible topology band over a living form.
@@ -478,6 +478,9 @@ Demo: [`game-dev-character-model`](agent-skills/game-development/game-dev-charac
 
 Folvra studio techniques
 
+- [Animated drawing backgrounds](agent-skills/web-design/animate-ink-landscapes/SKILL.md) · Draw a landscape in rough ink passes before the wash settles into the page.
+- [Ink on hover](agent-skills/web-design/reveal-ink-on-hover/SKILL.md) · Reveal a registered ink drawing beneath the pointer on a painted cutout.
+- [Neoclassical UI](agent-skills/web-design/design-neoclassical-pages/SKILL.md) · Build a responsive ledger spread with a harbor painting, fine rules, and live account controls.
 - [Neoclassical Ledger UI](agent-skills/web-design/neoclassical-ledger-ui/SKILL.md)
 - [Dither and ASCII Ink Hover](agent-skills/web-design/dither-ascii-ink-hover/SKILL.md)
 - [Generate a Ledger Logo Register](agent-skills/web-design/generate-ledger-logo-register/SKILL.md)

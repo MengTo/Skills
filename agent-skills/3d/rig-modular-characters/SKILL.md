@@ -1,6 +1,6 @@
 ---
 name: rig-modular-characters
-description: Turn an existing character design into a modular, animated 3D character with separate face and hair, fitted armor, a Blender control rig, baked hair and cloth, a Three.js viewer and a native 4K motion review. Use for a full build or to repair a stage such as backward knees, sliding grips or exposed scalp.
+description: Turn an existing character design into a modular, animated 3D character with separate face and hair, fitted armor, a Blender control rig, baked hair and cloth, a Three.js viewer and a native 4K motion review. Use for a full build, retargeting a movement library, or repairing issues such as sliding feet, twisted wrists and cloth clipping.
 ---
 
 # Rig a modular character
@@ -33,9 +33,11 @@ Keep the complete head separately selectable. Fit a head-weighted scalp lining u
 
 ## 5. Give the motion weight
 
-Start each gameplay move from a named clip in an established open motion library. Record the project, clip, source version and asset license in the build. Use a compatible open license such as CC0 or CC BY and keep any required attribution. If the library lacks the move, surface the gap before substituting a performance. Retarget in the character's rest basis. KayKit supplies one-handed, two-handed and casting performances. Quaternius supplies humanoid locomotion, jumps and reactions. [KayKit Character Animations](https://kaylousberg.itch.io/kaykit-character-animations) · [Quaternius Universal Animation Library](https://quaternius.com/packs/universalanimationlibrary.html)
+Start each gameplay move from a named performance in an established motion library. Record the donor rig, clip, revision, author, use terms and any edits. Match the performer’s proportions and movement style to the character. For an adult HumGen character, compare the source silhouette and reach before retargeting. If a suitable open performance is missing, identify the gap before choosing a substitute.
 
-Play the original clip on the author’s own rig with the original prop attached. Match frames by time and compare the source and target side by side. For two hands, measure which palm is closer to the tip, the actual blade direction, the hand midpoint relative to the shoulders, and each foot’s travel and rotation. Check between exported keys. Preserve source steps and timing. Report the adjustments needed for the new hilt length and armor. Include one full-body view and a grip close-up.
+For the complete roster, use the [movement fitting guide](MOVEMENT.md). It maps 25 exported clips to their sources and explains how to fit foot travel, rest transitions, eyelids, cloth and prop contacts. The current knight uses the Rokoko Blender add-on with Flare and 0 A.D. action sources, Quaternius for the existing gait and reaction library, and six CMU human captures for the added moves.
+
+Play the original clip on the author’s own rig with the original prop attached. Match frames by time and compare the source and target side by side. For two hands, measure which palm is closer to the tip, the actual blade direction, the hand midpoint relative to the shoulders, and each foot’s travel and rotation. Check between exported keys. Keep source steps and timing as the baseline. When timing is the requested edit, apply one time map to the body, contacts and prop. Report the adjustments needed for the new hilt length and armor. Include one full-body view and a grip close-up.
 
 For a held prop, measure wrist bend, side bend and axial twist relative to the bind pose on both arms. Check shoulder and forearm rotation, elbow bend, knee direction, foot contacts and armor clearance between baked keys on the final model. Keep the grip fixed through the move and fit its roll and the elbow's bend plane together. Treat numeric limits as fitted to the character, and inspect the action from both sides. Match bone rolls and limb proportions before baking. Review idle, walk, run, jump/landing, hit reaction and each requested performance. Set loop behavior individually. For an in-place gait, record intended travel speed so the foot-contact test can restore that travel.
 
@@ -43,7 +45,7 @@ For a held prop, measure wrist bend, side bend and axial twist relative to the b
 - **Hand-held props.** Fit a rigid grip socket to the closed palm and parent the prop once. For a two-hand animation, place a second contact on the same handle and drive the other wrist to it with IK. Keep one-hand and two-hand clips distinct. Measure both distance and angular error from the off-hand contact frame. Check finger closure and wrist roll through the whole performance, including transitions.
 - **Cloth and hair.** Drive pinned roots from the head, shoulders or waist. Add damped response along free segments and limit movement against the body. Run cyclic clips through warm-up cycles before baking. Check the cape against both boots and greaves throughout the stride and the skirt against raised knees. Test the exported deformed surfaces. Track intentional attachment overlap separately from free cloth penetration. Recheck the cloth after every leg or timing change.
 
-If a skirt still crosses armor at landing, inspect neighboring vertices on the fold. Smooth abrupt skin weights locally, keeping the strongest four normalized influences. Sample the deformed armor in height bands. Keep each panel on its original side of the body as you push it outside the measured outline. Store the residual displacement in bind space, compress the sampled corrections into glTF morph targets and animate their weights. Test the compressed result at twice the bake rate. The rigid cape and skirt need separate intersection checks.
+If a skirt still crosses armor at landing, inspect neighboring vertices on the fold. Smooth abrupt skin weights locally, keeping the strongest four normalized influences. Sample the deformed armor in height bands. Keep each panel on its original side of the body as you push it outside the measured outline. Store the residual displacement in bind space, compress the sampled corrections into glTF morph targets and animate their weights. Test the compressed result at twice the bake rate. Check each moving garment independently against both boots and both greaves.
 
 ## 6. Export, inspect and hand off
 
@@ -58,3 +60,5 @@ ffprobe -v error -select_streams v:0 -count_frames \
 ```
 
 The encoder can enlarge a small frame. Verify one source frame or the rendering buffer as well. For RunPod, pack dependencies, estimate transfer bytes and runtime from a representative frame, use the authorized pod and budget, download and verify the outputs, then stop resources started for the job. Report what was generated, tested, uploaded and spent, and label pending renders. Share only assets cleared for the destination. [Tools and source references](REFERENCES.md)
+
+For a narrated review, use the [timed 4K film outro](OUTRO.md). Match each line to a visible change and replace this character’s timings and measurements when preparing another film.

@@ -12,3 +12,7 @@
 | Delivery | The Blender master holds editable controls and live hair guides. The portable asset carries sampled joint motion. The comparison viewer and a motion film are separate outputs. The earlier small motion study, square native stills and a native UHD film have different dimensions. Verify each release on its own. |
 
 For another character, measure its rest pose, native scale, clearance, grip location and reference budget again. The counts above describe this asset.
+
+## Armored movement release
+
+The later armored outfit uses its quilted arming layers under the plates. The HumGen bind supplies the reference skeleton for the equipped actions. The preview includes 23 performance clips and two rig studies. The [complete movement guide](MOVEMENT.md) identifies each donor and explains the foot, eyelid and garment corrections. The [film outro](OUTRO.md) ties those changes to frames in the 47-second review.

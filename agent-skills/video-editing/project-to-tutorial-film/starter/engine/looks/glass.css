@@ -1,0 +1,247 @@
+/* glass.css: Saltmere's one glass and one window, value for value. The glass is the Tidal Range card of the page the film is about: a dark
+   tint, 8 px of blur, a lens that darkens what is bright behind it so white text stays readable, and a rim one device pixel wide whose
+   light sits at 111 and 291 degrees. Change --tg-tint and --lg-ink for another project; leave the rest.
+     .tglass (.pill)   every chip, label, caption, prompt bar and bubble        .twin   every window: radius 27, a 52 px see-through bar */
+:root {
+  --water-shade: #536aba23;
+  --water-blue: #799bdb42;
+  --water-foam: #c9ebf973;
+  --water-line: linear-gradient(
+    122deg,
+    var(--water-shade),
+    var(--water-blue) 23%,
+    var(--water-foam) 28%,
+    var(--water-blue) 30%,
+    var(--water-shade) 54%,
+    var(--water-blue) 78%,
+    var(--water-shade)
+  );
+  --panel-glints:
+    #739ce4b0 0deg, #404c8a63 70deg, #6387d5bb 99deg, #8edff3ee 109deg, #f1fbff 113deg, #9cbfefd9 118deg, #536eb287 145deg,
+    #363d7957 188deg 239deg, #739ed8bf 273deg, #d6f7fff2 288deg, #8ba6e0c9 295deg, #739ce4b0 360deg;
+  --glass-stops:
+    #507ad76a 0deg, #343f8738 51deg 73deg, #5476bd83 96deg, #86d9ede0 111deg, #edfafff0 113deg, #83a8ddb2 117deg,
+    #465b9b65 140deg, #373f802e 180deg 232deg, #6c98d495 271deg, #c9eeffd4 286deg, #7294d9a6 294deg, #507ad76a 360deg;
+  --hairline: 1px;
+  --glint-turn: 24deg;
+}
+:root {
+  --tg-r: 27px;
+  --tg-blur: 8px;
+  --tg-fill: var(--lg-soft), linear-gradient(155deg, #ffffff17, #ffffff05 55%, #ffffff0a), rgb(var(--tg-tint) / 42%);
+  --tg-edge: #f4f7ff24;
+  --tg-shadow: 0 8px 13px #00000012, 0 22px 42px -18px #02041150;
+  --tg-inset: inset 0 var(--lg-hair) 0 #ffffff42, inset 0 calc(-1 * var(--lg-hair)) 0 #ffffff17, inset 0 0 6px #a6bfff1f;
+  --tg-rim: conic-gradient(
+    from calc(var(--glint-turn, 24deg) - 24deg + var(--glint-off, 0deg)),
+    #dce6ff8c 0deg,
+    #dce6ff70 45deg,
+    #d4e0ff5c 90deg,
+    #c9d6ff72 135deg,
+    #c3d1ff94 180deg,
+    #d4e0ff90 225deg,
+    #dce6ff90 270deg,
+    #eef4ffcc 315deg,
+    #dce6ff8c 360deg
+  );
+  --tg-ink: #f4f7ff;
+  --tg-ink-shadow: 0 1px 5px #03051880;
+
+  --tg-tint: 20 27 48;
+  --lg-hair: 0.5px;
+  --lg-ink: rgb(214 228 252);
+  --lg-mask: conic-gradient(
+    from var(--glint-off, 0deg),
+    rgb(0 0 0 / 0.61) 0deg,
+    rgb(0 0 0 / 0.8) 82deg,
+    #000 111deg,
+    rgb(0 0 0 / 0.73) 116deg,
+    rgb(0 0 0 / 0.58) 164deg 255deg,
+    rgb(0 0 0 / 0.96) 282deg,
+    #000 291deg,
+    rgb(0 0 0 / 0.89) 296deg,
+    rgb(0 0 0 / 0.61) 360deg
+  );
+  --lg-ring: inset 0 0 0 var(--lg-hair) var(--lg-ink);
+  --lg-soft: linear-gradient(180deg, transparent 50%, rgb(179 196 230 / 1.2%) 75%, rgb(179 196 230 / 4.5%));
+
+  --win-x: 58px;
+  --win-y: 43px;
+  --win-w: 1804px;
+  --win-h: 994px;
+  --win-r: 27px;
+  --win-bar: 52px;
+  --win-blur: 26px;
+  --win-shadow: 0 8px 13px #00000012, 0 22px 42px -18px #02041150, 0 40px 110px -30px #020411b3;
+  --win-bar-fill: linear-gradient(180deg, #ffffff14, #ffffff06), rgb(14 18 30 / 52%);
+}
+.tglass {
+  position: absolute;
+  isolation: isolate;
+  border-radius: var(--tg-r);
+  color: var(--tg-ink);
+  text-shadow: var(--tg-ink-shadow);
+  background: var(--tg-fill);
+  -webkit-backdrop-filter: blur(var(--tg-blur)) saturate(125%) brightness(0.62);
+  backdrop-filter: blur(var(--tg-blur)) saturate(125%) url(#tg-absorb);
+  box-shadow: var(--tg-shadow), var(--tg-inset);
+}
+.tglass::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 4;
+  box-shadow: var(--lg-ring);
+  -webkit-mask: var(--lg-mask);
+  mask: var(--lg-mask);
+}
+.tglass.dots::after {
+  content: '';
+  position: absolute;
+  inset: 1px;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: -1;
+  background: radial-gradient(circle at 4px 4px, #a3bdd11f 0 0.9px, transparent 1.3px) 0 0 / 8px 8px;
+  -webkit-mask: linear-gradient(0deg, #000 0, #0008 30%, transparent 62%);
+  mask: linear-gradient(0deg, #000 0, #0008 30%, transparent 62%);
+}
+.tglass .tg-t {
+  font: 400 34px/1.02 var(--sans);
+  letter-spacing: -0.025em;
+  color: var(--tg-ink);
+}
+.tglass .tg-n {
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+  color: var(--tg-ink);
+}
+.tglass .tg-u {
+  color: #c9d3ea;
+}
+.tglass .tg-e {
+  font: 450 28px/1.2 var(--mono);
+  letter-spacing: 0.065em;
+  color: var(--cyan);
+}
+
+.tglass.pill {
+  border-radius: 999px;
+}
+
+.twin {
+  position: absolute;
+  left: var(--win-x);
+  top: var(--win-y);
+  width: var(--win-w);
+  height: var(--win-h);
+  border-radius: var(--win-r);
+  isolation: isolate;
+  box-shadow: var(--win-shadow);
+  color: var(--tg-ink);
+}
+.twin > .twin-body {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--win-bar);
+  bottom: 0;
+  overflow: hidden;
+  border-radius: 0 0 var(--win-r) var(--win-r);
+  background: #0b0d14;
+}
+.twin.under > .twin-body {
+  top: 0;
+  border-radius: var(--win-r);
+}
+.twin > .twin-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: var(--win-bar);
+  z-index: 3;
+  border-radius: var(--win-r) var(--win-r) 0 0;
+  background: var(--win-bar-fill);
+  -webkit-backdrop-filter: blur(var(--win-blur)) saturate(125%);
+  backdrop-filter: blur(var(--win-blur)) saturate(125%);
+  box-shadow:
+    inset 0 var(--lg-hair) 0 #ffffff42,
+    inset 0 calc(-1 * var(--lg-hair)) 0 #f4f7ff1c;
+}
+.twin > .twin-rim {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 6;
+  box-shadow: var(--lg-ring);
+  -webkit-mask: var(--lg-mask);
+  mask: var(--lg-mask);
+}
+.twin-dots {
+  position: absolute;
+  left: 22px;
+  top: 50%;
+  margin-top: -7px;
+  display: flex;
+  gap: 9px;
+}
+.twin-dots i {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #ff5f57;
+  background-image: linear-gradient(#ffffff2e, #0000000a);
+  box-shadow: inset 0 0 0 0.75px #0000002a;
+}
+.twin-dots i:nth-child(2) {
+  background-color: #febc2e;
+}
+.twin-dots i:nth-child(3) {
+  background-color: #28c840;
+}
+.twin-pill {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  max-width: 62%;
+  height: 34px;
+  padding: 0 22px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #ffffff12;
+  box-shadow:
+    inset 0 0 0 var(--lg-hair) #f4f7ff24,
+    inset 0 var(--lg-hair) 0 #ffffff26;
+  font: 400 22px/1 var(--mono);
+  color: #d7deef;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.twin-pill.sans {
+  font: 500 22px/1 var(--sans);
+  letter-spacing: -0.01em;
+}
+.twin-body > .twin-fit {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+}
+.twin-body img.twin-pg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: auto;
+  display: block;
+}

@@ -1,0 +1,8 @@
+node_modules/
+fx/
+out/
+build/
+captures/
+voice/
+pod/token.txt
+.DS_Store

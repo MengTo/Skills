@@ -1,0 +1,3 @@
+{
+  "_": "one entry per picture, clip or file: see tools/media.mjs. Example: \"hero\": { \"src\": \"captures/hero.mp4\", \"in\": 0, \"out\": 8 }"
+}

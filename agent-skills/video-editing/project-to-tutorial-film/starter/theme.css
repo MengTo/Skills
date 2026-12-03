@@ -1,0 +1,24 @@
+/* theme.css: the film's look, taken from the project it is about (tools/look.mjs reads a page or pictures and writes a
+   first version). Change these tokens, not the kit. The stage is always the project's darkest, calmest colour: bright
+   pages sit in a window over it, never edge to edge. */
+:root {
+  --stage: #0b0c10; /* the ground, its deepest colour */
+  --stage-2: #151824; /* the lit part of the ground */
+  --ink: #f6f6f4; /* main text */
+  --soft: #bdbec4; /* body, captions */
+  --quiet: #878994; /* labels, window chrome */
+  --accent: #a5b9ff; /* the key word of a title, highlights */
+  --accent-2: #4dd9ef; /* mono labels, numbers */
+  --glass: 22 25 38; /* the glass tint, r g b */
+  --sans: 'Geist', 'Helvetica Neue', Arial, sans-serif;
+  --display: var(--sans); /* the project's own headline face, if its licence lets you bundle it */
+  --mono: 'Geist Mono', ui-monospace, Menlo, monospace;
+  --title-weight: 640;
+  --title-track: -0.045em;
+  --label-x: 144px; /* where the short labels sit: move them off a game's health bar or an app's toolbar */
+  --label-y: 108px;
+  --radius: 24px; /* windows and cards: the project's own corner */
+  --action: #365bd6; /* the send button */
+  --peri: var(--accent); /* the names Saltmere's own parts use */
+  --cyan: var(--accent-2);
+}

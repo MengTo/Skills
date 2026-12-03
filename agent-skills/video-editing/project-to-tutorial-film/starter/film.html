@@ -1,0 +1,36 @@
+<!doctype html>
+<!-- The film. ?controls for a scrubber, ?scene=<id> for one scene, ?at=<seconds> to start somewhere. Run
+     `node tools/build.mjs` first: it writes build/data.js from the script, the voice, the media and the camera clips. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Film</title>
+<link rel="stylesheet" href="engine/film.css">
+<link rel="stylesheet" href="engine/looks/glass.css">
+<link rel="stylesheet" href="engine/looks/codex.css">
+<link rel="stylesheet" href="engine/kit.css">
+<link rel="stylesheet" href="engine/kit-result.css">
+<link rel="stylesheet" href="engine/kit-agent.css">
+<link rel="stylesheet" href="engine/kit-choice.css">
+<link rel="stylesheet" href="theme.css">
+</head>
+<body>
+<div id="stage"></div>
+<script src="build/data.js"></script>
+<script src="engine/film.js"></script>
+<script src="engine/world.js"></script>
+<script src="engine/looks/three.min.js"></script>
+<script src="engine/looks/base.js"></script>
+<script src="engine/looks/reveal.js"></script>
+<script src="engine/looks/lens.js"></script>
+<script src="engine/looks/icons3d.js"></script>
+<script src="engine/looks/app.js"></script>
+<script src="engine/looks/codex.js"></script>
+<script src="engine/kit.js"></script>
+<script src="engine/kit-result.js"></script>
+<script src="engine/kit-agent.js"></script>
+<script src="engine/kit-choice.js"></script>
+<script>for (const f of (window.FILM_DATA || {}).chapterFiles || []) document.write('<script src="chapters/' + f + '"><\/script>');</script>
+<script>F.run();</script>
+</body>
+</html>

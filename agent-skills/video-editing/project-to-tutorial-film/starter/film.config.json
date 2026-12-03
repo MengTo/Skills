@@ -1,0 +1,11 @@
+{
+  "title": "How I made …",
+  "fps": 60,
+  "script": "script.md",
+  "estimate": { "pace": 2.45, "start": 0.3, "gap": 0.6, "sectionGap": 1.0 },
+  "chapters": { "a": { "first": "H1", "title": "The opening" } },
+  "voice": { "pauses": { "question": 0.65, "stop": 0.45, "comma": 0.24 } },
+  "keepOut": [],
+  "world": { "kind": "field", "plate": null },
+  "camera": { "box": { "x": 1456, "y": 652, "w": 320, "h": 320, "r": 22 }, "spans": [] }
+}

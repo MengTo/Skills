@@ -1,0 +1,220 @@
+/* kit.css: windows, cards, chips and app parts, in the theme's tokens. One glass for the whole film. */
+.win,
+.card {
+  position: absolute;
+  border-radius: var(--win-r);
+  overflow: hidden;
+  background: #0b0d14;
+  box-shadow: var(--win-shadow);
+}
+.win::after,
+.card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 5;
+  box-shadow: var(--lg-ring);
+  -webkit-mask: var(--lg-mask);
+  mask: var(--lg-mask);
+}
+.bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: var(--win-bar);
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 22px;
+  background: var(--win-bar-fill);
+  box-shadow:
+    inset 0 var(--lg-hair) 0 #ffffff42,
+    inset 0 calc(-1 * var(--lg-hair)) 0 #f4f7ff1c;
+}
+.bar i {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #ff5f57 linear-gradient(#ffffff2e, #0000000a);
+  box-shadow: inset 0 0 0 0.75px #0000002a;
+}
+.bar i:nth-child(2) {
+  background-color: #febc2e;
+}
+.bar i:nth-child(3) {
+  background-color: #28c840;
+}
+.bar span {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  max-width: 62%;
+  height: 34px;
+  padding: 0 22px;
+  border-radius: 999px;
+  background: #ffffff12;
+  box-shadow:
+    inset 0 0 0 var(--lg-hair) #f4f7ff24,
+    inset 0 var(--lg-hair) 0 #ffffff26;
+  font: 400 22px/34px var(--mono);
+  color: #d7deef;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bar span:empty {
+  display: none;
+}
+.body {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--win-bar);
+  bottom: 0;
+  overflow: hidden;
+  background: #07080b;
+}
+.fb {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.fb img,
+.pg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+.fb.cov img,
+img.cov,
+.fb.full img {
+  object-fit: cover;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.pg {
+  height: auto;
+  transform-origin: 50% 0;
+}
+.cover {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1920px;
+  height: 1080px;
+  transform-origin: 50% 50%;
+}
+.fullp,
+.fb.full {
+  position: absolute;
+  inset: 0;
+}
+.veil {
+  position: absolute;
+  inset: 0;
+  backdrop-filter: blur(14px) brightness(0.36) saturate(0.85);
+}
+/* the one glass: every label, strip, prompt bar and tag (looks/glass.css has the values) */
+.chip,
+.mark b,
+.keycap kbd {
+  isolation: isolate;
+  color: var(--tg-ink);
+  text-shadow: var(--tg-ink-shadow);
+  background: var(--tg-fill);
+  backdrop-filter: blur(var(--tg-blur)) saturate(125%) url(#tg-absorb);
+  box-shadow: var(--tg-shadow), var(--tg-inset);
+}
+.chip::before,
+.mark b::before,
+.keycap kbd::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 4;
+  box-shadow: var(--lg-ring);
+  -webkit-mask: var(--lg-mask);
+  mask: var(--lg-mask);
+}
+/* short labels */
+.chip {
+  position: absolute;
+  left: var(--label-x, 144px);
+  bottom: var(--label-y, 108px);
+  padding: 14px 24px 16px;
+  border-radius: var(--tg-r);
+  font: 400 34px/1.2 var(--sans);
+  letter-spacing: -0.018em;
+  white-space: nowrap;
+  z-index: 30;
+}
+.chip b {
+  font-weight: 600;
+  color: var(--accent);
+}
+.zo {
+  position: absolute;
+  inset: 0;
+}
+.mark {
+  position: absolute;
+  z-index: 4;
+}
+.mark.ring i {
+  position: absolute;
+  inset: -8px;
+  border-radius: 16px;
+  box-shadow: inset 0 0 0 2.5px var(--accent-2);
+}
+.mark.pin i {
+  position: absolute;
+  left: -7px;
+  top: -7px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--accent-2);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent-2) 25%, transparent);
+}
+.mark b {
+  position: absolute;
+  left: calc(100% + 26px);
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 10px 16px;
+  border-radius: 12px;
+  font: 500 26px/1.1 var(--sans);
+  white-space: nowrap;
+}
+.keycap {
+  position: absolute;
+  left: 50%;
+  bottom: 190px;
+  margin-left: -160px;
+  width: 320px;
+  text-align: center;
+  font: 500 30px/1 var(--sans);
+  color: var(--ink);
+  text-shadow: 0 2px 14px #000;
+  z-index: 30;
+}
+.keycap kbd {
+  display: block;
+  width: max-content;
+  min-width: 84px;
+  margin: 0 auto 16px;
+  padding: 22px 26px;
+  border-radius: 16px;
+  font: 600 32px/1 var(--mono);
+}

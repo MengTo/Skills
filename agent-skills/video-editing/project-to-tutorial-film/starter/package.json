@@ -1,0 +1,12 @@
+{
+  "name": "tutorial-film",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "check": "node tools/anchors.mjs && node tools/probe.mjs",
+    "stills": "node tools/stills.mjs --every 2 --dpr 1 --cols 6",
+    "render": "node tools/render.mjs --all"
+  },
+  "dependencies": { "playwright": "^1.50.0" }
+}

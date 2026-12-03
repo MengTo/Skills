@@ -1,0 +1,320 @@
+@font-face {
+  font-family: 'Geist';
+  src: url(fonts/Geist-Variable.woff2) format('woff2');
+  font-weight: 100 900;
+  font-display: block;
+}
+@font-face {
+  font-family: 'Geist Mono';
+  src: url(fonts/GeistMono-Variable.woff2) format('woff2');
+  font-weight: 100 900;
+  font-display: block;
+}
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+html,
+body {
+  height: 100%;
+  background: #000;
+  overflow: hidden;
+}
+#stage {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  transform-origin: 0 0;
+  background: var(--stage);
+  color: var(--ink);
+  font: 400 34px/1.35 var(--sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;
+  font-kerning: normal;
+}
+.scene {
+  position: absolute;
+  inset: 0;
+}
+#world,
+#world > * {
+  position: absolute;
+  inset: 0;
+}
+#world {
+  background: radial-gradient(
+    ellipse 120% 90% at 60% 28%,
+    var(--stage-2) 0%,
+    color-mix(in srgb, var(--stage-2) 35%, var(--stage)) 46%,
+    var(--stage) 100%
+  );
+  overflow: hidden;
+}
+#world canvas {
+  width: 1920px;
+  height: 1080px;
+}
+#world .plate {
+  filter: brightness(0.34) saturate(0.82) contrast(1.06) blur(2.5px);
+} /* the project's own place, at night: no text in it */
+#world::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 90% 80% at 50% 45%, transparent 40%, color-mix(in srgb, var(--stage) 80%, transparent) 100%),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--stage) 40%, transparent),
+      transparent 22%,
+      transparent 70%,
+      color-mix(in srgb, var(--stage) 67%, transparent)
+    );
+}
+#world .plate img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+#world .dim {
+  background: #000;
+  opacity: 0;
+}
+/* titles: two lines on a plane in perspective, a small light line over a large bold one */
+.plane {
+  position: absolute;
+  inset: 0;
+  perspective: 1500px;
+  perspective-origin: 50% 50%;
+  pointer-events: none;
+}
+.ttl {
+  position: absolute;
+  transform-origin: 0 50%;
+  white-space: nowrap;
+  font-weight: 400;
+}
+.ttl.r {
+  transform-origin: 100% 50%;
+  text-align: right;
+}
+.ttl > span {
+  display: block;
+}
+.ttl .a {
+  font: 300 58px/1.06 var(--display);
+  letter-spacing: -0.012em;
+  color: color-mix(in srgb, var(--ink) 86%, var(--accent));
+}
+.ttl .b {
+  font: var(--title-weight) 168px/1.02 var(--display);
+  letter-spacing: var(--title-track);
+  padding-bottom: 0.08em;
+}
+.ttl.t-s .a {
+  font-size: 46px;
+}
+.ttl.t-s .b {
+  font-size: 112px;
+}
+.ttl.t-l .a {
+  font-size: 68px;
+}
+.ttl.t-l .b {
+  font-size: 216px;
+}
+.ttl em {
+  font-style: normal;
+  color: var(--accent);
+}
+.ww,
+.tw {
+  display: inline-block;
+  white-space: nowrap;
+}
+.eb {
+  font: 400 28px/1.2 var(--mono);
+  letter-spacing: 0.04em;
+  color: var(--accent-2);
+}
+.abs {
+  position: absolute;
+}
+.dg {
+  font-variant-numeric: lining-nums tabular-nums;
+  display: inline-block;
+  height: 1lh;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+.dg .col {
+  display: block;
+}
+.dg i {
+  display: block;
+  height: 1lh;
+  font-style: normal;
+}
+.dc {
+  display: inline-block;
+}
+.tp {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+}
+.tc {
+  display: inline-block;
+  position: relative;
+  font-kerning: none;
+}
+.caret {
+  position: absolute;
+  left: calc(100% + 0.04em);
+  top: 0.12em;
+  width: 0.055em;
+  min-width: 1.5px;
+  height: 1em;
+  border-radius: 1px;
+  background: linear-gradient(#fff, var(--accent));
+  box-shadow: 0 0 0.2em color-mix(in srgb, var(--accent) 50%, transparent);
+}
+/* the pointer, the highlight, the person */
+.ptr {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  z-index: 40;
+}
+.ptr svg {
+  position: absolute;
+  left: -3px;
+  top: -2px;
+  width: 34px;
+  height: 48px;
+  filter: drop-shadow(0 2px 5px rgb(0 0 0 / 0.45));
+}
+.ptr .pr {
+  position: absolute;
+  left: -26px;
+  top: -26px;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: 2.5px solid #fffd;
+  opacity: 0;
+}
+.hl {
+  position: absolute;
+  border-radius: 12px;
+  box-shadow:
+    inset 0 0 0 2.5px var(--accent),
+    0 0 24px color-mix(in srgb, var(--accent) 24%, transparent);
+  pointer-events: none;
+  z-index: 6;
+}
+.cam {
+  position: absolute;
+  z-index: 60;
+  overflow: hidden;
+  background: #07080d;
+  box-shadow: 0 26px 80px rgb(0 0 0 / 0.5);
+}
+.cam img {
+  position: absolute;
+  max-width: none;
+  filter: none !important;
+}
+.cam .sil {
+  position: absolute;
+  inset: 0;
+}
+.cam .sil svg {
+  width: 100%;
+  height: 100%;
+}
+.cam .sil span {
+  position: absolute;
+  left: 12px;
+  bottom: 10px;
+  font: 500 13px/1 var(--mono);
+  color: #fff9;
+}
+.lensfx,
+.lensfx i {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.lensfx {
+  z-index: 20;
+  display: none;
+}
+.zpre {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+}
+.scan {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.fade {
+  position: absolute;
+  inset: 0;
+  z-index: 80;
+  background: var(--stage);
+  opacity: 0;
+  pointer-events: none;
+}
+.est {
+  position: absolute;
+  right: 18px;
+  top: 14px;
+  z-index: 90;
+  font: 500 14px/1 var(--mono);
+  color: #fff7;
+}
+.miss {
+  position: absolute;
+  inset: auto 10px 10px auto;
+  font: 500 18px/1 var(--mono);
+  color: #ff9b8a;
+  background: #000a;
+  padding: 8px 10px;
+  border-radius: 6px;
+}
+.ctl {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 44px;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 0 14px;
+  background: #16171b;
+  color: #ccc;
+  font:
+    13px/1 ui-monospace,
+    monospace;
+}
+.ctl input {
+  flex: 1;
+}
+.ctl span {
+  min-width: 150px;
+}

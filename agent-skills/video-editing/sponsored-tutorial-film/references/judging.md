@@ -1,7 +1,7 @@
 # Blind judging and fix rounds
 
 Two judges per part give two independent reads. The rubric makes a scene's weakest point its score. The fix round
-gives each defect an owner. Seven rounds took Andon from 5.1 to about 7 and found what held it below 9: missing real
+gives each defect an owner. Eight rounds took Andon from 5.1 to about 7 and found what held it below 9: missing real
 material. Use `workflow-score-to-target` for the general method. This page is how it ran on this film.
 
 ## 1. The rubric (`film/judge/RUBRIC.md`)
@@ -24,8 +24,9 @@ one visible weakness; 7 fine but plainly unfinished in one way; 6 several weakne
 ## 2. The method
 
 - **Six judges, two per part**, each a fresh agent (Opus 5.5 at extra high effort) that has seen nothing of the
-  production. Parts split at chapter breaks so each judge gets whole chapters (Andon: 0 to 429.08 s, 429.08 to 946.86 s,
-  946.86 to 1572.64 s).
+  production. Parts split at chapter breaks so each judge gets whole chapters (Andon round 5: 0 to 429.08 s, 429.08 to
+  946.86 s, 946.86 to 1572.64 s; round 6 on the v8 timeline: a–d 0 to 465.58 s, e–g to 1068.79 s, h–l to the end).
+  Take the boundaries from the current `scenes.tsv`.
 - **They read only three things**: the rendered 1080p30 copy, `RUBRIC.md`, and `judge/scenes.tsv` (scene id, from,
   to, the words said). No briefs, no code, no earlier reports.
 - **How they watch** (round 5, judge 1 of part 1): every frame at 2 fps (858 stills at 960 × 540) tiled 4 × 4 per scene
@@ -36,7 +37,10 @@ one visible weakness; 7 fine but plainly unfinished in one way; 6 several weakne
 - **The report**, one file per judge (`judge/round5-p1-judge1.md`): a table per scene with items M W D P R F, the scene
   score and one line of reason; then, for every scene under 9, each defect with its time and a fix; then the mean and
   the count at 9 or above.
-- Keep `scenes.tsv` current: rebuild it from the live scene list after any re-time.
+- **Merge the two reads**: each scene's lower score into `judge/roundN-merged.tsv` (scene, lower score, both scores).
+  The mean of the lower scores is the honest number (round 6: 6.43).
+- Keep `scenes.tsv` current: rebuild it from the live scene list after any re-time, with the paragraphs each scene
+  carries.
 
 ## 3. The rounds
 
@@ -49,7 +53,8 @@ one visible weakness; 7 fine but plainly unfinished in one way; 6 several weakne
 | 4 | draft 6 | 1 Dec | a–e 7.0 / 7.14 · f–h 7.10 / 6.77 · i–l 6.91 / 6.78 | 0 (38 of 204 scores at 8+) | with his notes: captions in reading order, bubbles with a full rim, no flashing lines, no [N] on screen, hands-on staging (prompt left, app right). Then script v7 |
 | pre | v7, before draft 7, 0.5 s stills | 1 Dec | a–d 7.21 / 7.04 · e–f 7.46 / 7.19 · g–l 6.96 / 6.66 | 0 | pre-render fix round on all 122 scenes |
 | pre 2 | v7 after that round, 3,193 stills | 1 Dec | a–d 6.74 / 6.62 · e–f 7.00 / 7.22 · g–l 6.14 / 6.51 | 0 | the composer's printing and wrapping bugs, captions off full-bleed renders, holds and half-empty frames, GitHub at its own pixels |
-| 5 | draft 7, 26:12 | 1 Dec | a–d 6.91 / 6.65 · e–f 6.65 / 6.62 · g–l 7.24 / 6.65 | 1 (i-g1, one judge) | every Claude Code scene as the whole window, every Dinner stand-in removed, beats on the heard word, real formulas for e-hm4, four new house shots. Then his draft 7 notes |
+| 5 | draft 7, 26:12 | 1 Dec | a–d 6.91 / 6.65 · e–f 6.65 / 6.62 · g–l 7.24 / 6.65 | 1 (i-g1, one judge) | every Claude Code scene as the whole window, every Dinner stand-in removed, beats on the heard word, real formulas for e-hm4, four new house shots. Then his draft 7 notes: highlights and logo pills, bubbles, script v8, strays, earshot |
+| 6 | draft 9, 27:34 | 2 Dec | a–d 7.41 / 7.12 · e–g 7.20 / 7.10 · h–l 5.87 / 5.90 (lower scores: 6.43) | 0 from both, 4 from one | the sponsor block at 3 to 5 (Base Code never shown working, an older pull request standing in, drawn request cards) → the real session and `bc-app.js`. Labels that misnamed pictures, a light snapping between stops, a dark notch on pushed panes, JSON reflowed, the trailer never shown. With his draft 9 notes: fix round 6 (highlight rule, no running captions, 4K UI) |
 
 Note how the pre-2 scores dropped after a fix round: judges vary by 0.3 to 0.6, and a stricter pair can undo a gain on
 paper. Compare per scene, and trust defects more than means.
@@ -72,14 +77,22 @@ paper. Compare per scene, and trust defects more than means.
 
 ## 5. What capped the scores, and what to do about it next time
 
-- **Missing real material** capped the sponsor block at 4 to 5: no sponsor session on his repo, no Dinner scene, no
-  teammate pull requests, no real HomePod footage, GitHub captures too small at 2× (200 % zoom needed), no menu-bar
-  capture of the app's icon, sites that block headless browsers. **Ask once, plainly, early**, with the exact list,
-  and get the sponsor access and a teammate's dry run before the script is final.
-- **Judges never measured source resolution or frame flicker.** Two rounds passed motion and layout while 52 of 76
-  sources were enlarged and the app clips shimmered. Run `sharp.mjs` and `flicker.mjs` yourself before any judge or
-  any draft he sees.
-- **His eye catches what judges miss**: stray frames, a highlight on the wrong control, a logo too big, a synthetic
-  sound, a prompt that could not have made the result. A judge's score never replaces showing him.
+- **Missing real material** capped the sponsor block at 3 to 5 through round 6: no sponsor session on his repo, no
+  Dinner scene, no teammate pull requests (the real session was run on 2 Dec, after draft 9), no real HomePod footage,
+  GitHub captures too small at 2× (200 % zoom needed), no menu-bar capture of the app's icon, sites that block
+  headless browsers. **Ask once, plainly, early**, with the exact list, and get the sponsor access and a teammate's
+  dry run before the script is final.
+- **Judges never measured source resolution, frame flicker or highlight gaps.** Two rounds passed motion and layout
+  while 52 of 76 sources were enlarged and the app clips shimmered. Draft 9's judges noted clipped highlights but
+  never their spacing, which he called "still not highlighted properly, be consistent with spacing". Run `sharp.mjs`,
+  `flicker.mjs`, `highlights.mjs` and `strays.mjs` yourself before any judge or any draft he sees.
+- **His eye catches what judges miss**: stray frames, a highlight on the wrong control or 2 px uneven, a logo too big,
+  a synthetic sound, running captions, a prompt that could not have made the result. A judge's score never replaces
+  showing him. Turn each kind he finds into a tool that finds all of them (`strays.mjs`, `highlights.mjs`, the bubble
+  scan), then fix the whole film, not his examples.
+- **Judges read labels literally.** A picture labelled wrong ("screenshot" on the target), a model chip on the wrong
+  picture, someone else's demo repo read as his: each cost a point. They also find what is missing for real: in round
+  6 a judge of the last part traced all five of its worst scenes to one cause: no capture of the sponsor's real pull
+  request.
 - **A 9 needs nothing to change.** The scenes that got there or close were real material, on the word, filling the
   frame, with one move that served the sentence.

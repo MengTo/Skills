@@ -14,6 +14,7 @@ and replace the chapter files, script, media and look.
 | `andon.css` | the film's look: tokens, glass, window shell, quiet source lines | lead |
 | `world.js` | the living background behind every scene (`#bg`) | lead |
 | `cc-app.js` (`CC-APP.md`) | the Claude desktop app's Code tab as HTML | lead |
+| `bc-app.js` | the sponsor's product (Base Code) and GitHub's pull request pages as HTML, from the real session's screens | lead, or the sponsor-block helper |
 | `hold.js` | the holding picture for a scene not built yet | lead |
 | `lens.js`, `reveal.js`, `icons3d-v2.js` | perspective lens, scan reveal, 3D icons | lead |
 | `ch-a.js` … `ch-l.js` | the scenes, one file per chapter, each with its group's helper block | one helper per group |
@@ -58,6 +59,27 @@ F3.css(text)                                       // the scene file's styles
 
 Preview: `film.html?controls` scrubs. `?scene=d-gh2&controls` plays one scene. `?at=600` starts at 600 s.
 
+**Frames that stay steady.** Each rule below is a one-frame jump that `tools/strays.mjs` found in a render and Meng
+would have seen ("stray frames that appear suddenly out of nowhere"):
+
+- **Measure after the frame's own draw.** d-gh1's first framing was read before the scene's first draw had made its
+  rows, so its first frame showed the whole window small, then cut in.
+- **What belongs to a framing glides with it.** The Claude Code camera took a new framing's zoom cap on its first
+  frame and jumped 17 % out in one frame (d-c4). The cap now glides with the framing.
+- **A cut that follows a fading item moves with its opacity**, never all at once when it reaches 2 % (the card's cut
+  jumped 120 px).
+- **A layout that grows with a row counts the room the row has opened so far**, never its whole height on its first
+  frame. The thread's spacer shrank by a whole row in one frame and the thread jumped up (the `ccDraw` spacer fix,
+  four scenes).
+- **Nothing of a scene starts before its cut.** e-hm3's stage box began landing 0.05 s early: one tilted frame at the
+  cut. A label under a picture leaves before the picture lands over it.
+- **Slow scrolls move as one layer** on a fractional `translate3d` (`will-change: transform`). Rows with pixel-snapped
+  tops moved one frame in three at 22 pt a second (the Plugins skills list).
+- **Hidden means hidden.** `visibility: hidden` on a parent does not hide a child that sets `visibility: visible`
+  itself, and CCApp's thread and the highlight frames do. A Claude Code window hidden after a cut still showed its
+  thread and lit frames (h-rd2). Hide with a class that carries `visibility: hidden !important` on the element and
+  every descendant (`.ccx-off` in ch-f.js `ccScene`), or with opacity.
+
 ## 4. Chapters and helper kits
 
 Ownership is by paragraph key in `film.config.json` → `chapters` (each chapter's first key). A new paragraph falls to
@@ -66,9 +88,9 @@ with its own helper block at the top of its first file:
 
 | Kit | File | Chapters | What it gives (most used) |
 |---|---|---|---|
-| **ADN** | `ch-a.js` | a–e | `on` (a phrase's heard time), `sayTimes`, `typeWords` (typed on his words), `ccMount` / `ccLand` / `ccTrim` (the Claude Code window), `clickRing`, `full` (a full-frame picture with its entry push), `win`, `MOOD` |
-| **K** | `ch-f.js` | f–h (and c-r1, c-r2) | `ccScene(id, phrase, chapter, o, draw)` (a whole Claude Code scene), `ccDraw`, `drawIn`, `landOut` (windows landing solid in perspective), `lit`, `box` / `textRect` (highlight boxes on a line of a capture), `pic`, `crop`, `push`, `sweep`, `readLine`, `file`, `chip`, `logo` / `drawLogo` (logo pills), `agentRow`, `MODEL`, `ENV`, `MOOD` |
-| **BK** | `ch-i.js` | i–l | `strip` (captions), `play` (a capture with highlights), `in`, `push` / `pushK`, `capRect`, `para`, `landWin` / `win`, `rail` / `railOn` (the step rail), `step` / `stepHTML`, `glyph`, `graph` / `graphDraw` (the branch graph), `card`, `logo` / `chip`, `checkHTML` (a check going green), `morph`, `desk`, `camXY` (the film's slow camera move) |
+| **ADN** | `ch-a.js` | a–e | `on` (a phrase's heard time), `sayTimes`, `typeWords` (typed on his words), `ccMount` / `ccLand` / `ccTrim` (the Claude Code window), `clickRing`, `full` (a full-frame picture with its entry push), `win`, `inView` (a frame pulled inside what can be seen), `chipHTML` (the logo-pill standard), `MOOD`; ch-e.js's `hl` (a highlight on a picture's own pixel box) |
+| **K** | `ch-f.js` | f–h (and c-r1, c-r2) | `ccScene(id, phrase, chapter, o, draw)` (a whole Claude Code scene), `ccDraw`, `drawIn`, `landOut` (windows landing solid in perspective), `lit`, `hl` / `hlOff` / `hlDo` (the highlight rule, drawn inside its host), `box` / `textRect` (a phrase's box through a DOM Range), `drawBrowser` / `through` (a page point mapped through the window as drawn), `pic`, `crop`, `push`, `sweep`, `readLine`, `file`, `chip`, `logo` / `drawLogo` (logo pills), `agentRow`, `MODEL`, `ENV`, `MOOD` |
+| **BK** | `ch-i.js` | i–l | `strip` (labels), `play` (a capture with highlights), `in`, `push` / `pushK`, `capRect`, `para`, `landWin` / `win`, `rail` / `railOn` (the step rail), `step` / `stepHTML`, `glyph`, `graph` / `graphDraw` (the branch graph), `card`, `logo` / `chip`, `checkHTML` (a check going green), `morph`, `desk`, `camXY` (the film's slow camera move); ch-j.js's `bcSession` (the real Base Code session at time t) |
 
 A helper edits only its own chapter files and its own kit. A need in the engine, CSS or another group's kit is a short
 note to the lead: what, where, why.
@@ -89,7 +111,12 @@ CCApp.typedAt(t, a, text, cps)
 The state carries `items` (the transcript: `{user}`, `{text, stream}`, `{tool, done, detail}`, `{plan}`,
 `{media}`, `{files}`), `composer` (typing, dictating, queued, running), `model` (`{name: 'Fable 5.2', level:
 'Medium'}`) and `menu`, `right` (environment, connectors, outputs, tasks), `browser` (the built-in browser pane with a
-real page laid out at desktop width), `view: 'plugins'` (the plugins and skills page), `pointer` and `zoom`.
+real page laid out at desktop width), `view: 'plugins'` (the plugins and skills page, with an optional search: type a
+name, press Install), `pointer` and `zoom`.
+
+`ccDraw` bottom-anchors a short thread the way the app does a long one (the newest item just above the composer): a
+first pass measures, then a spacer item 0 takes the gap, and the camera's `item:N` targets shift by it. The skills list
+on the Plugins page rolls as one layer on a fractional translate (see the steady-frame rules in §3).
 
 Rules for the window:
 
@@ -105,14 +132,51 @@ Rules for the window:
 - **The result pane matches the prompt**: the browser pane for a web build, the app's own window for a Mac app, the
   Simulator for iOS.
 
-## 6. Holding pictures (`hold.js`)
+## 6. The sponsor's product, drawn in HTML (`bc-app.js`)
+
+When the sponsor's product is shown at work, it is drawn the way `cc-app.js` draws Claude Code, from the screens of
+the real session run on his account (`script.md` §7). His words: "Base Code as an HTML demo of the real app, as
+accurately as possible". Why drawn and not the window take: the film is timed to his words and pushes in at 4K, and
+the take also caught other sessions; a drawn copy follows the clock, stays sharp, and shows only what the record
+shows.
+
+- **Sources, in this order, written in the file's header.** The real screens captured at 2× (sizes in points: the
+  captures' pixels ÷ 2; colours read off the captures; icons drawn to match at their sizes). What the captures don't
+  show follows the sponsor's own public docs and nothing else, and the header names which parts those are. A preview
+  inside the product shows the real app (captures of its real engine, set the way the session set it). A typeface the
+  product uses but the film can't bundle gets a named stand-in (Geist for Base Code's own face).
+- **Every string from the record**: the request word for word, the session title the product gave it, the agent's
+  replies and step rows in order, the branch name, the file list, the status lines ("Thinking…", "Working…",
+  "preparing preview…"), from the session write-up and the stills.
+- **The credit**, quiet, on screen under it: "Base Code, drawn in HTML from its real screens".
+- **The author is whoever typed it.** Typed from his account, the product shows his avatar; the drawn window does too,
+  and the script says whose words they are and who typed them.
+- **Only what the product and GitHub allow.** An owner can't approve their own pull request: show his review comment,
+  the product's update, the green check and the merge, never Approve pressed.
+
+**The API**, like CCApp's, every frame a pure function of state:
+
+```js
+BCApp.mount(host)            // builds the window inside any positioned box, fitted to it
+BCApp.draw(host, s)          // s: { view, user {name, ini}, title, sessions, chat [items], status,
+                             //      composer {ph, text, k, caret, run, send}, branch {name, k}, pr {k, n, title},
+                             //      createPR {k}, preview {k, url, shots, bar, ptr}, dialog {k, title, desc, files, press}, ptr }
+BCApp.rect(host, part)       // a part's box for a highlight: composer, preview, page, branch, createpr, dialog, chat:N
+GHPage.mount / draw / rect   // GitHub's light pull request pages, drawn from the film's real GitHub captures
+```
+
+Chat items: `{ai}`, `{user}`, `{steps: [[text, done]]}`, `{files}`, `{prcard: {n, title}}`, each with its reveal `p`,
+plus `hl` frames in window points. A scene helper (`BK.bcSession(t, o)`) turns the session's moments (the request typed
+and sent, the reply's rows landing, the branch, the preview, the fix, the update) into that state.
+
+## 7. Holding pictures (`hold.js`)
 
 `HOLD(id, key, chapter)` registers a scene that isn't built yet: the dark plate, the scene id and key in the corner,
 the paragraph's words revealing on their spoken words (strictly in order), a progress bar, and the film's slow camera
 move so the frame is never still. Replacing that one line with the real scene is the whole swap. It keeps a new script
 version playable, checkable and renderable the same day it is voiced.
 
-## 7. Media
+## 8. Media
 
 ```bash
 python3 tools/add_media.py '<json>' [more…]   # append safely while other helpers do the same (a lock file)
@@ -131,7 +195,7 @@ until replaced; red stand-in tags were dropped after round 1 because they read a
 - Every file a scene loads must be inside `film/`, because the render bundle is `film/`.
 - After any media change, `sharp.mjs` tells you whether a use is now enlarged.
 
-## 8. The camera, Blender shots and cues in the engine
+## 9. The camera, Blender shots and cues in the engine
 
 - `F3.cam(el, t, 'ME', { layout: 'box' })`: his clip for that paragraph, frame-exact (`fx/cam/<KEY>/`). With no clip,
   or a line not in `film.config.json` → `"camera"`, nothing is drawn.
@@ -139,7 +203,7 @@ until replaced; red stand-in tags were dropped after round 1 because they read a
 - `F3.sfx('id', { src, at: A('and listen'), gain })` registers a cue. The sound kit's plan (`sfx/tools/plan.py`) reads
   the same anchors the scene code uses, so cues land with their beats.
 
-## 9. A Claude Code scene, sketched
+## 10. A Claude Code scene, sketched
 
 ```js
 // ch-d.js: the first prompt typed in the whole window, the build opening in the browser pane beside it
@@ -157,7 +221,7 @@ K.ccScene('d-gh1', 'now let\'s do it hands-on', 'd', { mount: K.WINM, mood: K.MO
 
 Every time comes from a phrase. Every string is real. The window is whole. The result pane matches the prompt.
 
-## 10. Working with helpers
+## 11. Working with helpers
 
 - **The lead** keeps the engine, the look, the tools, the media lists and the renders. **Helpers** each own a chapter
   group (a–e, f–h, i–l) and its kit. Never two writers on one file.
@@ -166,13 +230,18 @@ Every time comes from a phrase. Every string is real. The window is whole. The r
   `RETINA-BRIEF.md` (sharpness, plates, real UI, animation done properly), `CC-APP.md`, `script-v7-additions.md`. Each
   later brief says the earlier rules still hold.
 - **Shared machine**: every check runs under one lock, at low priority, one at a time, at `--dpr 1` while iterating.
-  No renders on the Mac.
+  The lock queues runs: a tool waits for the one before it, and gives way to whatever else the Mac is doing. No heavy
+  renders on the Mac.
 
 ```bash
 L() { lockf -k /tmp/<film>-tools.lock nice -n 10 "$@"; }
 L node tools/stills.mjs 301.7 302.2 302.7 --dpr 1 --cols 6 --name d-c4-check
 ```
 
-- **Commit nothing, switch no branch** (helpers). The lead commits each round with the numbers.
+- **Commit nothing, switch no branch** (helpers). The lead commits each round with the numbers, and only its own
+  hunks when another session has edits in the same file (`git add -p`).
+- **Helpers and judges run on Opus 5.5 at extra high effort.** Every session stops at the weekly usage limit he named
+  (Andon: 95 %) and leaves a hand-over (`CONTINUE-PROMPT-<date>.md`): what is done and checked, what is edited but not
+  checked, the next steps in order.
 - **The report**, per scene: what changed, which judge notes were fixed and which could not be and exactly why
   (what real material is missing), an honest score with its lowest item, the checks' results, and the sheet paths.

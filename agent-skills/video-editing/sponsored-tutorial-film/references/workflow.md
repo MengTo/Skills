@@ -8,22 +8,28 @@ files and a new script. Every stop marked **(yes)** waits for Meng's typed answe
 
 ```
 plan (yes) → facts + blueprint → script v2 → his notes → script to the sponsor (he sends) → sponsor's written yes
-→ layouts + storyboard + story reel → voice (three samples first if new; yes) → captures and demos at 4K → twin clips
-(price, yes) → Blender shots (price, yes) → the film in chapters → checks → render (price, "render") → mix and export
-checks → Downloads → judges → fix round → his notes → … → his "done" → Studio as Private → sponsor review → his
-"publish it"
+→ layouts + storyboard + story reel → voice (three samples first if new; yes) → captures and demos at 4K → the
+sponsor's real flow on his account (yes) → twin clips (price, yes) → Blender shots (price, yes) → the film in chapters
+→ checks (highlights included) → render (price, "render") → strays scan, frame grid → mix and export checks →
+Downloads → judges → fix round → his notes → … → his "done" → Studio as Private → sponsor review → his "publish it"
 ```
 
-The sponsor's yes came late on Andon (the invite never came in time). Build what does not depend on it first: the
-build chapters, the voice of approved lines, the camera. Keep the sponsor block honest with public material until the
-real captures exist, and say plainly what is missing.
+The sponsor's access came late on Andon (the invite never came in time), so the real session ran on his own account
+on 2 Dec, after draft 9. Build what does not depend on it first: the build chapters, the voice of approved lines, the
+camera. Keep the sponsor block honest with public material until the real session exists, and say plainly what is
+missing. Better: run the real session before the script is final, so the script describes what really happened.
+
+Work stops at the weekly usage limit he names (Andon: 95 %). Before stopping, commit what is checked, mark what is
+edited but unchecked, and write the hand-over (`CONTINUE-PROMPT-<date>.md`): goal, where things are, done so far, rules,
+the next steps in order, subtasks, open questions for him.
 
 ## 1. Brief and board
 
 - `sponsorship-campaign-board`: the partner canvas, the brief summary, deadlines on the canvas and calendar, START HERE.
-- From the brief, write down: the required line(s), the banned claims, the offer, the link placement (first line of
-  the description), the label (YouTube paid promotion: Yes), and the approval steps. Never paste the brief's text into
-  anything public, the film included.
+- From the brief, write down: the required line(s), the claims it allows (its list of claims a creator may make,
+  in your own short words), the banned claims, the offer, the link placement (first line of the description), the label
+  (YouTube paid promotion: Yes), and the approval steps. Every sponsor sentence in the film is one of the allowed
+  claims. Never paste the brief's text into anything public, the film included.
 - Contract PDFs, the brief PDF and the sponsor's public material folder are never committed.
 
 ## 2. Facts file and blueprint
@@ -90,6 +96,8 @@ engine. Helpers own chapter files.
   refinement settled before capture). Andon's eleven clips were re-rendered flicker-free on the pod with the same frame
   counts and pointer paths, so scene frame ranges held. Manifest: `demos/manifest.json`. A demo given an existing key
   replaces it everywhere.
+- **Every UI at 4K**: capture at 2 to 4× device scale ("ui should be in 4k"). A box you will frame in a capture is
+  measured on the capture itself, in its own px (`tools/textbox` for text lines, `magick -trim` for a region).
 - **Signed-in sites (GitHub)**: he can't sign in to an automated Chromium. Open the page in Dia with
   `open -g -a Dia <url>`, capture with `dreamcut screenshot --app Dia --output-path …`, and crop the tab sidebar and
   toolbar. Andon's nine GitHub captures are 3374 × 2254, light theme: repo, pulls, PR, PR files, checks, actions,
@@ -111,22 +119,46 @@ node tools/media.mjs --list           # every entry and whether it is cut
   black circle on the pod (c-me's avatar, draft 6).
 - Captures of private pages and every media file stay out of git.
 
-## 9. Camera
+## 9. The sponsor's product, for real
+
+Ask once, with the exact flow: "May I run <the flow> on your account, on <the repo>, in <the teammate>'s words?" Then:
+
+1. **Run it in the real product**, in the words of the person the script names, from the account he OKs. If he types
+   the teammate's words from his own account, the product shows him as the author: rewrite the lines that say the
+   teammate typed them (Andon's `script-v9-draft.md`), for his OK and the sponsor's yes.
+2. **Write it down as it runs** (`captures/<product>/<session>.md`): the exact request, the title the product gave the
+   session, every reply and step row in order, the status lines, the branch, the files changed, what is above and
+   under the composer, and **truth notes**: what did not happen (Andon: the live preview never showed the 3D home; the
+   agent checked the scene in its own headless browser instead).
+3. **Capture every screen at 2×** (Andon: a still every 20 s, `11-work-01…54`) and **record the window** with DreamCut
+   (`dreamcut start_screen_recording --app <browser>`, stop it when done). Check each still before use: other sessions
+   and other windows creep in.
+4. **Let it finish for real**: the real pull request the product opens, his real review comment, the product's update
+   commit, the required check passing, the merge. GitHub won't let an owner approve their own pull request, so the
+   review is a comment, never "Approve".
+5. **Then draw it** (`engine.md` §6) with its credit line, and list exactly what the script names that never happened
+   (Andon: the second change "from a phone", a photo of the teammate) instead of drawing it.
+
+Captures of the product, the window take and the write-up are private: never committed.
+
+## 10. Camera
 
 `camera-and-blender.md`. One clip per camera line from the film's own audio (`film/voice/cam/<KEY>.wav`), frames into
 `film/fx/cam/<KEY>/` with `cam.json`, then `node tools/cam.mjs --write`. `film.config.json` → `"camera"` lists the
 lines shown and `"cameraLook"` names the look.
 
-## 10. Blender
+## 11. Blender
 
 `camera-and-blender.md`. Price, his yes, RunPod pods, check the first frames of risky shots, delete pods as they idle,
 a review copy under 50 MB in Downloads, then place the shots.
 
-## 11. Sound
+## 12. Sound
 
-`sound.md`. `sh sfx/rebuild.sh --test` after any timing change. The stem goes into the mix as one input.
+`sound.md`. The `earshot` skill's rules decide what sounds: his prompts sent and clicks that change something, the
+room under all, nothing else. `sh sfx/rebuild.sh --test` after any timing change, then `sfx/tools/review.py`. The stem
+goes into the mix as one input.
 
-## 12. Checks before a render
+## 13. Checks before a render
 
 From `film/`, one at a time, under the shared lock (`checks-and-render.md`):
 
@@ -136,47 +168,50 @@ for f in ch-*.js; do node --check $f || echo "BAD $f"; done
 L node tools/anchors.mjs
 for c in a b c d e f g h i j k l; do L node tools/probe.mjs --chapter $c; done
 L node tools/sharp.mjs --max 1.05
+for c in a b c d e f g h i j k l; do L node tools/highlights.mjs --chapter $c --out fx/highlights/$c; done   # exit 0; read the crops
 L node tools/stills.mjs --every 2 --chapter d --dpr 1 --cols 8 --name d-check   # read the sheet
 sh ../sfx/rebuild.sh --test                                                     # about -14.0 LUFS, TP under -1 dBTP
 ```
 
-## 13. Render on RunPod
+## 14. Render on RunPod
 
-`checks-and-render.md` §3. Ask for "render" with the price. Create the pod, upload, test, render, download, verify,
-delete the pod, and report the real cost.
+`checks-and-render.md` §3. Ask for "render" with the price. Create the pod, upload, test, render with `--strict
+--tiles`, scan every chunk for strays (if the pod's scan fails, scan on the Mac, never re-render on a scanner failure),
+download, verify the frame grid (`verify9.py`), delete the pod, and report the real cost.
 
-## 14. Mix, export checks, the review copy
+## 15. Mix, export checks, the review copy
 
 ```bash
-node tools/mix.mjs --all --sfx --render fx/render8 --out out/<film>-draft7-4k60.mp4
-node tools/freeze.mjs out/<film>-draft7-4k60.mp4
-node tools/flicker.mjs out/<film>-draft7-4k60.mp4          # look at every flag at full frame rate
-node tools/strays.mjs out/<film>-draft7-4k60.mp4 --chunks fx/render8
-ffmpeg -i out/<film>-draft7-4k60.mp4 -af silencedetect=n=-45dB:d=1 -f null - 2>&1 | grep silence_
-ffmpeg -i out/<film>-draft7-4k60.mp4 -vf "fps=30,scale=1920:1080:flags=lanczos" -c:v libx264 -crf 21 \
+node tools/strays.mjs --scan fx/render10                  # CLEAN before the mix
+node tools/mix.mjs --all --sfx --render fx/render10 --out out/<film>-draft10-4k60.mp4
+node tools/freeze.mjs out/<film>-draft10-4k60.mp4
+node tools/flicker.mjs out/<film>-draft10-4k60.mp4         # look at every flag at full frame rate (flick-sheet.py)
+ffmpeg -i out/<film>-draft10-4k60.mp4 -af silencedetect=n=-45dB:d=1 -f null - 2>&1 | grep silence_
+ffmpeg -i out/<film>-draft10-4k60.mp4 -vf "fps=30,scale=1920:1080:flags=lanczos" -c:v libx264 -crf 21 \
   -colorspace bt709 -color_primaries bt709 -color_trc bt709 -c:a aac -b:a 160k -movflags +faststart \
-  out/<film>-draft7-1080p30.mp4
+  out/<film>-draft10-1080p30.mp4
 ```
 
-## 15. Deliver
+## 16. Deliver
 
 Overwrite `~/Downloads/<Film> - draft N (4K60).mp4` and `~/Downloads/<Film> - draft N (1080p30).mp4` (same names each
 time, so he always opens the newest), `cmp` them, and send a phone copy under 30 MB with `SendUserFile` when he is
 away. Then one or two lines: what changed, what is still missing, what nobody watched or heard. Delete superseded
 drafts and render chunks once the new one is verified (his disk rule).
 
-## 16. Judge and fix
+## 17. Judge and fix
 
-`judging.md`. Six judges, two per part, on the 1080p copy. Then one helper per chapter group fixes every defect they
-list, runs the checks and reports honest scores and what is missing.
+`judging.md`. Six judges, two per part, on the 1080p copy; merge each scene's lower score into
+`judge/roundN-merged.tsv`. Then one helper per chapter group fixes every defect they list, runs the checks and reports
+honest scores and what is missing.
 
-## 17. His notes
+## 18. His notes
 
 Write every note dated, in his words, with the scene time, the scene id and who handles it (`script-v8-notes.md`).
 Picture notes go to the fix round. Script notes become an additions file, then the next script version, voiced in the
 same voice, joined, re-timed, with the scenes rebuilt on the new clock.
 
-## 18. Release and after
+## 19. Release and after
 
 On his "done": `youtube-video-release` (4K upload as Private, paid-promotion label, covers from his camera frame,
 description with the sponsor link first, chapters from the paragraph starts, pinned comment). Then the short
@@ -185,7 +220,8 @@ for his "post it" for that exact thing. The sponsor reviews the Private upload b
 
 ## Commits
 
-In the studio repo: commit after each task with `git commit -- <your paths>` only. A qa-only message says
+In the studio repo: commit after each task with `git commit -- <your paths>` only, and only your own hunks when
+another session has edits in the same file. A qa-only message says
 "npm run check not run: qa files only" and ends "(no version: qa files)". Never commit `blender/`, the contract and
 brief PDFs, the sponsor's public-material folder, media files, `film/cam-src/`, captures of private pages, render
 chunks, or pod tokens and bundles. The commit message carries the numbers: checks, scores, cost.

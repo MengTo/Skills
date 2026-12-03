@@ -32,7 +32,11 @@ The last film's roles with the app's own palette, from the layout frames.
 - **28 px or larger at 1080p** (56 px at 4K) for everything the viewer must read. `probe.mjs` flags SMALL. Small UI
   inside a real capture is the exception, but then **frame closer** on the part being named. Judges docked every scene
   where UI read at 10 to 20 px (d-c2b, d-gh1, d-gh3, h-pr1, j-b7).
-- Captions: Geist, white on glass, one idea at a time, never across a picture.
+- **Labels, not running captions.** His note on draft 9 at 6:39: "we don't need captions for everything i say
+  right?" Never a caption that repeats his sentence. A label is 1 to 4 words that name what is on screen (a site under
+  its picture, a term on its word, the skill a box shows, the scene's name as he says it): Geist, white on glass, never
+  across a picture. Fix round 6 took the running captions out of every chapter. A scene where nothing on screen needs a
+  name has no label.
 - Titles and key phrases arrive **word by word on the voice's own words**: each word rises 14 to 20 px out of a soft
   blur over about 0.35 s. Numbers tick. One sentence of moving type at a time, at most.
 - **Words appear strictly in reading order, each on its spoken word.** A word's time is the later of its own anchor
@@ -41,10 +45,15 @@ The last film's roles with the app's own palette, from the layout frames.
   out-of-order frame-units to 0.
 - No flashing lines: e-hm6c had 709 frame reversals from "chase lights" on a list. Removed.
 
-## 3. Glass captions and growing bubbles
+## 3. Glass labels and growing bubbles
 
-- A caption bubble is a real box that **grows to its real width as words arrive, with its whole outline on every
-  frame**. Never a fixed box masked open, never a clipped right rim. His note: "no masking on the outline".
+- A bubble is a real box that **grows to its real width as words arrive, with its whole outline on every frame**.
+  Never a fixed box masked open, never a clipped right rim. His note: "no masking on the outline".
+- **The glass leads its words.** Measure each word in the bubble's own px and grow the glass over a word before the
+  word fades in. His draft 7 note on d-t3 ("Issue with text animation here in the bubble") led to a film-wide check of
+  every growing bubble at 0.1 s steps: 113 of 415 had glass growing slower than its words faded in, so a faint word sat
+  past the rim for 0.1 to 0.5 s, in all three kits. After the fix every bubble keeps 14 px or more between its words
+  and its rim on every frame.
 - A bubble shows nothing before its first word. An empty glass card for even a few frames reads as a flash (d-d3 at
   341.65, a-h3's card before its line).
 - Bubbles exit whole. d-c6's bubble left half off the bottom edge.
@@ -76,15 +85,60 @@ The last film's roles with the app's own palette, from the layout frames.
 - **Centred vertically, smaller than the text's cap height plus a little, with room around it.** His note on d-c2m's
   model pills: "The logo here is misaligned and too, too big. It needs to be centered vertically and also a bit smaller
   so that there's enough spacing around it. And the text."
+- **The standard**, one for every kit since that note: the logo 0.86 em, about 1.2× the words' cap height (they were
+  1.5 to 2.6×), centred on the words within 1 px, 0.4 em before them, sitting in the pill's round end. A pill of words
+  only has even ends. A thin-stroke logo (three.js) may go to 1.25 em, never touching the rim. Logos are flex items,
+  never inline pictures sitting on the baseline.
+- **Credit each picture to the tool that made it.** Round 6: model chips named GPT Image and Nano Banana over pictures
+  he said were Seedream (d-c2m).
 - A big plain logo tile is not proof (e-dl2's Claude Code tile). A logo rides with the thing it names.
 
-## 6. Highlights and callouts
+## 6. Highlights, click rings and callouts
 
-- An amber box or ring frames **exactly the control being named**, inside its window, never past the window's edge,
-  never clipped. His notes on draft 7: d-c2c's highlight ran past the window's left edge; chapter e's box framed the
-  TV when the voice meant the AC card's wind-direction controls; f-ui1's box clipped "B" and "s.". "Find all of them
-  and fix the ones that are misaligned or clipped."
-- A rule beside a list keeps clear of the text (d-c3b: "The line, the vertical line is too close to the text").
+An amber frame marks **exactly the thing being named**, on its word. His notes: on draft 7, "find all of them and fix
+the ones that are misaligned or clipped" (d-c2c's frame ran past its window's left edge; chapter e framed the TV when
+the voice meant the AC card's wind-direction controls; f-ui1's box clipped "B" and "s."). On draft 9: "come on, please
+review all highlights and do them properly!!", "make every highlight an even, equal gap on all four sides … one gap
+value everywhere", "be consistent with spacing" (0:41); the search field's outline larger than the field and off it
+(6:22); the ring below and left of Plugins with the pointer over it (6:19).
+
+**The rule, in every kit and chapter:**
+
+| What | Value | Why |
+|---|---|---|
+| Gap | one even 8 px at 1080p on all four sides, between the line's inner edge and the target's own box | an uneven or larger frame reads as misplaced |
+| Line | 2.5 px of lantern amber, drawn as an **inset box-shadow** on a box 8 + 2.5 px outside the target | Chromium floors a border's or outline's width to whole device pixels: a 2.5 px border drew 2.0 px at device scale 2. A shadow is not snapped |
+| Corners | the target's own radius + 8 | the frame and its target share a centre of curve |
+| Where it lives | inside the target's own transformed parent, its gap and line sized from that parent's scale on screen | drawn on the stage, frames slid off their words as a window turned, swayed or pushed (up to 45 px) |
+| Clipping | never. A frame is pulled inside what can be seen of its picture and every window that clips it (`ADN.inView`) | half-frames at a window's edge |
+| Text | never on text: no other word under the line | a line through "·" or a quote mark next door |
+| In and out | fades in over 0.25 to 0.3 s (from 2 % larger at most), out over 0.25 s | |
+| Click ring | on the pointer's tip, only while it clicks, about 0.3 s | a ring left on screen reads as a second highlight |
+
+**Finding the target's box.**
+
+- HTML targets: the element's own box (`CCApp.rectOf`, `BCApp.rect`, `K.textRect` through a DOM Range, giving the
+  outline the room between the letters either side).
+- **A word mid-line in a capture: frame its whole line, or the whole row.** 8 px from a word in the middle of a line
+  lands on the next word.
+- **A line inside a paragraph: its box includes the descenders.**
+- **An icon or avatar beside the words: take it inside the frame, or keep 8 px clear of it.** Frames that started
+  halfway across a GitHub folder icon (f-ma1b) and a repo owner's avatar (f-ui1) both happened.
+- **A box in a picture is measured on the capture itself**, in source px: Apple Vision's text lines (`tools/textbox`)
+  or `magick … -trim` on the region. Then it is **placed through the picture's real fit**. A window wider than 16:9
+  showing an `object-fit: contain` picture letterboxes it, so a box placed by the window's width alone sat 14 px low
+  (h-rd6, the volume bar).
+- A thing the app already outlines (its own selection ring) gets no second frame: chapter e's AC unit, garage door and
+  robot are left to the app's outline.
+- A rule beside a list stands 28 px clear of the text and moves with the list (d-c3b: "The line, the vertical line is
+  too close to the text"). The same room for code panels, git logs and lit terminal lines (they were 20 to 21 px).
+
+**Checking.** `tools/highlights.mjs` measures every highlight in the film against this rule and exits 0 only when all
+pass (`checks-and-render.md` §2). Then look at its 4K crops **at 1080p scale, never on contact sheets**: each tile of a
+sheet is scaled differently, which makes 8 px look tight, and that misled one review.
+
+**Pointers and callouts.**
+
 - A pointer moves to the control and clicks with a ring on the word. The value it changes changes (a slider moves,
   a light brightens through a cross-fade to the next real capture). a-h2's volume bar was redrawn from 59 to 38 over
   the real capture, because the record says it was set to 38.
@@ -113,6 +167,9 @@ The last film's roles with the app's own palette, from the layout frames.
   smaller** (a 3374 px capture up to 1687 px wide on the 1920 stage; the sponsor's 820 to 1700 px public pictures at
   half width in a small window, with the fact carried large in type beside it); never zoom a crop past 1.0×; point at
   a detail with a callout at native size instead of enlarging it.
+- **Every UI at 4K.** His note on draft 9 at 0:28: "ui should be in 4k". Capture UI at 2 to 4× device scale (GitHub at
+  200 % zoom for its small text). UI drawn in HTML (the Claude Code window, the sponsor's product) is painted once at a
+  fixed scale at or above the render's, then only moved and scaled as one layer.
 - App clips at 3840 × 2160 60 fps with every frame converged, or the foliage and shadows shimmer ("the trees are
   jittering!").
 - Pushes on clips are capped: 0.3 % a second from the cut, to 1.04× at most.
@@ -142,7 +199,19 @@ The last film's roles with the app's own palette, from the layout frames.
 - **Every scene draws its own backdrop from its first frame.** The shared world arrived a few frames late at cuts, and
   Chromium painted an SVG backdrop filter red on a glass card's first frame (round 2 fix).
 - **Zooms are smooth**: eased, continuous scale and position, checked frame by frame at 60 fps. A full-frame entry
-  push gated on a blur threshold snapped 3 % between the first two frames of 28 scenes (found by `strays.mjs`).
+  push gated on a blur threshold snapped 3 % between the first two frames of 28 scenes (found by `strays.mjs`). The
+  rules that keep every frame steady are in `engine.md` §3.
+- **Changes between states cross-fade.** A light stepped through its stops in four one-frame jumps within 0.9 s and
+  read as flicker (e-hm6i). Now the marker travels 0.35 s between stops while the app's own next picture cross-fades in.
+- **Labels say what the picture is.** Round 6 docked a target labelled "screenshot · round 1" while he said "that's the
+  target", shown after the screenshot instead of before it (e-dl1), and the sponsor's demo repo read as his (e-t4).
+  Name each picture by what it is, in the order he says them.
+- **Real text as the file shows it.** A JSON card printed with each value and comma on its own line read as fake
+  (e-hm6d). Cut a real file to the lines that matter, never reflow it.
+- **A request typed is not a result.** When he asks for something (a trailer, a post) and the record has no result,
+  show the request beside real material, and nothing as made.
+- **The sponsor's product drawn in HTML** carries a quiet credit line under it: "<Product>, drawn in HTML from its real
+  screens" (`engine.md` §6).
 
 ## 10. The camera bubble
 
@@ -181,6 +250,8 @@ The last film's roles with the app's own palette, from the layout frames.
 | k-d10 | The five-step recap, each step with its media, typed on the word | 8 / 6 |
 | l-f2 | Three try-it cards typed on the word | 8 / 8 |
 
+Round 6 (draft 9): a-h1b, a-h2b, d-c1 and d-t3 got a 9 from one judge (8 from the other).
+
 ## 13. Mistakes the judges and Meng caught (and the fix)
 
 | Mistake | Where | Fix |
@@ -192,7 +263,17 @@ The last film's roles with the app's own palette, from the layout frames.
 | A message from another thread in a capture | e-hm2c | crop, or recapture clean |
 | A made-up pull request card beside a real, unrelated diff | k-v2 | removed; real capture or labelled diagram only |
 | A "the Movie scene, shown until Dinner exists" footnote under the payoff | j-b3, k-v4 | removed; say what's missing to him instead |
-| A plain first prompt that could not have made what is on screen | d-c4 | the real prompt, mentioning 3D and the reference (v8, in progress) |
-| A "Mac app" idea next to a browser result | d-gh1 | the result pane matches the prompt; show Mac, web and iOS (v8, in progress) |
-| Highlight on the TV instead of the AC controls | chapter e | point at the control the voice names |
-| Synthetic-sounding effects | d-gh1 | redo every effect with earshot (in progress) |
+| A plain first prompt that could not have made what is on screen | d-c4 | his real first prompt of 13 Oct in the whole window, each line he names outlined on his word, what it made that day beside it (v8) |
+| A "Mac app" idea next to a browser result | d-gh1 | Mac and web shown as the file writes that made them, the browser opening on the one web page both use (v8) |
+| Highlight on the TV instead of the AC controls | chapter e | point at the control the voice names, inside its card |
+| Synthetic-sounding effects | d-gh1 | the earshot skill's rules: 32 real sounds, the rest silent (`sound.md`) |
+| A frame that slid off its words as the window swayed | K's browser pages | draw it inside the target's own transformed parent |
+| A 2.5 px border that drew 2.0 px | every K frame | an inset box-shadow |
+| A frame 14 px low on a picture | h-rd6 | place it through the picture's `object-fit: contain` fit |
+| The search field's outline larger than the field | d-gh1 (6:22) | the element's own box, an even 8 px |
+| A click ring below and left of the word | d-gh1 (6:19) | the ring on the pointer's tip, 0.3 s |
+| The Claude Code thread and its lit frames showing after a cut | h-rd2 | a hidden window hides every descendant (`engine.md` §3) |
+| Running captions of his sentences | every chapter | labels of 1 to 4 words |
+| A dark notch cut into a pane's corner in every pushed shot | chapter e's chat-and-preview shots | the fade over the thread ends at the pane's edge, every frame |
+| A rail label half typed for 2 s; a navy plate | g-t6 | labels land whole; warm near-black |
+| The sponsor's product never shown working | j, k (round 6: 3 to 5) | the real session on his account, then the product drawn from its screens |

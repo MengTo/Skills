@@ -87,7 +87,26 @@ and one required check, real devices) and "What I can't promise yet".
 | v2.2 | 27 Nov evening | The team's new scene became **dinner**, because Movie already existed in the app and asking for it would have been false. Old text kept as `…before-dinner.md`. Filled later with measured numbers (35 lights, 106 tests). This is the text sent to the sponsor for approval (`wix/script-for-wix.md`, 92 paragraphs) |
 | (drafts 1 to 6) | 29 Nov to 1 Dec | The film ran on v2.2. There was no v3 to v6 script; the film's drafts carried the numbers |
 | v7 | 1 Dec | Meng's notes on draft 6 (items 1 to 11, below): 21 new paragraphs, 8 rewrites, one cut, two moved up. +935 words, 20:38 to 26:12. Voiced in the same voice for no extra cost |
-| v8 | in progress | His notes on draft 7 (`script-v8-notes.md`): the first prompt and the hands-on first build redone, interludes between steps |
+| v8 | 2 Dec | His notes on draft 7 (`script-v8-notes.md`, draft in `script-v8-draft.md`, his "Yes, voice them"): five paragraphs rewritten from real records. C4 his real first prompt of 13 Oct; C6 [CAM] how he really works; GH1 the Plugins page, the GitHub plugin, his skills, Mac, web or iPhone; T4 commit and push again, then the ways on and building in public; T7 his skills library. Two takes each (C6 twice, to fix one word). +254 words, 26:12.6 to 27:33.9 |
+| v9 | draft, 2 Dec | After the real Base Code session (`script-v9-draft.md`): he typed the teammate's requests from his own account, so the product shows him as the author. Nine lines are rewritten: they say who typed what ("I type it in just as they wrote it"), and the change "from a phone", which never happened, becomes "at phone size". Needs his OK and the sponsor's yes before it is voiced |
+
+**v8, in detail** (each scene rebuilt from real records only):
+
+- **C4**, the first prompt: his real prompt of 13 Oct, pasted in the whole Claude Code window (excerpted with "…"),
+  each line he names outlined on his word (a Mac app, the 3D view, the 3D room as the centerpiece, the menu bar panel,
+  the presets), and what it made that day beside it. Its reference post was someone else's, so its link is cut to
+  `x.com/…`: the facts file keeps other people's posts out.
+- **C6 [CAM]**, how he works: his real ask ("make everything 8 out of 10 in terms of quality and realism"), the
+  coordinator and helper models, a strong reference, the dream-loop skill **credited to its author's repo** ("the dream
+  loop skill", not "my": the first take said "my" and was voiced again), the real target picture and the round's
+  screenshot side by side.
+- **GH1**: Plugins in the sidebar, the GitHub plugin searched and installed, his skills and his public skills repo,
+  then Mac and web shown as the file writes that made them (file and line of the one engine page both load), the
+  browser opening on the home.
+- **T4**, an interlude: "yes, commit and push" again, the ways on (the team on the same repo, open source, a demo), his
+  real post on X captured from X's own embed, and the trailer and post requests typed beside real takes, with nothing
+  shown as made.
+- **T7**: his skills library with its real star count, its folders, and one real SKILL.md as "save it as a skill".
 
 **v7, in detail** (`film/script-v7-additions.md` is the full plan, with every new line's scene, timing and source):
 
@@ -107,7 +126,8 @@ and one required check, real devices) and "What I can't promise yet".
 - Step 05: GitHub setup hands-on (the check, protected main), his public skills repo and sharing, the sponsor's own
   one-line promise read from its page, "pull the latest" after the merge, the offer's credits.
 - The two lines that held an unmeasured "[N]" were rewritten to be true with no number.
-- No camera line changed, so no new camera clips were needed.
+- No camera line changed, so no new camera clips were needed. (v8 changed C6, a camera line: it needed a new twin
+  clip, $1.35.)
 - Claude Code on screen in the first 10 minutes went from 31 s (5 %, first window at 9:00) to 99 s (16.5 %, first window
   at 1:57), and to about 175 s (29 %) once the scenes that typed his prompts into a film-made bar were restaged in the
   Claude Code window with the browser pane beside it.
@@ -143,11 +163,17 @@ and one required check, real devices) and "What I can't promise yet".
   security or privacy claim about the code; that the sponsor hosts the app; that it replaces developers or means no
   engineers or no code; and any "migration" or "rebuild" framing. Write them as a checklist in the plan and tick them
   in "Checked against your brief".
-- **Only positive, true statements the brief supports.** Each new sponsor sentence gets a citation to the brief in the
-  additions file. The sponsor's brand promise is read from its own page, in its own words (WHY: "Open your codebase
-  to the whole team. No local setup, and no handoff. Engineering stays in control of what ships.").
+- **Only the claims the brief allows.** A brief can list the claims a creator may make; every sponsor sentence, said
+  or on screen, is one of them, or a plain description of what the real session showed (his words on draft 9: "make
+  sure everything follow their brief"). Each new sponsor sentence gets a citation to the brief in the additions file.
+  The sponsor's brand promise is read from its own page, in its own words (WHY: "Open your codebase to the whole team.
+  No local setup, and no handoff. Engineering stays in control of what ships.").
 - **Show only the real repo rules.** Andon's main required the test check. A pull request was not required and admins
   could bypass. So nothing says or shows more than that ("106 tests as the gate", never "nobody can bypass").
+- **Show only what the product and GitHub really do.** GitHub won't let an owner approve their own pull request:
+  never show Approve pressed. Show his review comment, the product's update, the green check and the merge. Andon's
+  V4 still says "Approve. Merge." (an open question for him: keep the words over a picture of the merge only, or
+  re-voice the line).
 - **New or changed sponsor lines need the sponsor's yes before the cut.** Note them in the script header.
 - **The sponsor's public demo is not your app.** Its frames showed another company's app and template fields. Use them
   only for the product's own interface, cropped, with a quiet source line, and only until your own capture exists.
@@ -171,10 +197,25 @@ Andon's Base Code block (chapters j and k, about 3:50) is nine numbered steps wi
 Then a five-step recap (D10: connect the repo, a teammate describes the change, they check the live preview, the pull
 request arrives, I review and merge) and, after the merge, "pull the latest" in Claude Code.
 
-**This block needs real material**: sponsor access on his repo, a real teammate's account, the real change built and
-merged, and both pull requests. Andon never got the access in time. Its block was carried by the sponsor's public
-docs, blog and FAQ captures and labelled diagrams, and scored 4 to 5 until the real session exists. For the next video,
-get the access and the teammate's dry run before the script is final.
+**This block needs real material.** Through draft 9 Andon's block was carried by the sponsor's public docs, blog and
+FAQ captures, labelled diagrams and an older pull request, and it scored 3 to 5 (round 6: j 5.0, k 4.56). On 2 Dec the
+flow was run for real on his account, in the teammate's words (`workflow.md` §9):
+
+1. The request typed in the product's composer, word for word from B2.
+2. The product named the session, read the repo, built and checked the change in its own browser, and made a branch.
+   Its live preview never showed the 3D home in that session; the write-up says so.
+3. The fix line, word for word from B5, and the product's reply.
+4. The product opened a real pull request with its own drafted title and description.
+5. His review comment, word for word from V3, on GitHub (a comment: he can't approve his own pull request).
+6. The product's update commit, the required test check passing, the merge.
+
+Each commit shows him as the author with the product's bot as co-author. The scene for the request now really exists
+in the app. Then the block is drawn from those screens (`engine.md` §6), and the script lines that don't match what
+happened are rewritten (v9 draft). Still missing for Andon, listed rather than drawn: the second change "from a phone",
+a photo of the teammate (with their OK).
+
+**For the next video: run the real session before the script is final**, with the sponsor's access or his own
+account, and write the block from the session write-up.
 
 ## 8. Hands-on segments (v7 on)
 
@@ -196,7 +237,7 @@ the browser. That makes no sense." Show Mac, web and iOS as three ways the same 
 we can do it for web, we can do it for iOS. This is how it's going to look. This is the prompt. It has to mention
 3D"). Show where the plugins are: the Plugins page, search, the GitHub plugin, the skills, and his own skills repo.
 
-## 9. Interludes between steps (v8 plan, his notes of 1 Dec)
+## 9. Interludes between steps (his notes of 1 Dec; T4 and T7 voiced in v8)
 
 A short break after each step's "done" card, 20 to 40 seconds, each on one habit:
 
@@ -209,14 +250,14 @@ A short break after each step's "done" card, 20 to 40 seconds, each on one habit
   link it in the post.
 - **The sponsor's product as the team step**, dropped in lightly wherever the brief asks it to be taught.
 
-## 10. How he really works (for the "make it unique" beat; his 1 Dec words, to confirm two unclear words)
+## 10. How he really works (the "make it unique" beat; his 1 Dec words, voiced as C6 in v8)
 
-- A coordinator model leads (Fable 5.2 at medium, or Opus 5.5 at extra high), and helpers do the long jobs.
+- A coordinator model leads (Fable 5.2 at medium), and helpers on Opus 5.5 at extra high do the long jobs.
 - A really strong reference: his inspiration post, a Seedream 5.0 Pro concept, or an app like Apple's Home app.
-- `dream-loop`: a target image (Seedream 5.5 or 5.0 Pro), build, screenshot, a fresh judge, fix, loop, so it's
-  self-verified.
+- The dream loop skill (someone else's: say "the", and credit its author's repo on screen): a target image (Seedream
+  5.5 or 5.0 Pro), build, screenshot, a fresh judge, fix, loop, so it's self-verified.
 - A score: "I asked for a score of 8 out of 10".
 - A goal, and three to six hours of work: "I set the goal and I ask it to work for three to six hours."
 
 "Super visual" was the line in v7 (C5, C6). His note: "I don't really usually say 'super visual,' or it doesn't make a
-big difference." The v8 tip is the list above.
+big difference." The v8 line is the list above.

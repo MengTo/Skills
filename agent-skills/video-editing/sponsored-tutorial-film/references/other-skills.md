@@ -20,7 +20,7 @@ machine. Load the owning skill for a stage rather than redoing its work here.
 | Skill | Use it for | When |
 |---|---|---|
 | `making-of-film` (public: `agent-skills/video-editing/making-of-film`) | a 4 to 5 minute "how I made X" film: the engine idea, the script rules, the twin at key places, blind judges | a short making-of instead of a long tutorial; the starter engine |
-| `html-demo` (public: `agent-skills/web-design/html-demo`) | an app window drawn live in HTML from one clock, scripted pointer, real labels | a new app window copy (like `cc-app.js`) for another tool |
+| `html-demo` (public: `agent-skills/web-design/html-demo`) | an app window drawn live in HTML from one clock, scripted pointer, real labels | a new app window copy (like `cc-app.js`, or `bc-app.js` for the sponsor's product) for another tool |
 | `html-explainer-video` (public: `agent-skills/media/html-explainer-video`) | a one-minute explainer from a script, a voice and HTML scenes | a short explainer inside or beside the film |
 | `url-to-motion-design` (public: `agent-skills/media/url-to-motion-design`) | a launch film or post at a URL turned into HTML motion scenes | recreating a sponsor's own launch motion |
 | `browser-video-recording` (public: `agent-skills/codex/browser-video-recording`) | polished 60 fps browser recordings with cursor choreography and zoom-follow | a real recording of a web flow when HTML recreation isn't right |
@@ -41,7 +41,7 @@ machine. Load the owning skill for a stage rather than redoing its work here.
 
 | Skill | Use it for | When |
 |---|---|---|
-| `earshot` | designed sounds: interface (taps, typing, sends, success), foley, ambience | every effect in the stem; his rule since draft 7 |
+| `earshot` | real sounds and its rules: most moments get none; a sound only for what a viewer should notice without looking; its review (sync, realness, masking) | every sound and the room in the stem; his rule since draft 7 ("you're supposed to use earshot skill"): follow the skill, not only `earshot make` |
 | `real-sound` | soundtracks from real licensed recordings, music, SFX | when real recordings or music are wanted |
 
 ## Delivery and release

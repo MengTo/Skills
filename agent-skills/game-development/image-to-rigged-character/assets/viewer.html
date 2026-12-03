@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Character viewer · idle, walk, run</title>
+<style>
+  :root { --bg: #e9e6df; --ink: #1d1d1f; --mute: #6e6e73; --card: rgba(255,255,255,.78); --line: rgba(0,0,0,.08); --accent: #c98a1b; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 14px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif; overflow: hidden; }
+  canvas { display: block; }
+  .bar { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); display: flex; gap: 6px; padding: 6px; background: var(--card); backdrop-filter: blur(16px); border: 1px solid var(--line); border-radius: 16px; }
+  .bar button { appearance: none; border: 0; background: transparent; color: var(--ink); font: 500 14px/1 inherit; padding: 10px 16px; border-radius: 11px; cursor: pointer; }
+  .bar button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .bar .sep { width: 1px; background: var(--line); margin: 6px 2px; }
+  .facts { position: fixed; top: 20px; left: 20px; display: grid; gap: 10px; }
+  .card { background: var(--card); backdrop-filter: blur(16px); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; min-width: 210px; }
+  .card h2 { margin: 0 0 6px; font-size: 13px; font-weight: 600; }
+  .card dl { margin: 0; display: grid; grid-template-columns: auto auto; gap: 2px 14px; font-size: 12px; font-variant-numeric: tabular-nums; }
+  .card dt { color: var(--mute); }
+  .card dd { margin: 0; text-align: right; }
+  .hint { position: fixed; right: 20px; top: 20px; color: var(--mute); font-size: 12px; text-align: right; }
+  @media (max-width: 700px) { .facts { display: none; } .bar { bottom: 12px; } .bar button { padding: 9px 11px; } }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.172.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.172.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div class="facts" id="facts"></div>
+<div class="hint">1 idle · 2 walk · 3 run · W wireframe · drag to turn</div>
+<div class="bar" id="bar"></div>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
+
+// ?m=a.glb shows one character; ?m=a.glb&m=b.glb shows them side by side with the same clip.
+// ?label=…&label=… names them. ?fade=0.4 sets the cross-fade in seconds.
+const q = new URLSearchParams(location.search);
+const files = q.getAll('m').length ? q.getAll('m') : ['wren.glb'];
+const labels = q.getAll('label');
+const FADE = parseFloat(q.get('fade') || '0.4');
+const HEIGHT = 1.7; // metres: every model is scaled to this
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xe9e6df);
+scene.fog = new THREE.Fog(0xe9e6df, 9, 22);
+const camera = new THREE.PerspectiveCamera(30, innerWidth / innerHeight, 0.05, 100);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.target.set(0, 0.95, 0);
+controls.minDistance = 1.2; controls.maxDistance = 12;
+controls.maxPolarAngle = Math.PI * 0.52;
+
+// Light: a soft sky, a warm key with soft shadows, a cool rim from behind.
+scene.add(new THREE.HemisphereLight(0xf4f1ea, 0x8a7f70, 1.4));
+const key = new THREE.DirectionalLight(0xfff1dc, 2.6);
+key.position.set(2.5, 4.5, 3.5);
+key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048);
+key.shadow.camera.left = -3; key.shadow.camera.right = 3; key.shadow.camera.top = 3; key.shadow.camera.bottom = -1;
+key.shadow.bias = -0.0004; key.shadow.normalBias = 0.02; key.shadow.radius = 6;
+scene.add(key);
+const rim = new THREE.DirectionalLight(0xcfe0ff, 1.6);
+rim.position.set(-3, 3, -4);
+scene.add(rim);
+const ground = new THREE.Mesh(new THREE.CircleGeometry(12, 64), new THREE.MeshStandardMaterial({ color: 0xdcd7cc, roughness: 1 }));
+ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true;
+scene.add(ground);
+
+const loader = new GLTFLoader();
+const chars = []; // { root, mixer, actions: {name: action}, current, stats }
+const CLIPS = ['idle', 'walk', 'run'];
+
+// Tripo names clips like "walk.001" or "Armature|walk"; find ours by word.
+function findClip(clips, word) {
+  return clips.find(c => c.name.toLowerCase().replace(/[^a-z]/g, ' ').split(' ').includes(word))
+      || clips.find(c => c.name.toLowerCase().includes(word));
+}
+
+// Tripo's preset clips (Nov 2026) start one frame late, so each loop holds a frame,
+// and the run's last frame isn't a copy of its first, so the arms snap every loop.
+// Shift every track to start at 0, then close each loop with a copy of its first key.
+function fixLoop(clip) {
+  const t0 = Math.min(...clip.tracks.map(t => t.times[0]));
+  let end = 0;
+  for (const t of clip.tracks) {
+    if (t0 > 0) for (let i = 0; i < t.times.length; i++) t.times[i] -= t0;
+    const n = t.times.length, k = t.values.length / n;
+    const dt = n > 1 ? (t.times[n - 1] - t.times[0]) / (n - 1) : 0;
+    const first = t.values.slice(0, k), last = t.values.slice((n - 1) * k);
+    if (n > 1 && first.some((v, i) => Math.abs(v - last[i]) > 1e-4)) {
+      const times = new Float32Array(n + 1); times.set(t.times); times[n] = t.times[n - 1] + dt;
+      const values = new Float32Array((n + 1) * k); values.set(t.values); values.set(first, n * k);
+      t.times = times; t.values = values;
+    }
+    end = Math.max(end, t.times[t.times.length - 1]);
+  }
+  clip.duration = end;
+  return clip;
+}
+
+async function bytes(url) {
+  try { const r = await fetch(url, { method: 'HEAD' }); return +r.headers.get('content-length') || 0; } catch { return 0; }
+}
+
+function statsOf(root) {
+  let tris = 0, verts = 0, bones = new Set(), maps = new Map(), quadsNote = '';
+  root.traverse(o => {
+    if (!o.isMesh) return;
+    const g = o.geometry;
+    tris += g.index ? g.index.count / 3 : g.attributes.position.count / 3;
+    verts += g.attributes.position.count;
+    if (o.isSkinnedMesh) o.skeleton.bones.forEach(b => bones.add(b));
+    for (const m of [].concat(o.material)) for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap']) {
+      const t = m[k]; if (t?.image) maps.set(t.uuid, `${k.replace('Map', '') || 'color'} ${t.image.width}`);
+    }
+  });
+  return { tris, verts, bones: bones.size, maps: [...maps.values()] };
+}
+
+async function load(url, i, n) {
+  const gltf = await loader.loadAsync(url);
+  const root = cloneSkinned(gltf.scene);
+  // Scale to HEIGHT and stand on the ground. precise=true measures the skinned
+  // vertices where the bones put them, not the raw bind-pose geometry.
+  root.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(root, true);
+  const s = HEIGHT / (box.max.y - box.min.y);
+  root.scale.multiplyScalar(s);
+  root.updateMatrixWorld(true);
+  box.setFromObject(root, true);
+  root.position.y -= box.min.y;
+  root.position.x = (i - (n - 1) / 2) * 1.25 - (box.min.x + box.max.x) / 2;
+  root.position.z -= (box.min.z + box.max.z) / 2;
+  root.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; } });
+  scene.add(root);
+
+  const mixer = new THREE.AnimationMixer(root);
+  const actions = {};
+  for (const w of CLIPS) {
+    const clip = findClip(gltf.animations, w);
+    if (!clip) continue;
+    // Export clips "in place" from Tripo so walk and run stay on the spot.
+    actions[w] = mixer.clipAction(fixLoop(clip.clone()));
+  }
+  const st = statsOf(root);
+  st.clips = gltf.animations.map(a => a.name);
+  st.size = await bytes(url);
+  return { url, root, mixer, actions, current: null, stats: st, label: labels[i] || url.split('/').pop() };
+}
+
+// Cross-fade: the new clip starts at weight 0 and fades in while the old one fades out.
+// warp=true eases the playback speed between the two, so feet don't skate.
+function play(name, fade = FADE) {
+  for (const c of chars) {
+    const next = c.actions[name];
+    if (!next || c.current === next) continue;
+    next.reset().setEffectiveTimeScale(1).setEffectiveWeight(1).play();
+    if (c.current) c.current.crossFadeTo(next, fade, true);
+    c.current = next;
+  }
+  document.querySelectorAll('[data-clip]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.clip === name)));
+  window.__clip = name;
+}
+
+function setWire(on) {
+  for (const c of chars) c.root.traverse(o => { if (o.isMesh) [].concat(o.material).forEach(m => { m.wireframe = on; }); });
+  document.querySelector('[data-wire]')?.setAttribute('aria-pressed', String(on));
+  window.__wire = on;
+}
+
+function fmt(n) { return n >= 1e6 ? (n / 1e6).toFixed(2) + ' M' : n >= 1e3 ? Math.round(n / 1e3) + 'k' : String(n); }
+
+function ui() {
+  const bar = document.getElementById('bar');
+  for (const w of CLIPS) {
+    if (!chars.some(c => c.actions[w])) continue;
+    const b = document.createElement('button'); b.textContent = w[0].toUpperCase() + w.slice(1); b.dataset.clip = w;
+    b.onclick = () => play(w); bar.appendChild(b);
+  }
+  bar.appendChild(Object.assign(document.createElement('div'), { className: 'sep' }));
+  const wb = document.createElement('button'); wb.textContent = 'Wireframe'; wb.dataset.wire = '1';
+  wb.onclick = () => setWire(!window.__wire); bar.appendChild(wb);
+  const facts = document.getElementById('facts');
+  for (const c of chars) {
+    const s = c.stats;
+    facts.insertAdjacentHTML('beforeend', `<div class="card"><h2>${c.label}</h2><dl>
+      <dt>Triangles</dt><dd>${fmt(s.tris)}</dd><dt>Vertices</dt><dd>${fmt(s.verts)}</dd>
+      <dt>Bones</dt><dd>${s.bones}</dd><dt>Maps</dt><dd>${s.maps.join(', ') || 'none'}</dd>
+      <dt>File</dt><dd>${s.size ? (s.size / 1048576).toFixed(1) + ' MB' : '?'}</dd>
+      <dt>Clips</dt><dd>${s.clips.length}</dd></dl></div>`);
+  }
+}
+
+addEventListener('keydown', e => {
+  if (e.key === '1') play('idle'); if (e.key === '2') play('walk'); if (e.key === '3') play('run');
+  if (e.key.toLowerCase() === 'w') setWire(!window.__wire);
+});
+addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+
+const n = files.length;
+camera.position.set(n > 1 ? 0.5 : 1.0, 1.25, n > 1 ? 5.4 : 3.9);
+for (let i = 0; i < n; i++) chars.push(await load(files[i], i, n));
+ui();
+play('idle', 0);
+
+const clock = new THREE.Clock();
+renderer.setAnimationLoop(() => {
+  const dt = Math.min(clock.getDelta(), 1 / 20);
+  for (const c of chars) c.mixer.update(dt);
+  controls.update();
+  renderer.render(scene, camera);
+});
+
+// Hooks for the capture script.
+window.__ready = true;
+window.__play = play;
+window.__wireframe = setWire;
+window.__stats = chars.map(c => ({ label: c.label, ...c.stats }));
+window.__view = (x, y, z, ty = 0.95, tx = 0, fov = 30) => { camera.fov = fov; camera.updateProjectionMatrix(); camera.position.set(x, y, z); controls.target.set(tx, ty, 0); controls.update(); };
+window.__pause = (on) => { for (const c of chars) c.mixer.timeScale = on ? 0 : 1; };
+window.__seek = (t) => { for (const c of chars) { c.mixer.setTime(t); } };
+window.__weights = () => chars.map(c => Object.fromEntries(Object.entries(c.actions).map(([k, a]) => [k, +a.getEffectiveWeight().toFixed(3)])));
+</script>
+</body>
+</html>

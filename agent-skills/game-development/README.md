@@ -8,6 +8,16 @@ Start with the narrowest matching skill. Combine skills only when the task cross
 
 | Need | Start with |
 | --- | --- |
+| Fit modular houses, gates, walls and bridges to playable terrain | [3D structures](site-3d-game-structures/SKILL.md) |
+| Keep glass inspectors and controls legible over moving scenery | [Glass game UI](design-glass-game-hud/SKILL.md) |
+| Time building, harvesting and mining sounds to the action | [Game sound effects](author-game-foley/SKILL.md) |
+| Blend terrain materials around slopes, shorelines and snow | [3D landscape textures](texture-3d-game-landscapes/SKILL.md) |
+| Assemble structures in stages and hand off to the playable model | [3D build animation](animate-3d-construction/SKILL.md) |
+| Turn an approved character image into a Tripo master, rig and grounded idle | [image-to-3d-character](image-to-3d-character/SKILL.md) |
+| Design an original character and make a clean turnaround sheet plus the front and back views image-to-3D needs | [character-turnaround-sheet](character-turnaround-sheet/SKILL.md) |
+| Choose generated (H3.5) vs Smart Mesh, rig, and play idle, walk and run with cross-fades in three.js | [image-to-rigged-character](image-to-rigged-character/SKILL.md) |
+| Model a procedural Three.js fleet from measured body sections | [model-procedural-3d-cars](model-procedural-3d-cars/SKILL.md) |
+| Build a retrofuturistic port or city around a playable driving route | [build-retrofuturistic-3d-worlds](build-retrofuturistic-3d-worlds/SKILL.md) |
 | Build a complete playable vertical slice | [`build-isometric-arpg`](build-isometric-arpg/SKILL.md) |
 | Match a photoreal first-person interior to reference and verify the look during play | [`build-ultra-realistic-game-interiors`](build-ultra-realistic-game-interiors/SKILL.md) |
 | Author readable flat-world routes and motivated lighting | [`author-game-levels`](author-game-levels/SKILL.md) |

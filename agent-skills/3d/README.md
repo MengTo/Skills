@@ -4,6 +4,7 @@ Reusable skills for atmospheric 3D scenes, real-time architecture, survey scans,
 
 | Skill | Use it for |
 | --- | --- |
+| [Rig Modular Characters](rig-modular-characters/SKILL.md) | Build a rigged character from individual views, fit armor and moving hair, check both knees and deliver a Three.js demo and 4K film. |
 | [Hover Particle Dissolve](hover-particle-dissolve/SKILL.md) | Brush grains off an actual model surface and let them settle back into its silhouette. [Open demo](hover-particle-dissolve/demo/index.html). |
 | [3D Feature Objects](3d-feature-objects/SKILL.md) | Model and light a shelf of instruments that turn independently on hover. [Open demo](3d-feature-objects/demo/index.html). |
 | [Interactive Topography](interactive-topography/SKILL.md) | Draw fine contours for a timeline atlas and a raised relief with a press-triggered seismic wave. [Open demo](interactive-topography/demo/index.html). |

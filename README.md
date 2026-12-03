@@ -23,6 +23,14 @@ Portable by default. Each skill should work for any user, repo, or workspace unl
 
 Browse [all runnable demos and recreation prompts](DEMOS.md).
 
+## Image-to-code landing pages
+
+The three skills behind my latest landing pages: design each page as an image first, build it to match, and keep the AI slop out.
+
+1. [Image to Code](agent-skills/web-design/image-to-code/SKILL.md) — Generate the page's design as images first, study them, then build the site to match them closely.
+2. [No AI Design Slop](agent-skills/ui/no-ai-design-slop/SKILL.md) — Catch and remove generic AI design defaults while you build, revise or review a page.
+3. [3D Sky Background](agent-skills/3d/3d-sky-background/SKILL.md) — Build a camera-correct sky with horizon haze, aligned sunlight and lighting that holds from day to night.
+
 ## Saltmere interaction skills
 
 1. [Hover Particle Dissolve](agent-skills/3d/hover-particle-dissolve/SKILL.md) — Brush grains off an actual model surface and let them settle back into its silhouette.
@@ -160,6 +168,15 @@ agent-skills/
       assets/
       demo/
       scripts/
+    character-turnaround-sheet/
+      SKILL.md
+      references/
+      assets/
+    image-to-rigged-character/
+      SKILL.md
+      references/
+      assets/
+      scripts/
     test-playable-web-games/
       SKILL.md
   illustration/
@@ -206,6 +223,16 @@ agent-skills/
       references/
       scripts/
       assets/
+    short-release/
+      SKILL.md
+    short-twin-camera/
+      SKILL.md
+      scripts/
+    sponsored-tutorial-film/
+      SKILL.md
+      references/
+    tiktok-post/
+      SKILL.md
   ui/
     design-first-ui-prompting/
       SKILL.md
@@ -289,11 +316,13 @@ Conventions:
 
 ## Current library
 
-This snapshot contains **218 skills** across ten categories.
+This snapshot contains **246 skills** across ten categories.
 
 Use `find agent-skills -name SKILL.md | sort` for the source of truth.
 
-### 3D rendering (30)
+### 3D rendering (31)
+
+- [Rig Modular Characters](agent-skills/3d/rig-modular-characters/SKILL.md) — Turn character art into an armored rig with separate hair, checked motion and a native 4K review.
 
 - [Hover Particle Dissolve](agent-skills/3d/hover-particle-dissolve/SKILL.md) — Brush grains off an actual model surface and let them settle back into its silhouette.
 - [3D Feature Objects](agent-skills/3d/3d-feature-objects/SKILL.md) — Model and light a shelf of instruments that turn independently on hover.
@@ -367,12 +396,16 @@ Image sourcing, generation, video and likeness skills:
 - `html-reel` - turn a tweet, video or landing page into a 9:16 reel with every cut on a word.
 - `url-to-motion-design` - turn a launch film or post at a URL into Fil HTML motion scenes.
 
-### Video editing (3)
+### Video editing (9)
 
 - `genjutsu-scene` - a scene of yourself inside a game, three.js or Blender world, in its costume and light, saying your line with your own face and voice: your HeyGen Avatar 6 twin drives Genjutsu motion transfer, Sync Lipsync 3 on your voice, a 4K60 insert, blind judges.
 - `landing-page-to-tutorial` - the whole chain for a 15 to 25 minute YouTube tutorial that starts by designing and building landing pages with a coding model: fourteen setup questions first, then the plan, page prompts in a fixed order, builds with a logged trail, real demos at 4K60, a script from checked facts, a film that is a demo and not a presentation, export checks, the free pack, release, the short and the posts, handing each stage to the skill that owns it.
 - `long-video-to-short` - a 60-second 9:16 short (Reels, Shorts, TikTok) from a finished long video: the script in your cloned voice, captions timed to the sound by phrases, the long video's own footage behind, you on camera as your HeyGen Avatar 6 twin (a Higgsfield Genjutsu re-skin only where a scene needs it), two cuts under 30 MB, checks on the rendered file, independent judges, posts saved paused.
 - `room-short-9x16` - a 60-second 9:16 short set in your own 3D room: it asks first how the stills, storyboard, Blender scenes, script, cover and posting should be set up, then a black-and-white storyboard, scene stills in one look, the demo on your real devices rendered in Blender on a rented GPU, you on camera from Seedance 2.5 (drafts, then 1080p finals of the picked takes), words set in the scene, music from a measured reference, the cover as the first frame, two cuts, checks and a judge, with every prompt.
+- `sponsored-tutorial-film` - a 20 to 30 minute sponsored YouTube tutorial made entirely in HTML, the way "Andon x Base Code" was made: brief and the claims it allows, facts file, plan and layouts, a script with the sponsor's wording rules, your cloned voice re-timed word by word, scenes drawn from that clock (the real app, real captures, an exact Claude Code window typing your real prompts with the result beside it), the sponsor's product run for real on your account and drawn in HTML from its real screens, one highlight rule with an audit tool, short labels instead of running captions, your HeyGen Avatar 6 twin in a bubble, Blender b-roll, a few real sounds by the earshot skill's rules, strict 4K60 renders on RunPod with a stray-frame scan, every check (sharpness, highlights, holds, flicker, stray frames, frame grid), blind judges toward 9/10 a scene and fix rounds, with every note and result from the first film.
+- `short-release` - release a finished 9:16 short on Instagram, YouTube Shorts and TikTok and close it out: one post with a variant per platform, the comment-keyword Auto-DM set ahead, the Short's Related video, TikTok through TikTok Studio, the after-post and next-day checks, the free pack, a ledger line for every public action, and a list of what is still open.
+- [short-twin-camera](agent-skills/video-editing/short-twin-camera/SKILL.md) - recut a vertical reel with one trained HeyGen Avatar 6 look. Show the demo above the twin at the opening, middle and ending, then export the Instagram and Shorts/TikTok cuts.
+- `tiktok-post` - post or schedule a video on TikTok through TikTok Studio on the web, for when an API app's "posted" never reaches the account: the creator drops the file, the agent sets the caption, Everyone and the AI-generated label, reads the checks, posts on a typed yes and reads the post back.
 - `making-of-film` - a 4–5 minute "how I made X" YouTube film from a finished project: script in your voice, the project's own look and captures, every cut on a word, a digital twin at key places, 4K60, blind judges.
 
 ### UI (7)
@@ -425,9 +458,15 @@ Combat animation and combat skills that read and look like Diablo IV, measured a
 - `lightning-energy-skill-vfx` - a skill's effects as one language in Three.js: lightning that reaches out as a stepped leader, flares, holds and fades, one discharge at a time, with forks of forks and hair-fine branchlets; a storm-cloud orb with plasma-globe arcs that churns in place and carries its own torn black shadow; ground strikes that crawl along the stone's cracks; refraction-only air fronts, sparks, fractured debris and ink-negative impact frames, with a reusable module, a five-beat demo on a scanned CC0 floor and a blind-judged scorecard.
 - `water-crystal-skill-vfx` - a water and crystal skill's effects as one language in Three.js: clear water that bends and mirrors instead of glowing teal; a sphere-traced water orb whose drop modes, capillary rings and drifting warp deform it in place, with a crisp inverted horizon and a silver rim; beaded streams wound up out of tide pools, a lash that whips into a torn, lopsided splash crown, and analytic ripple rings and rain; quartz traced against its own planes (total internal reflection, a clamped dispersion fringe, fracture discs, a white-hot root glow and a climbing resonance band) that grows out of the water and shatters into splinters resting on the rock with real contact; flat mirror pools with a moon-glitter column on a tidal rock flat laid out from target images, with a reusable module, a five-beat demo on a scanned CC0 floor and a target-image scorecard.
 
-### Game development (25)
+### Game development (30)
 
 Playable Three.js and browser-game workflows. See the [game-development guide](agent-skills/game-development/README.md) for the skill-selection table and system boundaries.
+
+From Bellwater Post Town: [3D structures](agent-skills/game-development/site-3d-game-structures/SKILL.md), [Glass game UI](agent-skills/game-development/design-glass-game-hud/SKILL.md), [Game sound effects](agent-skills/game-development/author-game-foley/SKILL.md), [3D landscape textures](agent-skills/game-development/texture-3d-game-landscapes/SKILL.md), [3D build animation](agent-skills/game-development/animate-3d-construction/SKILL.md).
+
+From the Tideworks driving game: [Image to 3D Character](agent-skills/game-development/image-to-3d-character/SKILL.md), [Procedural 3D Cars](agent-skills/game-development/model-procedural-3d-cars/SKILL.md), [Retro 3D Worlds](agent-skills/game-development/build-retrofuturistic-3d-worlds/SKILL.md).
+
+From the three.js course's character section: [Character Turnaround Sheet](agent-skills/game-development/character-turnaround-sheet/SKILL.md) (brief, mood board, sheet, front and back views) and [Image to Rigged Character](agent-skills/game-development/image-to-rigged-character/SKILL.md) (Tripo H3.5 vs Smart Mesh, rig, idle, walk and run in three.js).
 
 Foundation and world:
 - [`build-ultra-realistic-game-interiors`](agent-skills/game-development/build-ultra-realistic-game-interiors/SKILL.md), `build-isometric-arpg`, `author-game-levels`, `build-game-map-editor`, `build-game-camera-controls`, `build-mobile-threejs-games`
@@ -444,8 +483,9 @@ Assets, performance, QA, and release:
 
 Demo: [`game-dev-character-model`](agent-skills/game-development/game-dev-character-model/demo/index.html) - a concept image, the A-pose before/after and the four check views of an original heroine.
 
-### Web design (102)
+### Web design (106)
 
+- [Image to Code](agent-skills/web-design/image-to-code/SKILL.md) — Generate the page's design as images first, study them, then build the site to match them closely.
 - [Gradient Border Flashlight](agent-skills/web-design/gradient-border-flashlight/SKILL.md) — Carry one soft pointer light across surfaces and adjacent gradient borders.
 - [Scroll Mesh Survey](agent-skills/web-design/scroll-mesh-survey/SKILL.md) — Sweep a reversible topology band over a living form.
 - [Sylva Field Guide Layout](agent-skills/web-design/sylva-field-guide-layout/SKILL.md) — Align field-guide typography, rules and figure captions.
@@ -454,6 +494,9 @@ Demo: [`game-dev-character-model`](agent-skills/game-development/game-dev-charac
 
 Folvra studio techniques
 
+- [Animated drawing backgrounds](agent-skills/web-design/animate-ink-landscapes/SKILL.md) · Draw a landscape in rough ink passes before the wash settles into the page.
+- [Ink on hover](agent-skills/web-design/reveal-ink-on-hover/SKILL.md) · Reveal a registered ink drawing beneath the pointer on a painted cutout.
+- [Neoclassical UI](agent-skills/web-design/design-neoclassical-pages/SKILL.md) · Build a responsive ledger spread with a harbor painting, fine rules, and live account controls.
 - [Neoclassical Ledger UI](agent-skills/web-design/neoclassical-ledger-ui/SKILL.md)
 - [Dither and ASCII Ink Hover](agent-skills/web-design/dither-ascii-ink-hover/SKILL.md)
 - [Generate a Ledger Logo Register](agent-skills/web-design/generate-ledger-logo-register/SKILL.md)

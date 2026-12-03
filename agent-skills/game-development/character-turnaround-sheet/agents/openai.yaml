@@ -1,0 +1,4 @@
+interface:
+  display_name: "Character Turnaround Sheet"
+  short_description: "Design an original character and make the sheet and views image-to-3D needs"
+  default_prompt: "Use $character-turnaround-sheet. Design my character from this brief and make a clean turnaround sheet plus front and back views for Tripo. Price every run first."

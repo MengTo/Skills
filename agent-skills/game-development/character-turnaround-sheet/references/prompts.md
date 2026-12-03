@@ -1,0 +1,18 @@
+# Prompt templates
+
+Fill the [brackets] from the brief. Keep every design detail word for word in every prompt, including which side each item sits on. These are the prompts of the first real run (Wren, 29 Nov 2026), made general.
+
+## Mood board
+A mood board for an original stylized game character, laid out as a 3 by 3 grid of square photos and paintings on an off-white board, no text or words anywhere. Tiles: [material close-up 1]; [material close-up 2]; [a prop or accessory, close]; [a small object from their world]; [footwear or ground detail]; [the place they live, with weather and time of day]; [3 to 5 plain painted colour squares in palette colours]; three small black silhouette sketches of [the main silhouette]; a pencil sketch of [the face, hair and one accessory].
+
+## Concepts (count 4, 2:3)
+Character concept for an original stylized 3D game hero: [Name], [age, job, two personality words]. [Shape language], [head-to-height ratio], [proportion notes]. [Face, eyes, nose, expression], [hair], [headwear]. [Wears: each garment with colour and material, and which side each item sits on]. Full body, standing facing the camera, whole figure in frame. Soft stylized 3D render, matte materials, plain light grey background, even soft light, no text.
+
+## Turnaround (16:9, highest resolution, the picked concept wired in)
+Character turnaround sheet of the [girl/man/creature] in the reference image, [Name]: four full-body views side by side, left to right: front, three-quarter view turned to [her/his] left, side profile facing right, and back. The same character at the same scale in the same pose in every view: a relaxed A-pose, arms about 30 degrees away from the body, empty hands with the fingers slightly apart, feet a little apart, all four standing on one shared baseline with clear empty space between the views. Keep the design exactly: [every detail]. Calm expression, eyes looking at the viewer in the front view. Plain light grey background, flat even diffuse light from the front, no cast shadows, matte materials with no glossy highlights. No text, labels, colour swatches, close-ups or extra figures. Soft stylized 3D render.
+
+## Front view for image-to-3D (2:3, sheet + concept wired in)
+The [girl/man] from the turnaround sheet, [Name], as one single full-body front view, centred, filling the frame from the top of [her] hair to the soles of [her] [shoes] with a small margin. [She] stands facing the viewer in a relaxed A-pose: arms about 30 degrees away from the body with a clear gap between the arms and the [jacket/torso], empty hands with five fingers slightly apart, feet a little apart. Same face, clear and in sharp focus, calm small smile, eyes looking at the viewer; [hair arrangement] so no hair crosses the face. Keep the design exactly: [every detail]. Plain light grey background, flat even diffuse light from the front, no cast shadows, matte skin, hair and fabric with no glossy highlights, no rim light. No text, no other figures. Soft stylized 3D render.
+
+## Back view (2:3, front view + sheet wired in)
+The same [girl/man], [Name], seen from directly behind: one single full-body back view, centred, filling the frame from the top of [her] hair to the soles of [her] [shoes] with a small margin, in exactly the same relaxed A-pose as the front view (arms about 30 degrees from the body, empty hands, feet a little apart). Show [what the back shows: hair, straps, hood, which shoulder a strap starts from and which hip it ends at]. Same proportions and colours as the front view. Plain light grey background, flat even diffuse light, no cast shadows, matte materials, no rim light. No text, no other figures. Soft stylized 3D render.

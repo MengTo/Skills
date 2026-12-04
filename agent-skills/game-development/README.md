@@ -8,6 +8,8 @@ Start with the narrowest matching skill. Combine skills only when the task cross
 
 | Need | Start with |
 | --- | --- |
+| Build first-person sword and casting hands, or fix wrist stretch and contact timing | [First-person spellblade](build-first-person-spellblade/SKILL.md) |
+| Fit the compass, portrait, skill slots and logo around a moving first-person view | [Wayfinder HUD](build-wayfinder-hud/SKILL.md) |
 | Fit modular houses, gates, walls and bridges to playable terrain | [3D structures](site-3d-game-structures/SKILL.md) |
 | Keep glass inspectors and controls legible over moving scenery | [Glass game UI](design-glass-game-hud/SKILL.md) |
 | Time building, harvesting and mining sounds to the action | [Game sound effects](author-game-foley/SKILL.md) |

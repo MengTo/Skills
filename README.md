@@ -125,6 +125,9 @@ agent-skills/
       SKILL.md
   game-combat/
     README.md
+    build-elemental-spells/
+      SKILL.md
+      assets/
     fire-smoke-skill-vfx/
       SKILL.md
       assets/
@@ -153,6 +156,12 @@ agent-skills/
       demo/
   game-development/
     README.md
+    build-first-person-spellblade/
+      SKILL.md
+      assets/
+    build-wayfinder-hud/
+      SKILL.md
+      assets/
     build-isometric-arpg/
       SKILL.md
     build-ultra-realistic-game-interiors/
@@ -326,7 +335,7 @@ Conventions:
 
 ## Current library
 
-This snapshot contains **246 skills** across ten categories.
+This snapshot contains **257 skills** across eleven categories.
 
 Use `find agent-skills -name SKILL.md | sort` for the source of truth.
 
@@ -458,7 +467,9 @@ Original spot illustrations as hand-written SVG, one skill per style, each with 
 - `illustration-teal-spot` - teal ramp, hard drop shadow, floating extras.
 - `illustration-two-colour-brush` - black brush marker, mint blocks, squiggle camo.
 
-### Game combat (6)
+### Game combat (7)
+
+[Elemental spells](agent-skills/game-combat/build-elemental-spells/SKILL.md) covers fireballs, chain lightning and frost bolts from cast release through target selection, collision, damage and surface reactions.
 
 Combat animation and combat skills that read and look like Diablo IV, measured and judged blind, and reusable effect languages for energy, fire, water and ice skills. See the [game-combat guide](agent-skills/game-combat/README.md).
 - `fire-smoke-skill-vfx` - a fire skill's effects as one language in Three.js: ray-marched flames whose turbulence rises with buoyancy, from a white-hot core to deep red tips, with detail band-limited to the flame buffer; walls of fire broken into clumps of unequal tongues with detaching licks; a fire whirl in helical sheets; charcoal smoke lit only by the fire (a streaked curtain, cauliflower billows with hot cracks, wisps); embers that cool to ash, heat haze, and a burned ground whose needles smoulder where it is hot, with a reusable module, a five-beat demo on a scanned CC0 floor and a target-image scorecard.
@@ -468,9 +479,11 @@ Combat animation and combat skills that read and look like Diablo IV, measured a
 - `lightning-energy-skill-vfx` - a skill's effects as one language in Three.js: lightning that reaches out as a stepped leader, flares, holds and fades, one discharge at a time, with forks of forks and hair-fine branchlets; a storm-cloud orb with plasma-globe arcs that churns in place and carries its own torn black shadow; ground strikes that crawl along the stone's cracks; refraction-only air fronts, sparks, fractured debris and ink-negative impact frames, with a reusable module, a five-beat demo on a scanned CC0 floor and a blind-judged scorecard.
 - `water-crystal-skill-vfx` - a water and crystal skill's effects as one language in Three.js: clear water that bends and mirrors instead of glowing teal; a sphere-traced water orb whose drop modes, capillary rings and drifting warp deform it in place, with a crisp inverted horizon and a silver rim; beaded streams wound up out of tide pools, a lash that whips into a torn, lopsided splash crown, and analytic ripple rings and rain; quartz traced against its own planes (total internal reflection, a clamped dispersion fringe, fracture discs, a white-hot root glow and a climbing resonance band) that grows out of the water and shatters into splinters resting on the rock with real contact; flat mirror pools with a moon-glitter column on a tidal rock flat laid out from target images, with a reusable module, a five-beat demo on a scanned CC0 floor and a target-image scorecard.
 
-### Game development (30)
+### Game development (37)
 
 Playable Three.js and browser-game workflows. See the [game-development guide](agent-skills/game-development/README.md) for the skill-selection table and system boundaries.
+
+From Brackenmere, use [First-person spellblade](agent-skills/game-development/build-first-person-spellblade/SKILL.md) for sword grip and off-hand casting, [Elemental spells](agent-skills/game-combat/build-elemental-spells/SKILL.md) for the effects and hits, and [Wayfinder HUD](agent-skills/game-development/build-wayfinder-hud/SKILL.md) for the illustrated map, portrait, skill slots and logo.
 
 From Bellwater Post Town: [3D structures](agent-skills/game-development/site-3d-game-structures/SKILL.md), [Glass game UI](agent-skills/game-development/design-glass-game-hud/SKILL.md), [Game sound effects](agent-skills/game-development/author-game-foley/SKILL.md), [3D landscape textures](agent-skills/game-development/texture-3d-game-landscapes/SKILL.md), [3D build animation](agent-skills/game-development/animate-3d-construction/SKILL.md).
 

@@ -31,6 +31,10 @@ The three skills behind my latest landing pages: design each page as an image fi
 2. [No AI Design Slop](agent-skills/ui/no-ai-design-slop/SKILL.md) — Catch and remove generic AI design defaults while you build, revise or review a page.
 3. [3D Sky Background](agent-skills/3d/3d-sky-background/SKILL.md) — Build a camera-correct sky with horizon haze, aligned sunlight and lighting that holds from day to night.
 
+## Procedural filmmaking
+
+[What the Hand Remembers — eight film skills](agent-skills/procedural-film/README.md) covers directing a short, first-person camera motion, shot transitions, human and robot hands, eyewear, AR readouts, dotted grids, and realistic 3D sets.
+
 ## Saltmere interaction skills
 
 1. [Hover Particle Dissolve](agent-skills/3d/hover-particle-dissolve/SKILL.md) — Brush grains off an actual model surface and let them settle back into its silhouette.

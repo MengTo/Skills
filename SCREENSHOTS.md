@@ -2,7 +2,7 @@
 
 Every skill that ships a `demo/` folder is shown as a real browser rendering of its local `demo/index.html`.
 
-- Captured demos: 156
+- Captured demos: 160
 - Browser viewport: 1280 x 720 (a few source pages export a slightly scaled JPEG)
 - Format: JPEG
 - Reveal hover effect: includes both default and interaction states
@@ -505,7 +505,7 @@ Gather the glass under the fingertip and send a refractive crest to the opposite
 
 [![Shade a Glass Button Press](agent-skills/ui/shade-glass-button-press/demo/preview.jpg)](agent-skills/ui/shade-glass-button-press/demo/index.html)
 
-## web-design (96)
+## web-design (100)
 
 ### add-mouse-driven-orbit
 
@@ -706,6 +706,14 @@ Create a corner-anchored laser composition with thin beams, a bright emitter nod
 [Open demo](agent-skills/web-design/corner-lasers/demo/index.html) · [Skill](agent-skills/web-design/corner-lasers/SKILL.md) · [Prompt](agent-skills/web-design/corner-lasers/demo/PROMPT.md) · Neuform #1 · 278 views
 
 ![corner-lasers preview screenshot](agent-skills/web-design/corner-lasers/demo/preview.jpg)
+
+### create-photo-grid-ripples
+
+Give a flat photograph a 3D appearance using a depth-warped triangular grid, hover highlights and a click or tap that scatters dots and refracts the photograph. Use for image interactions without a 3D model.
+
+[Open demo](agent-skills/web-design/create-photo-grid-ripples/demo/index.html) · [Skill](agent-skills/web-design/create-photo-grid-ripples/SKILL.md) · [Prompt](agent-skills/web-design/create-photo-grid-ripples/demo/PROMPT.md) · Local demo
+
+![create-photo-grid-ripples preview screenshot](agent-skills/web-design/create-photo-grid-ripples/demo/preview.jpg)
 
 ### css-alpha-masking
 
@@ -947,6 +955,14 @@ Create a light-mode technical design system with warm paper surfaces, dark outer
 
 ![light-mode-paper-technical preview screenshot](agent-skills/web-design/light-mode-paper-technical/demo/preview.jpg)
 
+### light-threejs-backgrounds
+
+Build a real Three.js background with directional light, atmospheric depth and restrained pointer parallax while keeping live foreground headings and controls readable. Use for cinematic landing page backgrounds.
+
+[Open demo](agent-skills/web-design/light-threejs-backgrounds/demo/index.html) · [Skill](agent-skills/web-design/light-threejs-backgrounds/SKILL.md) · [Prompt](agent-skills/web-design/light-threejs-backgrounds/demo/PROMPT.md) · Local demo
+
+![light-threejs-backgrounds preview screenshot](agent-skills/web-design/light-threejs-backgrounds/demo/preview.jpg)
+
 ### marquee-loop
 
 Apply seamless infinite marquee loops using duplicated items.
@@ -1027,6 +1043,14 @@ Create a clean paper-toned SaaS design system with warm neutrals, orange accent 
 
 ![orange-clean-paper-saas preview screenshot](agent-skills/web-design/orange-clean-paper-saas/demo/preview.jpg)
 
+### paint-ink-on-scroll
+
+Animate a transparent background drawing as it first enters the viewport. Use a subject-specific brush path, irregular bristles and wet-to-dry ink for maps, architecture and illustrations on scroll.
+
+[Open demo](agent-skills/web-design/paint-ink-on-scroll/demo/index.html) · [Skill](agent-skills/web-design/paint-ink-on-scroll/SKILL.md) · [Prompt](agent-skills/web-design/paint-ink-on-scroll/demo/PROMPT.md) · Local demo
+
+![paint-ink-on-scroll preview screenshot](agent-skills/web-design/paint-ink-on-scroll/demo/preview.jpg)
+
 ### painted-product-showcase
 
 Build interactive HTML product demos over expansive painted landscapes, with translucent neutral panels, sample data, and stateful charts, invoices or budgets.
@@ -1074,6 +1098,14 @@ Create a layered CSS progressive blur (top or bottom) using multiple backdrop-fi
 [Open demo](agent-skills/web-design/progressive-blur/demo/index.html) · [Skill](agent-skills/web-design/progressive-blur/SKILL.md) · [Prompt](agent-skills/web-design/progressive-blur/demo/PROMPT.md) · Neuform #1 · 381 views
 
 ![progressive-blur preview screenshot](agent-skills/web-design/progressive-blur/demo/preview.jpg)
+
+### relight-windblown-portraits
+
+Create a portrait with Seedream 5.5, isolate a true transparent PNG, relight it on pointer movement and animate windblown strands with anchored roots. Use for interactive photo heroes and still character art.
+
+[Open demo](agent-skills/web-design/relight-windblown-portraits/demo/index.html) · [Skill](agent-skills/web-design/relight-windblown-portraits/SKILL.md) · [Prompt](agent-skills/web-design/relight-windblown-portraits/demo/PROMPT.md) · Local demo
+
+![relight-windblown-portraits preview screenshot](agent-skills/web-design/relight-windblown-portraits/demo/preview.jpg)
 
 ### reveal-hover-effect
 

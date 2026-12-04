@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Photo grid ripples · Stillhertz</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#1a211e;background:#f5f2ea;font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif}
+section{position:relative;isolation:isolate;display:grid;align-items:center;min-height:100svh;overflow:hidden;background:#eee8dc url(assets/district-dawn.webp) 50% 50%/cover}
+section:after{content:"";pointer-events:none;position:absolute;inset:0;background:linear-gradient(100deg,#f1ecdfef 5%,#efe9dcdb 28%,#efe9dc49 65%,#ffedcf12);transition:opacity .55s;z-index:-2}
+.raw section:after{opacity:0}
+.city{position:absolute;inset:0;width:100%;height:100%;z-index:-3;pointer-events:none;opacity:0}
+.city[data-rendered=true]{opacity:1}
+header,footer{position:absolute;left:6%;right:6%;display:flex;justify-content:space-between;align-items:center}
+header{top:5.8%;font:bold italic 26px Georgia,serif;letter-spacing:-1.3px}
+small,footer,.label{font:12px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.09em;text-transform:uppercase}
+footer{bottom:5%;font-size:10px}
+.label:before{content:"";display:inline-block;width:30px;border-top:1px solid #a4532c;vertical-align:middle;margin-right:12px}
+article{width:44%;margin:108px 0 100px 6%;pointer-events:none}
+h1,h2{font:italic 500 clamp(60px,7.9vw,152px)/.91 Georgia,serif;letter-spacing:-.068em;margin:.29em 0 .32em}
+p{max-width:350px;font-size:clamp(16px,1.37vw,22px);line-height:1.46;margin:0 0 1.45em;letter-spacing:-.02em}
+button{font:550 14px -apple-system,BlinkMacSystemFont,Arial,sans-serif;pointer-events:auto;border:none;color:#fff8eb;border-radius:7px;padding:15px 22px;background:#1b211f;cursor:pointer;box-shadow:0 3px 0 #080d0b,0 9px 17px #2b211426}
+button:before{display:inline-block;content:"";background:#efb181;width:7px;height:7px;margin-right:12px;border-radius:100%;vertical-align:1px}
+button:hover{background:#39413e}button:focus-visible{outline:3px solid #b66337;outline-offset:5px}
+figure{position:absolute;margin:0;bottom:0;left:69%;transform:translateX(-50%);width:min(74vw,96svh);aspect-ratio:1;z-index:-1;touch-action:pan-y}
+figure>*{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+figure.ready img{visibility:hidden}
+.sparks{mix-blend-mode:overlay}
+@media(max-width:720px){
+ section{align-items:start;min-height:max(100svh,740px)}
+ section:after{background:linear-gradient(#f3ecdd 6%,#eee8dac9 42%,#eee8da22 70%)}
+ article{width:89%;margin:90px 0 0 6%}
+ header{top:24px;font-size:22px}small,.label{font-size:10px}footer{display:none}
+ h1,h2{font-size:clamp(51px,13vw,78px);margin:.32em 0}
+ p{max-width:310px;font-size:16px;margin-bottom:17px}
+ figure{width:min(117vw,60svh,calc(100svh - 350px));min-width:365px;left:52%}
+}
+@media(prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+<script type="importmap">{"imports":{"three":"./assets/three.module.min.js","three/addons/":"./assets/addons/"}}</script>
+<script type="module" src="assets/main.js"></script>
+</head>
+<body>
+<main>
+<section>
+  <figure><img src="assets/silver-rain.png" alt="Portrait with a swept black bob, silver glasses and rain jacket"><canvas aria-hidden="true"></canvas><canvas class="sparks" aria-hidden="true"></canvas></figure>
+  <header>Stillhertz <small>WebGL + Canvas</small></header>
+  <article>
+    <div class="label">Photographic wireframe</div>
+    <h1>Sound takes<br>shape.</h1>
+    <p>Hover over the portrait to trace the grid. Click the glasses to send a ripple through it.</p>
+    <button type="button">Send a ripple</button>
+  </article>
+  <footer>Tokyo, JP &nbsp; / &nbsp; Study 02</footer>
+</section>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Relight Windblown Portraits"
+  short_description: "Relight a transparent portrait and animate loose hair"
+  default_prompt: "Use $relight-windblown-portraits to give a cutout portrait moving rim light and loose hairs that catch the wind."

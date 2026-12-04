@@ -1,0 +1,4 @@
+interface:
+  display_name: "Light Three.js Backgrounds"
+  short_description: "Light a moving Three.js scene behind readable text"
+  default_prompt: "Use $light-threejs-backgrounds to light a Three.js city behind readable HTML copy and add restrained pointer parallax."

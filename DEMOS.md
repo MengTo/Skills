@@ -54,7 +54,7 @@ Use --force only when every locally generated demo should be intentionally regen
 
 ## Library coverage
 
-- Total: 156
+- Total: 160
 - 3d: 18
 - codex: 12
 - game-combat: 4
@@ -62,7 +62,7 @@ Use --force only when every locally generated demo should be intentionally regen
 - illustration: 14
 - media: 6
 - ui: 5
-- web-design: 96
+- web-design: 100
 
 ## Demo index
 
@@ -153,6 +153,7 @@ Use --force only when every locally generated demo should be intentionally regen
 | container-lines | web-design | [Open](agent-skills/web-design/container-lines/demo/index.html) | [Preview](agent-skills/web-design/container-lines/demo/preview.jpg) | [Prompt](agent-skills/web-design/container-lines/demo/PROMPT.md) | [Neuform #1 · 2,154 views](agent-skills/web-design/container-lines/demo/source.json) |
 | corner-diagonals | web-design | [Open](agent-skills/web-design/corner-diagonals/demo/index.html) | [Preview](agent-skills/web-design/corner-diagonals/demo/preview.jpg) | [Prompt](agent-skills/web-design/corner-diagonals/demo/PROMPT.md) | [Neuform #1 · 1,953 views](agent-skills/web-design/corner-diagonals/demo/source.json) |
 | corner-lasers | web-design | [Open](agent-skills/web-design/corner-lasers/demo/index.html) | [Preview](agent-skills/web-design/corner-lasers/demo/preview.jpg) | [Prompt](agent-skills/web-design/corner-lasers/demo/PROMPT.md) | [Neuform #1 · 278 views](agent-skills/web-design/corner-lasers/demo/source.json) |
+| create-photo-grid-ripples | web-design | [Open](agent-skills/web-design/create-photo-grid-ripples/demo/index.html) | [Preview](agent-skills/web-design/create-photo-grid-ripples/demo/preview.jpg) | [Prompt](agent-skills/web-design/create-photo-grid-ripples/demo/PROMPT.md) | Local |
 | css-alpha-masking | web-design | [Open](agent-skills/web-design/css-alpha-masking/demo/index.html) | [Preview](agent-skills/web-design/css-alpha-masking/demo/preview.jpg) | [Prompt](agent-skills/web-design/css-alpha-masking/demo/PROMPT.md) | Local |
 | css-border-gradient | web-design | [Open](agent-skills/web-design/css-border-gradient/demo/index.html) | [Preview](agent-skills/web-design/css-border-gradient/demo/preview.jpg) | [Prompt](agent-skills/web-design/css-border-gradient/demo/PROMPT.md) | [Neuform #1 · 2,154 views](agent-skills/web-design/css-border-gradient/demo/source.json) |
 | dark-blue-contrasting-clean | web-design | [Open](agent-skills/web-design/dark-blue-contrasting-clean/demo/index.html) | [Preview](agent-skills/web-design/dark-blue-contrasting-clean/demo/preview.jpg) | [Prompt](agent-skills/web-design/dark-blue-contrasting-clean/demo/PROMPT.md) | Local |
@@ -183,6 +184,7 @@ Use --force only when every locally generated demo should be intentionally regen
 | image-first-grid-layout | web-design | [Open](agent-skills/web-design/image-first-grid-layout/demo/index.html) | [Preview](agent-skills/web-design/image-first-grid-layout/demo/preview.jpg) | [Prompt](agent-skills/web-design/image-first-grid-layout/demo/PROMPT.md) | [Neuform #1 · 2,154 views](agent-skills/web-design/image-first-grid-layout/demo/source.json) |
 | landing-page | web-design | [Open](agent-skills/web-design/landing-page/demo/index.html) | [Preview](agent-skills/web-design/landing-page/demo/preview.jpg) | [Prompt](agent-skills/web-design/landing-page/demo/PROMPT.md) | Local |
 | light-mode-paper-technical | web-design | [Open](agent-skills/web-design/light-mode-paper-technical/demo/index.html) | [Preview](agent-skills/web-design/light-mode-paper-technical/demo/preview.jpg) | [Prompt](agent-skills/web-design/light-mode-paper-technical/demo/PROMPT.md) | [Neuform #1 · 351 views](agent-skills/web-design/light-mode-paper-technical/demo/source.json) |
+| light-threejs-backgrounds | web-design | [Open](agent-skills/web-design/light-threejs-backgrounds/demo/index.html) | [Preview](agent-skills/web-design/light-threejs-backgrounds/demo/preview.jpg) | [Prompt](agent-skills/web-design/light-threejs-backgrounds/demo/PROMPT.md) | Local |
 | marquee-loop | web-design | [Open](agent-skills/web-design/marquee-loop/demo/index.html) | [Preview](agent-skills/web-design/marquee-loop/demo/preview.jpg) | [Prompt](agent-skills/web-design/marquee-loop/demo/PROMPT.md) | [Neuform #1 · 353 views](agent-skills/web-design/marquee-loop/demo/source.json) |
 | masked-reveal | web-design | [Open](agent-skills/web-design/masked-reveal/demo/index.html) | [Preview](agent-skills/web-design/masked-reveal/demo/preview.jpg) | [Prompt](agent-skills/web-design/masked-reveal/demo/PROMPT.md) | [Neuform #1 · 2,154 views](agent-skills/web-design/masked-reveal/demo/source.json) |
 | matterjs | web-design | [Open](agent-skills/web-design/matterjs/demo/index.html) | [Preview](agent-skills/web-design/matterjs/demo/preview.jpg) | [Prompt](agent-skills/web-design/matterjs/demo/PROMPT.md) | Local |
@@ -193,12 +195,14 @@ Use --force only when every locally generated demo should be intentionally regen
 | number-details | web-design | [Open](agent-skills/web-design/number-details/demo/index.html) | [Preview](agent-skills/web-design/number-details/demo/preview.jpg) | [Prompt](agent-skills/web-design/number-details/demo/PROMPT.md) | [Neuform #1 · 322 views](agent-skills/web-design/number-details/demo/source.json) |
 | operational-enterprise-ai | web-design | [Open](agent-skills/web-design/operational-enterprise-ai/demo/index.html) | [Preview](agent-skills/web-design/operational-enterprise-ai/demo/preview.jpg) | [Prompt](agent-skills/web-design/operational-enterprise-ai/demo/PROMPT.md) | Local |
 | orange-clean-paper-saas | web-design | [Open](agent-skills/web-design/orange-clean-paper-saas/demo/index.html) | [Preview](agent-skills/web-design/orange-clean-paper-saas/demo/preview.jpg) | [Prompt](agent-skills/web-design/orange-clean-paper-saas/demo/PROMPT.md) | [Neuform #1 · 542 views](agent-skills/web-design/orange-clean-paper-saas/demo/source.json) |
+| paint-ink-on-scroll | web-design | [Open](agent-skills/web-design/paint-ink-on-scroll/demo/index.html) | [Preview](agent-skills/web-design/paint-ink-on-scroll/demo/preview.jpg) | [Prompt](agent-skills/web-design/paint-ink-on-scroll/demo/PROMPT.md) | Local |
 | painted-product-showcase | web-design | [Open](agent-skills/web-design/painted-product-showcase/demo/index.html) | [Preview](agent-skills/web-design/painted-product-showcase/demo/preview.jpg) | [Prompt](agent-skills/web-design/painted-product-showcase/demo/PROMPT.md) | Local |
 | pointer-trail-emitter | web-design | [Open](agent-skills/web-design/pointer-trail-emitter/demo/index.html) | [Preview](agent-skills/web-design/pointer-trail-emitter/demo/preview.jpg) | [Prompt](agent-skills/web-design/pointer-trail-emitter/demo/PROMPT.md) | Local |
 | pollen-pointer-trail | web-design | [Open](agent-skills/web-design/pollen-pointer-trail/demo/index.html) | [Preview](agent-skills/web-design/pollen-pointer-trail/demo/preview.jpg) | [Prompt](agent-skills/web-design/pollen-pointer-trail/demo/PROMPT.md) | Local |
 | pricing-page | web-design | [Open](agent-skills/web-design/pricing-page/demo/index.html) | [Preview](agent-skills/web-design/pricing-page/demo/preview.jpg) | [Prompt](agent-skills/web-design/pricing-page/demo/PROMPT.md) | Local |
 | product-proof-saas | web-design | [Open](agent-skills/web-design/product-proof-saas/demo/index.html) | [Preview](agent-skills/web-design/product-proof-saas/demo/preview.jpg) | [Prompt](agent-skills/web-design/product-proof-saas/demo/PROMPT.md) | Local |
 | progressive-blur | web-design | [Open](agent-skills/web-design/progressive-blur/demo/index.html) | [Preview](agent-skills/web-design/progressive-blur/demo/preview.jpg) | [Prompt](agent-skills/web-design/progressive-blur/demo/PROMPT.md) | [Neuform #1 · 381 views](agent-skills/web-design/progressive-blur/demo/source.json) |
+| relight-windblown-portraits | web-design | [Open](agent-skills/web-design/relight-windblown-portraits/demo/index.html) | [Preview](agent-skills/web-design/relight-windblown-portraits/demo/preview.jpg) | [Prompt](agent-skills/web-design/relight-windblown-portraits/demo/PROMPT.md) | Local |
 | reveal-hover-effect | web-design | [Open](agent-skills/web-design/reveal-hover-effect/demo/index.html) | [Preview](agent-skills/web-design/reveal-hover-effect/demo/preview.jpg) | [Prompt](agent-skills/web-design/reveal-hover-effect/demo/PROMPT.md) | Local |
 | reveal-ink-on-hover | web-design | [Open](agent-skills/web-design/reveal-ink-on-hover/demo/index.html) | [Preview](agent-skills/web-design/reveal-ink-on-hover/demo/preview.jpg) | [Prompt](agent-skills/web-design/reveal-ink-on-hover/demo/PROMPT.md) | Local |
 | scroll-mesh-survey | web-design | [Open](agent-skills/web-design/scroll-mesh-survey/demo/index.html) | [Preview](agent-skills/web-design/scroll-mesh-survey/demo/preview.jpg) | [Prompt](agent-skills/web-design/scroll-mesh-survey/demo/PROMPT.md) | Local |

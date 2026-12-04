@@ -35,6 +35,15 @@ The three skills behind my latest landing pages: design each page as an image fi
 
 [What the Hand Remembers — eight film skills](agent-skills/procedural-film/README.md) covers directing a short, first-person camera motion, shot transitions, human and robot hands, eyewear, AR readouts, dotted grids, and realistic 3D sets.
 
+## Stillhertz interaction skills
+
+Four effects from the Stillhertz landing page. Each skill includes a runnable demo, a browser preview and prompts to recreate or remix it.
+
+1. [Relight Windblown Portraits](agent-skills/web-design/relight-windblown-portraits/SKILL.md) — Prepare a transparent portrait with Seedream 5.5 and a cutout pass, then relight the face on hover and animate loose strands of hair. [Preview](agent-skills/web-design/relight-windblown-portraits/demo/preview.jpg) · [Demo files](agent-skills/web-design/relight-windblown-portraits/demo)
+2. [Create Photo Grid Ripples](agent-skills/web-design/create-photo-grid-ripples/SKILL.md) — Wrap a triangular grid around a photo and send a refractive wave through it on click or tap. [Preview](agent-skills/web-design/create-photo-grid-ripples/demo/preview.jpg) · [Demo files](agent-skills/web-design/create-photo-grid-ripples/demo)
+3. [Light Three.js Backgrounds](agent-skills/web-design/light-threejs-backgrounds/SKILL.md) — Light a moving city and keep the text readable as the camera shifts. [Preview](agent-skills/web-design/light-threejs-backgrounds/demo/preview.jpg) · [Demo files](agent-skills/web-design/light-threejs-backgrounds/demo)
+4. [Paint Ink on Scroll](agent-skills/web-design/paint-ink-on-scroll/SKILL.md) — Draw the lines of a map or railway in wet ink as it enters the viewport. [Preview](agent-skills/web-design/paint-ink-on-scroll/demo/preview.jpg) · [Demo files](agent-skills/web-design/paint-ink-on-scroll/demo)
+
 ## Saltmere interaction skills
 
 1. [Hover Particle Dissolve](agent-skills/3d/hover-particle-dissolve/SKILL.md) — Brush grains off an actual model surface and let them settle back into its silhouette.
@@ -335,7 +344,7 @@ Conventions:
 
 ## Current library
 
-This snapshot contains **257 skills** across eleven categories.
+This snapshot contains **261 skills** across eleven categories.
 
 Use `find agent-skills -name SKILL.md | sort` for the source of truth.
 
@@ -506,7 +515,9 @@ Assets, performance, QA, and release:
 
 Demo: [`game-dev-character-model`](agent-skills/game-development/game-dev-character-model/demo/index.html) - a concept image, the A-pose before/after and the four check views of an original heroine.
 
-### Web design (106)
+### Web design (110)
+
+See the [four Stillhertz skills](#stillhertz-interaction-skills) for portraits, ripples, lighting and ink.
 
 - [Image to Code](agent-skills/web-design/image-to-code/SKILL.md) — Generate the page's design as images first, study them, then build the site to match them closely.
 - [Gradient Border Flashlight](agent-skills/web-design/gradient-border-flashlight/SKILL.md) — Carry one soft pointer light across surfaces and adjacent gradient borders.

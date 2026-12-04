@@ -1,0 +1,4 @@
+interface:
+  display_name: "Create Photo Grid Ripples"
+  short_description: "Wrap a still photo in a grid that ripples on click"
+  default_prompt: "Use $create-photo-grid-ripples to wrap a photograph in a subtle hover grid and release a refractive ripple on click."

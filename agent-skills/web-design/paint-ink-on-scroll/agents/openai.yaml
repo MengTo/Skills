@@ -1,0 +1,4 @@
+interface:
+  display_name: "Paint Ink on Scroll"
+  short_description: "Reveal ink drawings along their contours on scroll"
+  default_prompt: "Use $paint-ink-on-scroll to draw each background in wet ink when its artwork first scrolls into view."

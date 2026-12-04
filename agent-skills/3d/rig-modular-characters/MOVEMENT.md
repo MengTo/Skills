@@ -62,3 +62,15 @@ Frame the complete character in two synchronized views, including the boots, mov
 For the Ivory Knight, the final browser asset passed joint and floor checks over **15,290 poses in 25 clips**. Both garments cleared both greaves and boots in **3,849 sampled poses**. The review film is **3840 × 2160 at 24 fps**, with **1,130 frames**. Keep the measurement scope with the result. A sampled clearance report covers the tested surfaces and times.
 
 In the example project, `movement-library.mjs` builds the CMU clips and `polish-library.mjs` fits the final outfit. `check-footwork.mjs`, `check-support.mjs`, `check-skeleton.mjs` and `check-drape.mjs` cover drift, ground contact, joints and clothing. The action, prop, grip-surface and casting-hand checks cover the equipped clips. These tools live in the production project’s `docs/production/ivory-knight/sword-demo/` directory. Store the output hashes with the measured report so a large master, compressed preview and later revision can be identified independently.
+
+## Check for missing moves
+
+A three-action grip preview can look correct while walking and running disappear from the menu. Keep the last approved full GLB as the baseline. From this skill folder, run the bundled [clip roster check](scripts/check_moves.py) after exporting and packing the new viewer. It uses Python 3’s standard library.
+
+```sh
+python3 scripts/check_moves.py "$approved_glb" "$revised_glb" --preview "$preview_html"
+```
+
+The revision may add named clips. The check lists additions, flags missing or duplicated names and compares the selected embedded model’s roster with the revised GLB. For an offline viewer with several models, pass its zero-based `--model-index`. The HTML reader supports the Ivory Knight viewer’s gzip/base64 packet format. For a viewer that loads an external GLB, run the comparison on the file that viewer serves.
+
+If a clip is missing from the GLB, restore it from the approved library and export again. If it is present in the GLB but missing from the embedded model, repack the viewer from the revised asset. If both rosters match and the menu still omits the clip, inspect the menu filter or model selection. Then play the restored move, switch to an edited action and switch back. The roster check covers clip presence. Use the joint, foot and cloth checks above to assess how each clip plays.

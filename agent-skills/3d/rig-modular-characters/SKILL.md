@@ -27,6 +27,8 @@ Archive untouched high-poly masters. Build UV-preserving runtime copies and bake
 
 ## 4. Bind a character an animator can edit
 
+Keep the deform skeleton and visible body geometry separately selectable. When retiring a torso insert, identify its mesh and check the waist and pelvis from the front and sides during a run. Preserve the armature, approved arming layers and equipment that share its joints.
+
 Fit a Rigify metarig to the measured skeleton. Keep the control armature separate from the deform skeleton used by the game. Provide hand/foot IK, elbow/knee poles, IK/FK switching and per-hand finger curl. Constrain armor plates to the segment they protect. Blend weights at soft joints, assign each rigid part deliberately, and pin cloth at its physical attachments. Normalize and inspect up to four influences per vertex for a four-weight target. Stress-test collar, shoulder, glove, hip and knee seams in Blender and after export.
 
 Keep the complete head separately selectable. Fit a head-weighted scalp lining under the moving locks using the actual skull surface. Trace the hairline around the temples, ears and nape. Inspect it from above and behind with the outer locks both shown and hidden. Fit the crown first, then weight the free ends to guides. Blender Soft Body guides with damped tracking and rotation limits are one open-source option. Test a head turn, sudden stop and return to rest.
@@ -50,6 +52,8 @@ If a skirt still crosses armor at landing, inspect neighboring vertices on the f
 ## 6. Export, inspect and hand off
 
 Keep an editable, packed scene with controls and live guides. Bake sampled deform-joint motion for GLB playback. Reimport into a clean scene, then load the actual delivery in Three.js. Check joint counts, texture decoding, loop seams, finite poses, planted contacts and attachment drift. Test play/pause/replay, every action, model switching, orbit, close-ups and both profile cameras. Frame the whole body and extremities for action review. Include the model sidecars a double-clickable offline viewer needs.
+
+When updating a subset of the actions, merge the edited clips by name into a copy of the accepted full library. Before handoff, run the [clip roster check](MOVEMENT.md#check-for-missing-moves) against the revised GLB and the model embedded in the offline viewer.
 
 For a native UHD film, render each camera frame at **3840 × 2160**, at 100% resolution. Set a fixed frame rate, encode the sequence and inspect the first frame, fastest motion, contact poses and ending. Check the encoded stream:
 

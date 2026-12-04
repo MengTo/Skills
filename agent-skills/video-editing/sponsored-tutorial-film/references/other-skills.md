@@ -10,7 +10,7 @@ machine. Load the owning skill for a stage rather than redoing its work here.
 | `sponsorship-campaign-board` | the partner canvas, brief summary, deadlines, START HERE, mood board, angles | a new sponsor brief arrives |
 | `creator-sponsorship-deal-flow` | rates, deliverables, usage rights, replies to brands | anything about terms; never in the film |
 | `landing-page-to-tutorial` (public: `agent-skills/video-editing/landing-page-to-tutorial`) | the whole chain when the tutorial's subject is landing pages built with a coding model: setup questions, page prompts, builds with a logged trail, demos at 4K60 | the next tutorial builds a page, not an app |
-| `saltmere-video-workflow` | the first film made this way (a three.js landing page, 31 min), with its course and trailers | reuse its course cut, trailers or lesson releases; compare decisions |
+| `project-to-tutorial-film` | the first film made this way (a three.js landing page, 31 min), with its course and trailers | reuse its course cut, trailers or lesson releases; compare decisions |
 | `dream-loop` | building a game or app until a live screenshot matches a generated target image (Seedream), with a fresh judge each loop | building or polishing the product the film is about, and teaching it in the film |
 | `workflow-score-to-target` (public: `agent-skills/workflow/workflow-score-to-target`) | anchored rubrics, blind judges, before/after scorecards, honest reporting | every judging round |
 | `iterate-until-verified` (public: `agent-skills/codex/iterate-until-verified`) | fan-out, independent reviewers, harsh critics, loops until gates pass | a fix round with helpers |

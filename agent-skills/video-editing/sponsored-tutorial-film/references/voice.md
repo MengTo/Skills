@@ -5,7 +5,7 @@ voice right, and the word times exact, before building scenes on it.
 
 ## 1. Which voice
 
-- **Andon: "Meng Webinar 13"**, an ElevenLabs instant clone of his Webinar 13 talk (27 Nov), on `eleven_v4`, no tag.
+- **This film: "Meng Webinar 13"**, an ElevenLabs instant clone of his Webinar 13 talk (27 Nov), on `eleven_v4`, no tag.
   He picked it from 30-second samples: "Yes, closer" (recipe `web3`). `web2`, the same voice without the EQ and
   compressor, got "Sounds like me".
 - **Other films: "Meng v5"** (his DiffUI instant clone, `eleven_v4`, no tag), the Saltmere voiceover recipe. See
@@ -33,7 +33,7 @@ python3 build_voice.py web3 --join     # only join finished takes into the film'
 
 Per paragraph:
 
-1. The **spoken text**: the script's words with a few names written as said (the `SAY` table: three.js, Base44,
+1. The **spoken text**: the script's words with a few names written as said (the `SAY` table: three.js,
    version numbers, site names, REA, html-reel; `[N]` said "N").
 2. `voice_line.sh`: two takes, the lower kept, finished.
 3. whisper (`ggml-large-v3-turbo`) word times, and a **word check** against the spoken text. A mismatch gets one retry.
@@ -80,7 +80,7 @@ python3 realign_words.py              # report only
 python3 realign_words.py --write      # keeps the old file once as words.before-realign.js
 ```
 
-Andon's result: same 4,346 words, none under 40 ms, none starting inside a pause, mean move 0.17 s, film end unchanged
+the film's result: same 4,346 words, none under 40 ms, none starting inside a pause, mean move 0.17 s, film end unchanged
 (1572.64 s). **Then look at every scene whose beats moved.** Three were out of place after the re-time (d-c1's
 caption over the board's lower row, f-ma5b's code card landing over the site mid-glide, g-r3's browser running off
 the frame on its way out). Rebuild the sound stem and `judge/scenes.tsv` from the new times.

@@ -1,6 +1,6 @@
 # The runbook, stage by stage
 
-Paths are relative to the project folder (`qa/base44-campaign/` for Andon). Copy the folder layout for the next film:
+Paths are relative to the project folder (`qa/sponsor-campaign/` for the film). Copy the folder layout for the next film:
 a fresh `qa/<campaign>/` with `film/` copied from the last film (engine, tools, pod kit, judge rubric), new chapter
 files and a new script. Every stop marked **(yes)** waits for Meng's typed answer.
 
@@ -14,12 +14,12 @@ sponsor's real flow on his account (yes) → twin clips (price, yes) → Blender
 Downloads → judges → fix round → his notes → … → his "done" → Studio as Private → sponsor review → his "publish it"
 ```
 
-The sponsor's access came late on Andon (the invite never came in time), so the real session ran on his own account
+The sponsor's access came late on this film (the invite never came in time), so the real session ran on his own account
 on 2 Dec, after draft 9. Build what does not depend on it first: the build chapters, the voice of approved lines, the
 camera. Keep the sponsor block honest with public material until the real session exists, and say plainly what is
 missing. Better: run the real session before the script is final, so the script describes what really happened.
 
-Work stops at the weekly usage limit he names (Andon: 95 %). Before stopping, commit what is checked, mark what is
+Work stops at the weekly usage limit he names (this film: 95 %). Before stopping, commit what is checked, mark what is
 edited but unchecked, and write the hand-over (`CONTINUE-PROMPT-<date>.md`): goal, where things are, done so far, rules,
 the next steps in order, subtasks, open questions for him.
 
@@ -38,7 +38,7 @@ the next steps in order, subtasks, open questions for him.
   `[A path:line]` for the project repo, `[MEM:n]` for a memory file line, `[SESS id]` for session metadata, `[FS …]`
   for the studio repo. "Not found" means looked and found nothing.
 - `00-<lastfilm>-film-blueprint.md`: the last approved film read scene by scene (what each scene shows, which builder,
-  file:line), so the new film reuses its composition. Andon reused Saltmere's.
+  file:line), so the new film reuses its composition. The film reused Saltmere's.
 
 ## 3. Plan
 
@@ -50,10 +50,10 @@ moment with what each moment needs captured.
 
 ## 4. Layouts, storyboard, story reel, approval PDF
 
-- `layouts/NN-kind-take.html` + `.png` at 1920 × 1080 (85 for Andon), in the last film's chrome with the app's palette.
+- `layouts/NN-kind-take.html` + `.png` at 1920 × 1080 (85 for the film), in the last film's chrome with the app's palette.
   `layouts/tools/frames.json` maps each script take to its frames (`kind`, `values`, the last film's scene and builder
   it was modelled on, what is still a placeholder).
-- `layouts/storyboard.html`: black-and-white panels for takes with no frame (92 for Andon).
+- `layouts/storyboard.html`: black-and-white panels for takes with no frame (92 for the film).
 - Design decisions are made here, on frames, with his pick: the step rail top right on every frame from step one (he
   picked "A", 27 Nov), the highlight colour (the app's amber, "Allow amber"), the camera box.
 - A 4K story reel (frames and panels cut to a placeholder voice) is the first thing in ~/Downloads.
@@ -93,14 +93,14 @@ engine. Helpers own chapter files.
 ## 8. Captures and media
 
 - **The app**: demo clips recorded from the real app at 3840 × 2160, 60 fps, each frame converged (the app's temporal
-  refinement settled before capture). Andon's eleven clips were re-rendered flicker-free on the pod with the same frame
+  refinement settled before capture). The film's eleven clips were re-rendered flicker-free on the pod with the same frame
   counts and pointer paths, so scene frame ranges held. Manifest: `demos/manifest.json`. A demo given an existing key
   replaces it everywhere.
 - **Every UI at 4K**: capture at 2 to 4× device scale ("ui should be in 4k"). A box you will frame in a capture is
   measured on the capture itself, in its own px (`tools/textbox` for text lines, `magick -trim` for a region).
 - **Signed-in sites (GitHub)**: he can't sign in to an automated Chromium. Open the page in Dia with
   `open -g -a Dia <url>`, capture with `dreamcut screenshot --app Dia --output-path …`, and crop the tab sidebar and
-  toolbar. Andon's nine GitHub captures are 3374 × 2254, light theme: repo, pulls, PR, PR files, checks, actions,
+  toolbar. The film's nine GitHub captures are 3374 × 2254, light theme: repo, pulls, PR, PR files, checks, actions,
   branch rule, branches, commits. A 200 % zoom capture is better for small GitHub text.
 - **Public pages** (the sponsor's site, docs, blog, FAQ; inspiration sites; skill pages): captured headless in
   Playwright's bundled Chromium at 2× or more. Heroes only for other people's sites. The sponsor's public demo showed
@@ -125,19 +125,19 @@ Ask once, with the exact flow: "May I run <the flow> on your account, on <the re
 
 1. **Run it in the real product**, in the words of the person the script names, from the account he OKs. If he types
    the teammate's words from his own account, the product shows him as the author: rewrite the lines that say the
-   teammate typed them (Andon's `script-v9-draft.md`), for his OK and the sponsor's yes.
+   teammate typed them (the film's `script-v9-draft.md`), for his OK and the sponsor's yes.
 2. **Write it down as it runs** (`captures/<product>/<session>.md`): the exact request, the title the product gave the
    session, every reply and step row in order, the status lines, the branch, the files changed, what is above and
-   under the composer, and **truth notes**: what did not happen (Andon: the live preview never showed the 3D home; the
+   under the composer, and **truth notes**: what did not happen (this film: the live preview never showed the 3D home; the
    agent checked the scene in its own headless browser instead).
-3. **Capture every screen at 2×** (Andon: a still every 20 s, `11-work-01…54`) and **record the window** with DreamCut
+3. **Capture every screen at 2×** (this film: a still every 20 s, `11-work-01…54`) and **record the window** with DreamCut
    (`dreamcut start_screen_recording --app <browser>`, stop it when done). Check each still before use: other sessions
    and other windows creep in.
 4. **Let it finish for real**: the real pull request the product opens, his real review comment, the product's update
    commit, the required check passing, the merge. GitHub won't let an owner approve their own pull request, so the
    review is a comment, never "Approve".
 5. **Then draw it** (`engine.md` §6) with its credit line, and list exactly what the script names that never happened
-   (Andon: the second change "from a phone", a photo of the teammate) instead of drawing it.
+   (this film: the second change "from a phone", a photo of the teammate) instead of drawing it.
 
 Captures of the product, the window take and the write-up are private: never committed.
 

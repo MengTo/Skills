@@ -2,7 +2,7 @@
 
 ## 1. The facts file (`00-facts-<app>.md`)
 
-Read-only research before any script line. Andon's took 40 minutes on 26 Nov and runs to 49 KB. Its sections are the
+Read-only research before any script line. The film's took 40 minutes on 26 Nov and runs to 49 KB. Its sections are the
 template:
 
 1. What the app is.
@@ -14,26 +14,26 @@ template:
 6. **His prompts, word for word**, each with its date and source. Every prompt shown on screen comes from here. Trim
    it if you must, but never change it.
 7. Timeline (October build, November rounds).
-8. Techniques worth teaching. Andon had 15: one contract file between app and engine; one engine, two hosts; device
+8. Techniques worth teaching. The film had 15: one contract file between app and engine; one engine, two hosts; device
    adapters behind one protocol, state never assumed; documented API first; concept images before code; edit directly
    in the 3D scene; a scorecard and two blind judges, the lower score counts; parallel agents with file ownership;
    time of day as named stops; render on demand; refined frames for soft shadows; devices as procedural models;
    a robot that navigates the scene; QA hooks and before/after pictures; a hand-off file as the next session's prompt.
 9. Existing video and picture material.
-10. Old plans and brand traces that must not appear (Andon was started for another brand's video; none of it is
+10. Old plans and brand traces that must not appear (this film was started for another brand's video; none of it is
     shown).
 11. Names to keep out (other people's products, posts, references).
 12. Open questions and contradictions (with his public post, for example).
 
-**Put the biggest gap first.** Andon's: every Claude Code transcript of the October build was gone, so his prompts
+**Put the biggest gap first.** The film's: every Claude Code transcript of the October build was gone, so his prompts
 survive only as quotes in the project's docs and memory, plus notes on a Fil canvas. Say it up front, so nobody
 invents a prompt.
 
 ## 2. The plan
 
-`01-plan-<app>.md`: his answers word for word, then the takeaway. Andon's: "You can point an agent at the devices in
+`01-plan-<app>.md`: his answers word for word, then the takeaway. The film's: "You can point an agent at the devices in
 your home and build a real Mac app around them. And once the app is in a GitHub repo, the whole team can change it
-from a browser with Base Code, while you still review and merge everything that ships." Then the chapters as questions
+from a browser with [the product], while you still review and merge everything that ships." Then the chapters as questions
 with minutes and what is on screen, then the composition:
 
 - **Demo, not presentation.** The real app, real agent windows, real sponsor and GitHub screens, about 70 % of the
@@ -59,7 +59,7 @@ and one required check, real devices) and "What I can't promise yet".
 ## 0 · What did I build? (0:00)
 *On screen: the home live, full frame, from the first frame. …*
 
-**H1** This is Andon. It's a Mac app for my home, and the home is right here in 3D, running live. …
+**H1** This is [the app]. It's a Mac app for my home, and the home is right here in 3D, running live. …
 
 **H4 [CAM]** Building an app with AI is the easy part now. …
 
@@ -81,14 +81,14 @@ and one required check, real devices) and "What I can't promise yet".
 
 | Version | Date | What it was |
 |---|---|---|
-| v1 | 26 Nov | About 1,900 words, 11 to 12 minutes. A new landing page as the subject, then the team part. Brackets to fill. Superseded the same day by "Yes, go with Andon" |
-| v2 | 27 Nov | Andon: about 3,400 words, 20:00 of voice. His October prompts in quotes. Lines in [brackets] not true yet (the device, every number, the teammate, what Base Code shows) |
-| v2.1 | 27 Nov | His note "more hands-on, step by step, with clear transitions": a **Try it** take ending every step (three numbered things), a **transition** take ending every chapter, a step number on every action in the sponsor block (1 Connect the repo … 9 Merge). Old text kept as `script-v2-andon.before-hands-on.md` |
-| v2.2 | 27 Nov evening | The team's new scene became **dinner**, because Movie already existed in the app and asking for it would have been false. Old text kept as `…before-dinner.md`. Filled later with measured numbers (35 lights, 106 tests). This is the text sent to the sponsor for approval (`wix/script-for-wix.md`, 92 paragraphs) |
+| v1 | 26 Nov | About 1,900 words, 11 to 12 minutes. A new landing page as the subject, then the team part. Brackets to fill. Superseded the same day by "Yes, go with [the app]" |
+| v2 | 27 Nov | This film: about 3,400 words, 20:00 of voice. His October prompts in quotes. Lines in [brackets] not true yet (the device, every number, the teammate, what the product shows) |
+| v2.1 | 27 Nov | His note "more hands-on, step by step, with clear transitions": a **Try it** take ending every step (three numbered things), a **transition** take ending every chapter, a step number on every action in the sponsor block (1 Connect the repo … 9 Merge). Old text kept as `script-v2-app.before-hands-on.md` |
+| v2.2 | 27 Nov evening | The team's new scene became **dinner**, because Movie already existed in the app and asking for it would have been false. Old text kept as `…before-dinner.md`. Filled later with measured numbers (35 lights, 106 tests). This is the text sent to the sponsor for approval (92 paragraphs) |
 | (drafts 1 to 6) | 29 Nov to 1 Dec | The film ran on v2.2. There was no v3 to v6 script; the film's drafts carried the numbers |
 | v7 | 1 Dec | Meng's notes on draft 6 (items 1 to 11, below): 21 new paragraphs, 8 rewrites, one cut, two moved up. +935 words, 20:38 to 26:12. Voiced in the same voice for no extra cost |
 | v8 | 2 Dec | His notes on draft 7 (`script-v8-notes.md`, draft in `script-v8-draft.md`, his "Yes, voice them"): five paragraphs rewritten from real records. C4 his real first prompt of 13 Oct; C6 [CAM] how he really works; GH1 the Plugins page, the GitHub plugin, his skills, Mac, web or iPhone; T4 commit and push again, then the ways on and building in public; T7 his skills library. Two takes each (C6 twice, to fix one word). +254 words, 26:12.6 to 27:33.9 |
-| v9 | draft, 2 Dec | After the real Base Code session (`script-v9-draft.md`): he typed the teammate's requests from his own account, so the product shows him as the author. Nine lines are rewritten: they say who typed what ("I type it in just as they wrote it"), and the change "from a phone", which never happened, becomes "at phone size". Needs his OK and the sponsor's yes before it is voiced |
+| v9 | draft, 2 Dec | After the real session of the product (`script-v9-draft.md`): he typed the teammate's requests from his own account, so the product shows him as the author. Nine lines are rewritten: they say who typed what ("I type it in just as they wrote it"), and the change "from a phone", which never happened, becomes "at phone size". Needs his OK and the sponsor's yes before it is voiced |
 
 **v8, in detail** (each scene rebuilt from real records only):
 
@@ -116,7 +116,7 @@ and one required check, real devices) and "What I can't promise yet".
   with no version; fal and Flora), his inspiration list (mesh3d.gallery, threeui.com, Mobbin, Collect UI,
   recent.design, Awwwards), and a 65-second hands-on minute: connect GitHub with the GitHub plugin, paste the first
   prompt, the first build in Claude Code's browser, "yes, commit and push", the repo, why GitHub ("a bit like version
-  history in Figma"), Base Code touched for the first time ("I'll show you that … in step five").
+  history in Figma"), the product touched for the first time ("I'll show you that … in step five").
 - Step 02: three.js vs Blender vs other engines, Blender skills, the dream loop and /goal as a Claude Code hands-on,
   one commit per round and going back in history.
 - Step 03: Swift as his pick for Apple platforms, built around the same 3D, one codebase on GitHub; the taste and UI
@@ -149,7 +149,7 @@ and one required check, real devices) and "What I can't promise yet".
   is not going to give you the result that we see here."
 - **Every number is measured**, or the line is rewritten without it. A visible `[N]` is allowed only in a draft.
 - **Names spelled for the voice**, numerals for the screen: the voice tool replaces `three.js` → "three J S",
-  `Base44` → "Base forty-four", `5.2` → "five point two", `REA` → "R E A", `Awwwards` → "Awards". Check odd ones by
+  `5.2` → "five point two", `REA` → "R E A", `Awwwards` → "Awards". Check odd ones by
   ear: "fal" came out as "Fall".
 - **Truth about the stack**: Swift + WebKit, no Metal in the code. The model names as he used them ("I built the first
   version in October with Opus 5.5. Now I lead with Fable 5.2, and it hands the long jobs to Opus 5.5 at extra high").
@@ -157,21 +157,20 @@ and one required check, real devices) and "What I can't promise yet".
 
 ## 6. The sponsor's wording
 
-- **Say the required line**, in the voice and on screen. Andon: "the change comes back as a pull request" (SP1, GH4,
+- **Say the required line**, in the voice and on screen. This film: "the change comes back as a pull request" (SP1, GH4,
   and on every pull-request beat).
-- **Never make the banned claims.** For Andon these were of five kinds: that anyone can open a pull request; any
+- **Never make the banned claims.** For the film these were of five kinds: that anyone can open a pull request; any
   security or privacy claim about the code; that the sponsor hosts the app; that it replaces developers or means no
   engineers or no code; and any "migration" or "rebuild" framing. Write them as a checklist in the plan and tick them
   in "Checked against your brief".
 - **Only the claims the brief allows.** A brief can list the claims a creator may make; every sponsor sentence, said
   or on screen, is one of them, or a plain description of what the real session showed (his words on draft 9: "make
   sure everything follow their brief"). Each new sponsor sentence gets a citation to the brief in the additions file.
-  The sponsor's brand promise is read from its own page, in its own words (WHY: "Open your codebase to the whole team.
-  No local setup, and no handoff. Engineering stays in control of what ships.").
-- **Show only the real repo rules.** Andon's main required the test check. A pull request was not required and admins
+  The sponsor's brand promise is read from its own page, in its own words (scene i-why).
+- **Show only the real repo rules.** The film's main required the test check. A pull request was not required and admins
   could bypass. So nothing says or shows more than that ("106 tests as the gate", never "nobody can bypass").
 - **Show only what the product and GitHub really do.** GitHub won't let an owner approve their own pull request:
-  never show Approve pressed. Show his review comment, the product's update, the green check and the merge. Andon's
+  never show Approve pressed. Show his review comment, the product's update, the green check and the merge. The film's
   V4 still says "Approve. Merge." (an open question for him: keep the words over a picture of the merge only, or
   re-voice the line).
 - **New or changed sponsor lines need the sponsor's yes before the cut.** Note them in the script header.
@@ -180,14 +179,14 @@ and one required check, real devices) and "What I can't promise yet".
 
 ## 7. The sponsor block, as steps
 
-Andon's Base Code block (chapters j and k, about 3:50) is nine numbered steps with the step number on screen:
+The sponsor block (chapters j and k, about 3:50) is nine numbered steps with the step number on screen:
 
 | Step | Who | Line |
 |---|---|---|
 | 1 Connect the repo | Meng | "I connect the repo once." |
-| 2 Read the permissions | Meng | "It shows exactly which repo Base Code can work in." |
+| 2 Read the permissions | Meng | "It shows exactly which repo [the product] can work in." |
 | 3 The request | the teammate | "Add a dinner scene…" |
-| 4 The branch and the preview | Base Code | "Main isn't touched." |
+| 4 The branch and the preview | The product | "Main isn't touched." |
 | 5 The fix | the teammate | "The table light is too bright. Make it softer." |
 | 6 From a phone | the teammate | "Same thing." |
 | 7 The pull requests | GitHub | "They came back as pull requests." |
@@ -197,7 +196,7 @@ Andon's Base Code block (chapters j and k, about 3:50) is nine numbered steps wi
 Then a five-step recap (D10: connect the repo, a teammate describes the change, they check the live preview, the pull
 request arrives, I review and merge) and, after the merge, "pull the latest" in Claude Code.
 
-**This block needs real material.** Through draft 9 Andon's block was carried by the sponsor's public docs, blog and
+**This block needs real material.** Through draft 9 the film's block was carried by the sponsor's public docs, blog and
 FAQ captures, labelled diagrams and an older pull request, and it scored 3 to 5 (round 6: j 5.0, k 4.56). On 2 Dec the
 flow was run for real on his account, in the teammate's words (`workflow.md` §9):
 
@@ -211,7 +210,7 @@ flow was run for real on his account, in the teammate's words (`workflow.md` §9
 
 Each commit shows him as the author with the product's bot as co-author. The scene for the request now really exists
 in the app. Then the block is drawn from those screens (`engine.md` §6), and the script lines that don't match what
-happened are rewritten (v9 draft). Still missing for Andon, listed rather than drawn: the second change "from a phone",
+happened are rewritten (v9 draft). Still missing for the film, listed rather than drawn: the second change "from a phone",
 a photo of the teammate (with their OK).
 
 **For the next video: run the real session before the script is final**, with the sponsor's access or his own
@@ -226,7 +225,7 @@ push, then where the team comes in.
 | Step | Scenes | Prompt shown (real) | Result beside it | Push or team beat |
 |---|---|---|---|---|
 | intro | c-more, c-r1, c-r2 | (the skills page, model menu, helpers, queue, mic) | — | — |
-| 01 | d-gh1 to d-gh4 | the first prompt; "Yes, commit and push" | browser pane: the first 3D build | first push, the repo, why GitHub, Base Code |
+| 01 | d-gh1 to d-gh4 | the first prompt; "Yes, commit and push" | browser pane: the first 3D build | first push, the repo, why GitHub, the product |
 | 02 | e-dl1, e-dl2, e-hc1 | the dream-loop skill call; "/goal … 9 out of 10"; "yes, commit and push"; "I think the car looks better before." | car and robot rounds side by side; GitHub commits | one commit per round, going back |
 | 03 | f-ma1b, f-ma3, f-ma5, f-br1 | his three notes on feel | the Mac app window | a branch |
 | 04 | h-rd1 to h-rd3, h-pr1 | the device prompt | the device, the terminal | a pull request and its check |

@@ -14,7 +14,7 @@ contradicts an old rule, the old rule is updated here and in `SKILL.md`.
 | Animation | "do animations properly!! review all animations and low-res!!", "make sure you detect those issues!" | 30 Nov |
 | Spend | "You have my permission to create the new voices and, whatever generations" (renders still need "render" with the price) | 1 Dec |
 | His twin | Avatar 6 only; "DO NOT USE LivePortrait"; "I need this to be as realistic as possible" | 27 Nov, 28 Nov, 1 Dec |
-| Demos, not presentations | at least 25 % real UI; "never clip designs … It needs to fill" (from the Linen film) | 22 Nov |
+| Demos, not presentations | at least 25 % real UI; "never clip designs … It needs to fill" (from an earlier film) | 22 Nov |
 | Voice first | start speaking in the first second, no silent cold open (from the Astra film) | 19 Nov |
 | Script voice | grade five, talking to a friend, a few fillers, vary the "so" | 21 to 25 Nov |
 | Be concise | short answers, answer first | 4 Nov |
@@ -23,15 +23,15 @@ contradicts an old rule, the old rule is updated here and in `SKILL.md`.
 | No running captions | "we don't need captions for everything i say right?" | 2 Dec |
 | Sound | "you're supposed to use earshot skill" (the skill's rules, not only its recordings) | 1 to 2 Dec |
 | The brief | "make sure everything follow their brief" (only the claims it allows) | 2 Dec |
-| The sponsor's product | "Base Code as an HTML demo of the real app, as accurately as possible", from the real session on his account | 2 Dec |
+| The sponsor's product | "[the product] as an HTML demo of the real app, as accurately as possible", from the real session on his account | 2 Dec |
 | Stop line | stop at the weekly usage limit he names (95 % for this film), with a hand-over | 1 Dec |
 
 ## 26 Nov: the plan
 
-- "Yes, go with Andon." (the smart-home app from his 15 Oct post)
+- "Yes, go with [the app]." (the smart-home app from his 15 Oct post)
 - "The video should be about 20 minutes."
 - "At least five minutes of that will be reserved to just talking about how we do source code, to talk about GitHub,
-  reverse engineer anything, team working with Base Code, team pull requests. We have to explain that well. Like five
+  reverse engineer anything, team working with [the product], team pull requests. We have to explain that well. Like five
   to 10 minutes about that."
 - "The rest is building the Mac app and building the 3D models, and using Fable 5.2."
 - "Similar composition as the Saltmere tutorial video, with the Blender scenes, the hooks, the cameras, the
@@ -40,17 +40,17 @@ contradicts an old rule, the old rule is updated here and in `SKILL.md`.
 - "But first we're going to decide what we're going to be teaching." "Come up with a script first and ask if it's
   okay."
 
-**Came of it**: the facts file before the script; script v1 then v2 on Andon; the Saltmere film read scene by scene as
+**Came of it**: the facts file before the script; script v1 then v2 on this film; the Saltmere film read scene by scene as
 a blueprint; five steps plus a 5-minute sponsor block (later 7 with the device chapter).
 
 ## 27 Nov: the look and the hands-on script
 
 - "More hands-on, step by step, with clear transitions." **Came of it**: v2.1, a Try it take ending every step, a
   transition take ending every chapter, a step number on every sponsor-block action.
-- The step rail: he picked layout **A** (top right, every frame from step one). "Andon's palette." "Allow amber" (the
+- The step rail: he picked layout **A** (top right, every frame from step one). "[the app]'s palette." "Allow amber" (the
   app's lantern amber for the one highlighted word).
 - The voice: "Yes, closer" for `web3` (the Webinar 13 clone with EQ and compressor); "Sounds like me" for `web2`.
-- **Came of it**: 85 layout frames on Andon's palette with the rail; v2.2 the same evening made the team's scene
+- **Came of it**: 85 layout frames on the app's palette with the rail; v2.2 the same evening made the team's scene
   "dinner" (Movie already existed).
 
 ## 28 to 29 Nov: dinner, the first draft, Downloads
@@ -78,7 +78,7 @@ a blueprint; five steps plus a 5-minute sponsor block (later 7 with the device c
   low-res non-retina images!!", "let's change the purple bg. change to dark color or black. doesn't look good.", "need
   to show the actual UI of cloning/github/etc", "flashing bg??", "do animations properly!! review all animations and
   low-res!!", "make sure you detect those issues!".
-- On the desk stills: "render this. use a diff lighting that fits Andon", "warmer tones", "all should be animated
+- On the desk stills: "render this. use a diff lighting that fits [the app]", "warmer tones", "all should be animated
   blender scenes".
 - **Came of it**: `RETINA-BRIEF.md`; `sharp.mjs` (52 of 76 sources were enlarged; later 0 of 141) and `flicker.mjs`;
   the eleven app clips re-rendered at 3840 × 2160 with every frame converged; nine real GitHub captures at
@@ -94,7 +94,7 @@ a blueprint; five steps plus a 5-minute sponsor block (later 7 with the device c
   boxes growing to their real width, the rim whole on every frame.
 - No flashing text (e-hm6c's chase lights removed: 709 frame reversals to 0).
 - Every step gets a hands-on Claude Code segment with the result beside it; more Claude Code in the first 10 minutes;
-  GitHub and Base Code from step 01.
+  GitHub and the product from step 01.
 - His items 1 to 11: image models and model hubs; three.js vs Blender vs others; Swift for Apple platforms; the ways
   in to a device; his public skills repo and sharing; the skills promise (a skill per kind: design, motion, 3D, video,
   reverse engineering, sound, APIs, taste); dream loop and /goal; hands-on segments; GitHub from step 01; the two [N]
@@ -183,7 +183,7 @@ a blueprint; five steps plus a 5-minute sponsor block (later 7 with the device c
 ### Interludes between steps (script v8, voiced 2 Dec as T4 and T7)
 
 - After e-t4's "step 2 done": "when I'm happy with the result or stage that I'm in, I commit and push it to the GitHub
-  repo again. And then here, at any point, I can work with a team with Base Code in GitHub, or I can open source it or
+  repo again. And then here, at any point, I can work with a team with [the product] in GitHub, or I can open source it or
   create a demo … one thing that I like to do a lot is to share on Twitter, to build in public … [ask for] about 30 to
   40 seconds [or] 60 seconds … make it look like a short product trailer with smooth camera motion … put it in my
   downloads folder so I can review it. And then create a social post for X, Threads, and LinkedIn, and create the
@@ -192,7 +192,7 @@ a blueprint; five steps plus a 5-minute sponsor block (later 7 with the device c
   … in between steps, sort of take a little break and talk about … sharing stuff on Twitter, building in public,
   committing to GitHub and working with a team … some other step we can talk about sharing the skills on GitHub and
   open source skills, or building a library of skills in your personal GitHub, like mine, which has about 8,000 stars."
-- "in between the steps, we can definitely talk a little bit more and just drop notes that we can use Base Code to
+- "in between the steps, we can definitely talk a little bit more and just drop notes that we can use [the product] to
   collaborate and to work, based on whatever the brief of the sponsor is asking us to do and teach."
 
 ### This skill
@@ -227,7 +227,7 @@ a blueprint; five steps plus a 5-minute sponsor block (later 7 with the device c
   1 to 4 words naming what is on screen.
 - "make sure everything follow their brief". **Came of it**: every sponsor sentence checked against the brief's
   allowed claims; the sponsor's demo repo named as what it is, never as his.
-- "Base Code as an HTML demo of the real app, as accurately as possible". He OK'd running the real flow on his own
+- "[the product] as an HTML demo of the real app, as accurately as possible". He OK'd running the real flow on his own
   account; the teammate would not type the requests, so they were typed from his account in the teammate's words ("you
   do it for him"). **Came of it**: the real session (request, fix, pull request, his review, the update, the check,
   the merge), written down and captured; `bc-app.js`; the v9 lines that say who typed what.
@@ -236,7 +236,7 @@ a blueprint; five steps plus a 5-minute sponsor block (later 7 with the device c
 
 ## Open with him at the time of writing (3 Dec)
 
-- Finish fix round 6 (a–d checks, i–l and the drawn Base Code scenes), then draft 10 on his "render" (about $2.50 to
+- Finish fix round 6 (a–d checks, i–l and the drawn product scenes), then draft 10 on his "render" (about $2.50 to
   $3), the strays scan, the mix and blind round 7.
 - Script v9's lines (who typed the teammate's requests, "at phone size") need his OK, then the sponsor's yes, then the
   voice and a new twin clip for the one camera line among them.

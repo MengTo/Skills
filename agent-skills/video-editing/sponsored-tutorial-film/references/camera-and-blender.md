@@ -10,7 +10,7 @@
   trained look, the motion prompt, Turbo, the drive audio), never the face afterwards.
 - **Stills of him** come from Seedream 5.0 Pro (`meng-digital-twin`), priced first.
 - **His eye beats a judge's score.** Show him before calling a look done.
-- "I need this to be as realistic as possible" (Andon camera, 1 Dec).
+- "I need this to be as realistic as possible" (the film's camera, 1 Dec).
 
 ### How the look was chosen (29 Nov to 1 Dec, about $36 in all)
 
@@ -18,9 +18,9 @@
 |---|---|---|
 | Start | Saltmere's trained look "Webinar calm" on three lines | placeholder |
 | Concept C | a Seedream 5.0 Pro still of him in a late-afternoon room as an Avatar 6 photo avatar ($1.81 test) | his pick for a while. A tool bug made the first test speak in a stock voice: a photo look nests `script` and `voice_id` under `video` |
-| Round 1 | diagnosis of C: `motion_expressiveness: "less"` never reached photo-avatar runs, the mouth opened twice as wide as his, a lookalike face. A new trained look, "Andon calm", from his calmest 130 s of 28 Oct takes; 13 tests on one line with HeyGen's matte over Seedream rooms | blind: T12 (Andon calm, Turbo, a daylight room) 6.4; C 5.0; **his real footage, hidden among them, 8.6 to 8.9** |
+| Round 1 | diagnosis of C: `motion_expressiveness: "less"` never reached photo-avatar runs, the mouth opened twice as wide as his, a lookalike face. A new trained look, "calm", from his calmest 130 s of 28 Oct takes; 13 tests on one line with HeyGen's matte over Seedream rooms | blind: T12 (this film calm, Turbo, a daylight room) 6.4; C 5.0; **his real footage, hidden among them, 8.6 to 8.9** |
 | Round 2 | on his "Push T12 further first": Vision measures showed his real head moves 2.5× more than T12. Rendered in **his real 28 Oct room with no matte** | the real room beat every composite by about 0.9 (6.05 vs 5.15; his real footage 9.15). Composites top out near 5: the face looks pasted on and the light disagrees |
-| Round 3 | a **hands-and-glances motion prompt** on the Andon calm twin: hands at chest height, side glances, shoulders that turn with the head; skin graded to his | **R3B 7.0** (the natural-motion webinar look 6.95, his real footage 8.5) |
+| Round 3 | a **hands-and-glances motion prompt** on the calm twin: hands at chest height, side glances, shoulders that turn with the head; skin graded to his | **R3B 7.0** (the natural-motion webinar look 6.95, his real footage 8.5) |
 | Pick | "R3B, one pass": all 16 lines on R3B, $8.60; then "Yes, re-run both" for two lines, $1.00 | MA6's second take kept (wide mouth on 13 % of frames vs 18 %; his own 12 %). A re-run with the same audio and prompt gives nearly the same take: to change a line, change the prompt or the twin |
 | v8 (2 Dec) | C6 re-voiced: a new R3B clip from its new audio, $1.35 | a clip is tied to its wav: a re-voiced camera line always needs a new clip. Make it only from the final audio (a first clip on audio with a wrong word was wasted, $1.30) |
 
@@ -40,7 +40,7 @@ those words too), and `motion_expressiveness: "less"` on a trained look (default
    first frame (`tools/facebox`) if `cam.json` has none.
 5. `node tools/cam.mjs --write` rewrites `cams.js`. A clip is used only once its frame count matches, so a half-written
    delivery never reaches a render.
-6. `film.config.json` → `"camera"`: the lines shown (Andon: H1, H4, SP1, ME, C6, HM9, MA6, RD6, G1, V1, V6, E1, about
+6. `film.config.json` → `"camera"`: the lines shown (this film: H1, H4, SP1, ME, C6, HM9, MA6, RD6, G1, V1, V6, E1, about
    126 s of a 20-minute cut, about 10 %), and `"cameraLook": "R3B"` (only clips whose cam.json says that look). Source
    clips stay in `film/cam-src/`, never committed.
 
@@ -59,7 +59,7 @@ first, his typed yes in the session that creates the pods. Delete pods as they i
 - His studio room from `my-room-blender` (the v2 room with the Pro Display XDR), with real app screenshots on the
   display, each an app window on a blurred, darkened copy of itself as the desktop. Six cameras planned (a three-
   quarter push, a straight-on close, a low side slider, a rise over the keys, the wide room, an over-the-shoulder arc).
-- His notes on draft 3's desk stills: "render this. use a diff lighting that fits Andon", "warmer tones", "all should
+- His notes on draft 3's desk stills: "render this. use a diff lighting that fits [the app]", "warmer tones", "all should
   be animated blender scenes".
 - Result: **five warm, lamp-lit evening moves at 4K60** (`deskAPush`, `deskCSlider`, `deskDRise`, `deskEWide`,
   `deskFArc`), 4,356 frames on six pods, **$15.04**. They replaced all 15 desk-still uses, with titles and thumbnails

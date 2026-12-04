@@ -1,7 +1,7 @@
 # Blind judging and fix rounds
 
 Two judges per part give two independent reads. The rubric makes a scene's weakest point its score. The fix round
-gives each defect an owner. Eight rounds took Andon from 5.1 to about 7 and found what held it below 9: missing real
+gives each defect an owner. Eight rounds took the film from 5.1 to about 7 and found what held it below 9: missing real
 material. Use `workflow-score-to-target` for the general method. This page is how it ran on this film.
 
 ## 1. The rubric (`film/judge/RUBRIC.md`)
@@ -24,7 +24,7 @@ one visible weakness; 7 fine but plainly unfinished in one way; 6 several weakne
 ## 2. The method
 
 - **Six judges, two per part**, each a fresh agent (Opus 5.5 at extra high effort) that has seen nothing of the
-  production. Parts split at chapter breaks so each judge gets whole chapters (Andon round 5: 0 to 429.08 s, 429.08 to
+  production. Parts split at chapter breaks so each judge gets whole chapters (this film round 5: 0 to 429.08 s, 429.08 to
   946.86 s, 946.86 to 1572.64 s; round 6 on the v8 timeline: a–d 0 to 465.58 s, e–g to 1068.79 s, h–l to the end).
   Take the boundaries from the current `scenes.tsv`.
 - **They read only three things**: the rendered 1080p30 copy, `RUBRIC.md`, and `judge/scenes.tsv` (scene id, from,
@@ -54,7 +54,7 @@ one visible weakness; 7 fine but plainly unfinished in one way; 6 several weakne
 | pre | v7, before draft 7, 0.5 s stills | 1 Dec | a–d 7.21 / 7.04 · e–f 7.46 / 7.19 · g–l 6.96 / 6.66 | 0 | pre-render fix round on all 122 scenes |
 | pre 2 | v7 after that round, 3,193 stills | 1 Dec | a–d 6.74 / 6.62 · e–f 7.00 / 7.22 · g–l 6.14 / 6.51 | 0 | the composer's printing and wrapping bugs, captions off full-bleed renders, holds and half-empty frames, GitHub at its own pixels |
 | 5 | draft 7, 26:12 | 1 Dec | a–d 6.91 / 6.65 · e–f 6.65 / 6.62 · g–l 7.24 / 6.65 | 1 (i-g1, one judge) | every Claude Code scene as the whole window, every Dinner stand-in removed, beats on the heard word, real formulas for e-hm4, four new house shots. Then his draft 7 notes: highlights and logo pills, bubbles, script v8, strays, earshot |
-| 6 | draft 9, 27:34 | 2 Dec | a–d 7.41 / 7.12 · e–g 7.20 / 7.10 · h–l 5.87 / 5.90 (lower scores: 6.43) | 0 from both, 4 from one | the sponsor block at 3 to 5 (Base Code never shown working, an older pull request standing in, drawn request cards) → the real session and `bc-app.js`. Labels that misnamed pictures, a light snapping between stops, a dark notch on pushed panes, JSON reflowed, the trailer never shown. With his draft 9 notes: fix round 6 (highlight rule, no running captions, 4K UI) |
+| 6 | draft 9, 27:34 | 2 Dec | a–d 7.41 / 7.12 · e–g 7.20 / 7.10 · h–l 5.87 / 5.90 (lower scores: 6.43) | 0 from both, 4 from one | the sponsor block at 3 to 5 (the product never shown working, an older pull request standing in, drawn request cards) → the real session and `bc-app.js`. Labels that misnamed pictures, a light snapping between stops, a dark notch on pushed panes, JSON reflowed, the trailer never shown. With his draft 9 notes: fix round 6 (highlight rule, no running captions, 4K UI) |
 
 Note how the pre-2 scores dropped after a fix round: judges vary by 0.3 to 0.6, and a stricter pair can undo a gain on
 paper. Compare per scene, and trust defects more than means.

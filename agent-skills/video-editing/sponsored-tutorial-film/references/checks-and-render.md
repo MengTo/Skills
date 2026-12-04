@@ -22,9 +22,9 @@ L() { lockf -k /tmp/<film>-tools.lock nice -n 10 "$@"; }
 | Check | Command | What it catches | Bar |
 |---|---|---|---|
 | Syntax | `for f in ch-*.js; do node --check $f; done` | a broken chapter file | clean |
-| Anchors | `L node tools/anchors.mjs` | every `A('…')` phrase the voice doesn't say, per file; repeated phrases used without `nth`; scenes left out | 0 misses (Andon: 1,012 phrases) |
+| Anchors | `L node tools/anchors.mjs` | every `A('…')` phrase the voice doesn't say, per file; repeated phrases used without `nth`; scenes left out | 0 misses (this film: 1,012 phrases) |
 | Probe | `L node tools/probe.mjs --chapter d [--step 0.25]` | SAFE (text outside 144 / 108 px), PICTURE (text across a picture), CROP, SMALL (under 28 px), OVERLAP, FACE, GRADED, STILL (over 1 s), WINDOW (a window partly off frame), PANE, WINDOWS (two shells at once), DEMOS (two full-frame layers at once, a hidden window's visible parts counted), EDGE (text cut by a frame or window edge; text inside pictures read with Apple Vision, `tools/textbox`), POINTER | 0 issues per chapter |
-| Sharp | `L node tools/sharp.mjs --max 1.05 [--chapter d]` | every picture, clip frame and capture drawn above its own pixels at 4K | 0 uses (Andon: 0 of 141 sources) |
+| Sharp | `L node tools/sharp.mjs --max 1.05 [--chapter d]` | every picture, clip frame and capture drawn above its own pixels at 4K | 0 uses (this film: 0 of 141 sources) |
 | Incomplete | `L node tools/incomplete.mjs --chapter d` | a chip, strip or title on screen with part of its text still missing for over 0.6 s | clean |
 | Highlights | `L node tools/highlights.mjs --chapter d [--scene d-c4,d-gh1]` | every highlight against the rule in `styling.md` §6 (below) | exit 0, and every 4K crop looked at at 1080p scale |
 | Bubbles | a whole-film pass over every growing bubble at 0.1 s steps | a word past its glass's rim while it fades in | 14 px or more between words and rim on every frame (113 of 415 failed before the fix) |
@@ -66,13 +66,13 @@ picture when only a picture does. For an HTML target it measures the gap on each
   per chapter in `sheets/`. Exit 1 if anything is flagged.
 - **What it misses**: `::after` pseudo-elements, inset lines under 1 px, and SVG targets (read as EMPTY). Look at those
   by eye.
-- **Its first runs** showed K's 2.5 px border drawing 2.0 px, Base Code and GitHub frames 5.5 px from their targets
+- **Its first runs** showed K's 2.5 px border drawing 2.0 px, the product and GitHub frames 5.5 px from their targets
   (the inset line drawn inside the gap instead of outside it), and a sentence cut by its card.
 - **Read the crops at 1080p scale**, never the sheets, to judge a gap: each tile of a sheet is scaled differently.
 
 ### On the rendered file
 
-| Check | Command | What it catches | What it found on Andon |
+| Check | Command | What it catches | What it found on this film |
 |---|---|---|---|
 | Freeze | `node tools/freeze.mjs out/x.mp4` (or `--render`) | stretches over 1 s where the picture doesn't change (ffmpeg freezedetect, n 0.0008) | 17 holds of 1.0 to 1.8 s in draft 4: converged 4K takes sit perfectly still between taps. Fix: every UI clip pushes 0.3 % a second from its cut, to 1.04× at most |
 | Flicker | `node tools/flicker.mjs out/x.mp4 [--every 2]`, then `python3 pod/scratch-tools/flick-sheet.py out/x.mp4 <prefix> t1 t2 …` | per-frame noise: blocks where the change over two frames is not about twice the change over one (d2/d1 under 1.35). The sheet puts frame n beside its one- and two-frame differences (×6): real motion's two-frame difference is about twice the one-frame; noise is the same in both | the jittering trees of draft 3 (app clips captured before the engine's refinement converged). **Look at every flag at full frame rate**: a draft 6 flag dismissed from coarse strips was real flashing. Draft 9's 17 flags were all real motion (pushes, scrolling text, cuts) |

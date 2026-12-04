@@ -1,8 +1,8 @@
 # The look and the composition
 
-Scene ids are from Andon's draft 7 (`scenes.md` has every one). "Judges" means the blind judges of `judging.md`.
+Scene ids are from the film's draft 7 (`scenes.md` has every one). "Judges" means the blind judges of `judging.md`.
 
-## 1. Tokens (`film/andon.css`)
+## 1. Tokens (`film/look.css`)
 
 The last film's roles with the app's own palette, from the layout frames.
 
@@ -22,7 +22,7 @@ The last film's roles with the app's own palette, from the layout frames.
 
 - **Warm near-black plates. Never purple, violet, indigo or saturated navy**, not as a plate, a gradient or a blurred
   copy of the app's own navy. His note on draft 3: "change the purple bg … to dark color or black. doesn't look good."
-- **One accent, from the product.** Amber is Andon's own lantern colour. **Orange belongs to Claude Code**: it appears
+- **One accent, from the product.** Amber is the app's own colour. **Orange belongs to Claude Code**: it appears
   where Claude Code is on screen (its tool dots) and is not used for accent words otherwise. In a film about another
   product, the accent is that product's colour, or off-white.
 - **No red anywhere.** The film has none, which is why `strays.mjs` can treat red pixels as a render glitch.
@@ -81,7 +81,7 @@ The last film's roles with the app's own palette, from the layout frames.
 - The first time a tool is named, its **real logo arrives with the word**: a small glass chip (logo + name) rising in,
   or the logo on a glass tile beside the thing it made. Logos come from `film/logos/` (Simple Icons, official files).
   Never redraw, recolour beyond one-colour-to-text-colour, stretch or crop one. If one is missing, use the name in
-  type and report it. Andon added Unreal Engine and Unity from Simple Icons for e-hm1c.
+  type and report it. The film added Unreal Engine and Unity from Simple Icons for e-hm1c.
 - **Centred vertically, smaller than the text's cap height plus a little, with room around it.** His note on d-c2m's
   model pills: "The logo here is misaligned and too, too big. It needs to be centered vertically and also a bit smaller
   so that there's enough spacing around it. And the text."
@@ -220,12 +220,12 @@ sheet is scaled differently, which makes 8 px look tight, and that misled one re
 - On for about 10 % of the film (12 lines): the intro and close, and key places (H1, H4, SP1, ME, C6, HM9, MA6, RD6,
   G1, V1, V6, E1). A line with no clip draws no box.
 - Keep its corner free of text and logos while it plays. Nothing over his face, no filter, blend or backdrop on it.
-- A picture may sit beside the box, never over it. i-g1 (the real camera, the desk room with Andon on the display,
+- A picture may sit beside the box, never over it. i-g1 (the real camera, the desk room with the app on the display,
   captions on the word) was the only scene a judge scored 9.
 
 ## 11. Blender shots as b-roll
 
-- Warm, lamp-lit evening look for Andon ("use a diff lighting that fits Andon", "warmer tones"). Real animated camera
+- Warm, lamp-lit evening look for the film ("use a diff lighting that fits [the app]", "warmer tones"). Real animated camera
   moves at 4K60, never stills with a 2D push ("all should be animated blender scenes").
 - 1.5 to 4 s cutaways on the sentence they illustrate, or the moving layer behind glass. One continuous move can carry
   across two scenes (i-g4 to i-g4b, k-v5 to k-d10, l-f1b to l-f2).
@@ -245,7 +245,7 @@ sheet is scaled differently, which makes 8 px look tight, and that misled one re
 | e-hm6i | A five-stop time-of-day slider, the house relighting at each stop | 8 / 7 |
 | e-hm9b | A real before-and-after wipe, 13 Oct to 14 Oct | 8 / 7 |
 | h-rd2 | The real network JSON with "HomePod Mini" ringed, then its 3D label | 8 / 8 |
-| i-g1 | The real camera over the desk room with Andon on the display, captions on the word | 9 / 8 |
+| i-g1 | The real camera over the desk room with the app on the display, captions on the word | 9 / 8 |
 | i-g3 | A test grid filling to 106, then the gate into main | 8 / 8 |
 | k-d10 | The five-step recap, each step with its media, typed on the word | 8 / 6 |
 | l-f2 | Three try-it cards typed on the word | 8 / 8 |

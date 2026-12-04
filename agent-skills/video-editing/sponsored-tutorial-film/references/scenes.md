@@ -1,4 +1,4 @@
-# The 122 scenes of Andon x Base Code (draft 7, 26:12.6; round 6 on draft 9, 27:34.4)
+# The 122 scenes of the film (draft 7, 26:12.6; round 6 on draft 9, 27:34.4)
 
 Every scene in film order, from `film/judge/scenes.tsv` (times on the re-timed voice) and blind judging round 5 on the
 rendered draft 7 (`film/judge/round5-p*-judge*.md`). The note is judge 1's (judge 2's where judge 1 had none), in their
@@ -11,8 +11,8 @@ Times here are draft 7's. Script v8 made five paragraphs longer (d-c4, d-c6, d-g
 records), so from d-c4 on draft 9 runs later: chapter e starts at 7:45.58, f 13:41.30, g 16:52.90, h 17:48.79,
 i 20:43.40, j 22:41.69, k 24:59.08, l 26:29.31, and the film ends at 27:34.35. Round 6's lower-score means per chapter:
 a 7.25, b 7.0, c 6.83, d 6.76, e 6.83, f 7.23, g 7.0, h 5.92, i 6.4, j 5.0, k 4.56, l 6.6 (all 6.43; none at 9 from
-both judges; a-h1b, a-h2b, d-c1 and d-t3 at 9 from one). The sponsor block (j, k) fell because Base Code was never
-shown working: that led to the real session on his account and Base Code drawn from its real screens (`script.md` §7,
+both judges; a-h1b, a-h2b, d-c1 and d-t3 at 9 from one). The sponsor block (j, k) fell because the product was never
+shown working: that led to the real session on his account and the product drawn from its real screens (`script.md` §7,
 `engine.md` §6).
 
 Kinds of scene that recur (build these first in a new film):
@@ -44,13 +44,13 @@ Kinds of scene that recur (build these first in a new film):
 | a-h3b | 0:34.32 | 8.2 s | 6 / 5 | 7 / 6 | "Dinner" and the PR are only type over a generic room. No PR and no dinner scene are shown. |
 | a-h4 | 0:42.52 | 14.2 s | 7 / 6 | 7 / 7 | Good renders and titles. The "a change" chips pile onto each other and garble at 49.5 to 50.3. |
 
-## b · What is Base Code? (0:56)
+## b · What is the sponsor's product? (0:56)
 
 | Scene | Start | Length | R5 | R6 | Round-5 note |
 |---|---|---|---|---|---|
-| b-sp1 | 0:56.68 | 7.9 s | 7 / 8 | 8 / 8 | Real Base44 page on the words. The push crops the headline "codebase" at the window edge from 63.0. |
-| b-sp1b | 1:04.54 | 11.3 s | 7 / 6 | 6 / 7 | The flow is clear, but the Base Code window is about 70 % blank at 64.5 to 67.5 and the windows are flat. |
-| b-sp2 | 1:15.89 | 8.4 s | 7 / 7 | 7 / 8 | Glass offer cards on the words. The labels are under 28 px, there is a 1.3 s hold at the end, and nothing is shown from Base44 itself. |
+| b-sp1 | 0:56.68 | 7.9 s | 7 / 8 | 8 / 8 | The sponsor's real page on the words. The push crops the headline "codebase" at the window edge from 63.0. |
+| b-sp1b | 1:04.54 | 11.3 s | 7 / 6 | 6 / 7 | The flow is clear, but the product window is about 70 % blank at 64.5 to 67.5 and the windows are flat. |
+| b-sp2 | 1:15.89 | 8.4 s | 7 / 7 | 7 / 8 | Glass offer cards on the words. The labels are under 28 px, there is a 1.3 s hold at the end, and nothing is shown from the sponsor itself. |
 
 ## c · Who am I, and what are the steps? (1:24)
 
@@ -82,7 +82,7 @@ Kinds of scene that recur (build these first in a new film):
 | d-gh1 | 5:52.87 | 18.9 s | 6 / 6 | 7 / 6 | The plugin list is about 20 px, and the Claude Code window covers only about 25 % of the frame for 5 s. (v8: Plugins pressed, "github" searched, the official plugin installed, his skills repo, the first prompt pasted, Mac and web shown as the file writes that made them, the browser opening on the home. His draft 9 notes: the click ring below and left of Plugins at 6:19, the search field's outline larger than the field at 6:22) |
 | d-gh2 | 6:11.80 | 17.2 s | 6 / 7 | 8 / 7 | A real commit and push, then 8.5 s of a near-still card. |
 | d-gh3 | 6:28.98 | 16.5 s | 6 / 7 | 7 / 8 | The Figma help page is a sliver about 8 px tall in its text, and the chapter chip collides with the window. |
-| d-gh4 | 6:45.49 | 14.0 s | 7 / 6 | 6 / 7 | The Base Code window is blank at the top, and the frame holds dimmed and still for 3 s at the end. |
+| d-gh4 | 6:45.49 | 14.0 s | 7 / 6 | 6 / 7 | The product window is blank at the top, and the frame holds dimmed and still for 3 s at the end. |
 | d-t3 | 6:59.53 | 9.6 s | 8 / 8 | 9 / 8 | A good roof-lift reveal. The "step 1 done" chip has no right padding. |
 
 ## e · Step two: how do you build a home in 3D? (7:09)
@@ -119,7 +119,7 @@ Kinds of scene that recur (build these first in a new film):
 | Scene | Start | Length | R5 | R6 | Round-5 note |
 |---|---|---|---|---|---|
 | f-ma1 | 12:35.25 | 15.6 s | 7 / 7 | 8 / 8 | The app and site pair sits for about 5 s (765.6 to 770.9) with only connector dots moving |
-| f-ma1b | 12:50.86 | 19.7 s | 6 / 6 | 7 / 7 | GitHub list repeats the same commit rows with file names cropped (looks faked); no iPhone shown; the Base44 dialog is unreadable |
+| f-ma1b | 12:50.86 | 19.7 s | 6 / 6 | 7 / 7 | GitHub list repeats the same commit rows with file names cropped (looks faked); no iPhone shown; the sponsor dialog is unreadable |
 | f-ma2 | 13:10.53 | 15.4 s | 7 / 6 | 7 / 6 | "Up here in the menu bar" over a floating panel with no menu bar; the Floor Lamp card is tiny |
 | f-ui1 | 13:25.95 | 24.3 s | 7 / 7 | 7 / 8 | Real skill pages; the highlight box at ~817 clips "B" and "s."; the app window is parked 806 to 810 |
 | f-ma3 | 13:50.29 | 16.3 s | 5 / 6 | 7 / 7 | Holds of 2.9 s (832.9) and 2.0 s (844.6) on an empty composer, plus 1.4 s at 839.1 |
@@ -136,7 +136,7 @@ Kinds of scene that recur (build these first in a new film):
 
 | Scene | Start | Length | R5 | R6 | Round-5 note |
 |---|---|---|---|---|---|
-| g-r3 | 15:46.85 | 14.6 s | 8 / 7 | 8 / 8 | Real localhost Andon, then NEXT-SESSION.md typed on the word; the rail shows no active chapter; text ghosts over text in the crossfade at 958.4 |
+| g-r3 | 15:46.85 | 14.6 s | 8 / 7 | 8 / 8 | Real localhost app, then NEXT-SESSION.md typed on the word; the rail shows no active chapter; text ghosts over text in the crossfade at 958.4 |
 | g-r3b | 16:01.41 | 19.6 s | 7 / 6 | 8 / 7 | Claude Code window stays mostly empty and still while only the caption builds (961.4 to 965.4); no Fil canvas shown for "a new canvas" |
 | g-r4 | 16:21.01 | 15.1 s | 8 / 8 | 7 / 7 | Real SKILL.md, sound kit and link list; the plugin proof is one tiny chip for 1.4 s; near-empty blurred plate at 988.9 |
 | g-t6 | 16:36.15 | 6.6 s | 8 / 7 | 6 / 7 | Clean: app window, then the HomePod ring; a flat window on a near-black plate, no parallax |
@@ -162,7 +162,7 @@ Kinds of scene that recur (build these first in a new film):
 
 | Scene | Start | Length | R5 | R6 | Round-5 note |
 |---|---|---|---|---|---|
-| i-g1 | 19:21.69 | 8.3 s | 9 / 8 | 7 / 8 | Real camera, the desk room with Andon on the display, captions on the word: nothing to change |
+| i-g1 | 19:21.69 | 8.3 s | 9 / 8 | 7 / 8 | Real camera, the desk room with the app on the display, captions on the word: nothing to change |
 | i-g2 | 19:29.97 | 6.4 s | 8 / 8 | 6 / 6 | Real commit hashes and "24 commits on main"; the repo page beside them is tiny |
 | i-gs1 | 19:36.39 | 14.8 s | 8 / 7 | 5 / 5 | Ask, write, push, then protect and require: cards carry it; GitHub settings text tiny |
 | i-g3 | 19:51.15 | 5.7 s | 8 / 8 | 7 / 6 | Test grid filling to 106 and the gate into main; flat glass on black |
@@ -170,8 +170,8 @@ Kinds of scene that recur (build these first in a new film):
 | i-d8 | 20:18.42 | 12.4 s | 8 / 7 | 7 / 6 | Try-it list typed on the word; the "step 5 of 5" label confuses; the right window's pages are tiny |
 | i-g4 | 20:30.83 | 11.1 s | 8 / 8 | 7 / 8 | Smooth day-to-night sweep, then the desk; "waiting for me" is only a chip |
 | i-g4b | 20:41.97 | 16.1 s | 8 / 6 | 6 / 7 | Who-waits cards with media; card 03 is a generic issues list |
-| i-g4c | 20:58.12 | 10.0 s | 8 / 7 | 7 / 7 | Both wants, then Base44 and Base Code on the word |
-| i-why | 21:08.16 | 11.8 s | 7 / 8 | 7 / 7 | Base44's own page, real; two crossfades lay one text page over another (1274.6 to 1275.1, 1275.6 to 1276.2) |
+| i-g4c | 20:58.12 | 10.0 s | 8 / 7 | 7 / 7 | Both wants, then the sponsor and its product on the word |
+| i-why | 21:08.16 | 11.8 s | 7 / 8 | 7 / 7 | The sponsor's own page, real; two crossfades lay one text page over another (1274.6 to 1275.1, 1275.6 to 1276.2) |
 
 ## j · How does the team change it? (21:19)
 
@@ -181,7 +181,7 @@ Kinds of scene that recur (build these first in a new film):
 | j-b1b | 21:34.97 | 12.5 s | 8 / 7 | 5 / 5 | Branches, the needs-approval crop and the branch curve |
 | j-b2 | 21:47.50 | 17.3 s | 7 / 6 | 5 / 5 | 6.8 s of the house while "Samnang is our designer"; no Samnang on screen. The request typing with room highlights is excellent |
 | j-b3 | 22:04.78 | 16.3 s | 4 / 4 | 4 / 5 | "The new scene in the bar… Samnang can click it" over a label reading "the Movie scene, shown until Dinner exists"; no Dinner in the bar; ghosted double image at ~1339 |
-| j-b4 | 22:21.06 | 8.1 s | 6 / 5 | 4 / 5 | "Opens the app in a browser" shows the Mac app window; the agent quote comes from Base44's public demo |
+| j-b4 | 22:21.06 | 8.1 s | 6 / 5 | 4 / 5 | "Opens the app in a browser" shows the Mac app window; the agent quote comes from the sponsor's public demo |
 | j-b5 | 22:29.17 | 10.1 s | 4 / 4 | 4 / 5 | "The preview updates" turns the room to the blue Movie scene with the stand-in label; the table light never softens; the fix card is half empty |
 | j-b6 | 22:39.26 | 13.1 s | 7 / 7 | 6 / 6 | Look / say / look loop drawn on the word; "on our real app, in a browser" shows no browser and no Samnang |
 | j-b7 | 22:52.32 | 14.7 s | 8 / 6 | 4 / 6 | Real cut-off "Even…" label on the small screen; the label itself is ~14 px and never zoomed |
@@ -198,7 +198,7 @@ Kinds of scene that recur (build these first in a new film):
 | k-v2b | 23:55.40 | 12.6 s | 7 / 7 | 5 / 5 | Real branch rules; "came in through the front door" is shown with Meng's own PR #1 |
 | k-v3 | 24:08.05 | 9.0 s | 5 / 5 | 3 / 4 | The review comment is typed into a made-up card next to an earlier PR, not GitHub's review box; bottom half empty 1455.6 to 1457.1 |
 | k-v4 | 24:17.09 | 12.6 s | 4 / 4 | 3 / 3 | Payoff "there it is in the app. Dinner." shows the Movie scene with the stand-in label; the word "Dinner" never appears |
-| k-v5 | 24:29.69 | 8.2 s | 7 / 5 | 5 / 4 | Base44 public-demo PR screen, then an earlier PR's review page |
+| k-v5 | 24:29.69 | 8.2 s | 7 / 5 | 5 / 4 | Sponsor's public-demo PR screen, then an earlier PR's review page |
 | k-kcc | 24:37.89 | 10.9 s | 5 / 5 | 5 / 5 | The real fast-forward pull is good, but "the dinner scene is in my copy" again shows the Movie scene with the stand-in label |
 | k-d10 | 24:48.78 | 11.0 s | 8 / 6 | 6 / 6 | Five-step recap, each step with its media, typed on the word |
 | k-v6 | 24:59.80 | 7.8 s | 8 / 7 | 6 / 6 | Branch diagram over the house with the camera bubble |
@@ -207,8 +207,8 @@ Kinds of scene that recur (build these first in a new film):
 
 | Scene | Start | Length | R5 | R6 | Round-5 note |
 |---|---|---|---|---|---|
-| l-f1 | 25:07.59 | 14.8 s | 8 / 7 | 6 / 6 | Terminal, then Base Code, branch and PR on the word; the desktop window's text is tiny |
+| l-f1 | 25:07.59 | 14.8 s | 8 / 7 | 6 / 6 | Terminal, then the product, branch and PR on the word; the desktop window's text is tiny |
 | l-f1b | 25:22.40 | 15.9 s | 6 / 6 | 7 / 6 | "A dashboard" and "a product with a team" both show the designcode.io marketing page |
 | l-f2 | 25:38.26 | 13.4 s | 8 / 8 | 7 / 6 | Three try-it cards typed on the word; cards dim for the first 1.3 s; screenshots tiny |
-| l-f3 | 25:51.66 | 12.5 s | 8 / 8 | 8 / 7 | Desk room, then the offer card and Base44's hero; the link row says "the link" (placeholder look) |
+| l-f3 | 25:51.66 | 12.5 s | 8 / 8 | 8 / 7 | Desk room, then the offer card and the sponsor's hero; the link row says "the link" (placeholder look) |
 | l-e1 | 26:04.18 | 8.5 s | 8 / 8 | 8 / 8 | Camera into a window over the night house; the "the prompts" and "the skills" chips are ~16 px |

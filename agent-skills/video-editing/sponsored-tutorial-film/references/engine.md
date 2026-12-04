@@ -1,7 +1,7 @@
 # The film engine (F3) and how helpers build on it
 
 The film is one HTML page, `film/film.html`, driven by one clock. It is the Saltmere tutorial's engine (itself adapted
-from the Linen film's) carried over with a new look file. Copy `film/` for the next film, keep the engine and tools,
+from an earlier film's) carried over with a new look file. Copy `film/` for the next film, keep the engine and tools,
 and replace the chapter files, script, media and look.
 
 ## 1. Files
@@ -11,10 +11,10 @@ and replace the chapter files, script, media and look.
 | `film.html` | loads everything in order, then `F3.run()` | lead |
 | `film-core.js` | the engine, `F3` (clock, scenes, media, camera, cues) | lead |
 | `looks-lib.js`, `looks-lib.css`, `salt.css` | builders and base styles from the last film | lead |
-| `andon.css` | the film's look: tokens, glass, window shell, quiet source lines | lead |
+| `look.css` | the film's look: tokens, glass, window shell, quiet source lines | lead |
 | `world.js` | the living background behind every scene (`#bg`) | lead |
 | `cc-app.js` (`CC-APP.md`) | the Claude desktop app's Code tab as HTML | lead |
-| `bc-app.js` | the sponsor's product (Base Code) and GitHub's pull request pages as HTML, from the real session's screens | lead, or the sponsor-block helper |
+| `bc-app.js` | the sponsor's product and GitHub's pull request pages as HTML, from the real session's screens | lead, or the sponsor-block helper |
 | `hold.js` | the holding picture for a scene not built yet | lead |
 | `lens.js`, `reveal.js`, `icons3d-v2.js` | perspective lens, scan reveal, 3D icons | lead |
 | `ch-a.js` … `ch-l.js` | the scenes, one file per chapter, each with its group's helper block | one helper per group |
@@ -83,14 +83,14 @@ would have seen ("stray frames that appear suddenly out of nowhere"):
 ## 4. Chapters and helper kits
 
 Ownership is by paragraph key in `film.config.json` → `chapters` (each chapter's first key). A new paragraph falls to
-the chapter before it until the lead moves a boundary. Andon has 12 chapter files, built by three helper groups, each
+the chapter before it until the lead moves a boundary. The film has 12 chapter files, built by three helper groups, each
 with its own helper block at the top of its first file:
 
 | Kit | File | Chapters | What it gives (most used) |
 |---|---|---|---|
 | **ADN** | `ch-a.js` | a–e | `on` (a phrase's heard time), `sayTimes`, `typeWords` (typed on his words), `ccMount` / `ccLand` / `ccTrim` (the Claude Code window), `clickRing`, `full` (a full-frame picture with its entry push), `win`, `inView` (a frame pulled inside what can be seen), `chipHTML` (the logo-pill standard), `MOOD`; ch-e.js's `hl` (a highlight on a picture's own pixel box) |
 | **K** | `ch-f.js` | f–h (and c-r1, c-r2) | `ccScene(id, phrase, chapter, o, draw)` (a whole Claude Code scene), `ccDraw`, `drawIn`, `landOut` (windows landing solid in perspective), `lit`, `hl` / `hlOff` / `hlDo` (the highlight rule, drawn inside its host), `box` / `textRect` (a phrase's box through a DOM Range), `drawBrowser` / `through` (a page point mapped through the window as drawn), `pic`, `crop`, `push`, `sweep`, `readLine`, `file`, `chip`, `logo` / `drawLogo` (logo pills), `agentRow`, `MODEL`, `ENV`, `MOOD` |
-| **BK** | `ch-i.js` | i–l | `strip` (labels), `play` (a capture with highlights), `in`, `push` / `pushK`, `capRect`, `para`, `landWin` / `win`, `rail` / `railOn` (the step rail), `step` / `stepHTML`, `glyph`, `graph` / `graphDraw` (the branch graph), `card`, `logo` / `chip`, `checkHTML` (a check going green), `morph`, `desk`, `camXY` (the film's slow camera move); ch-j.js's `bcSession` (the real Base Code session at time t) |
+| **BK** | `ch-i.js` | i–l | `strip` (labels), `play` (a capture with highlights), `in`, `push` / `pushK`, `capRect`, `para`, `landWin` / `win`, `rail` / `railOn` (the step rail), `step` / `stepHTML`, `glyph`, `graph` / `graphDraw` (the branch graph), `card`, `logo` / `chip`, `checkHTML` (a check going green), `morph`, `desk`, `camXY` (the film's slow camera move); ch-j.js's `bcSession` (the real the product session at time t) |
 
 A helper edits only its own chapter files and its own kit. A need in the engine, CSS or another group's kit is a short
 note to the lead: what, where, why.
@@ -135,7 +135,7 @@ Rules for the window:
 ## 6. The sponsor's product, drawn in HTML (`bc-app.js`)
 
 When the sponsor's product is shown at work, it is drawn the way `cc-app.js` draws Claude Code, from the screens of
-the real session run on his account (`script.md` §7). His words: "Base Code as an HTML demo of the real app, as
+the real session run on his account (`script.md` §7). His words: "[the product] as an HTML demo of the real app, as
 accurately as possible". Why drawn and not the window take: the film is timed to his words and pushes in at 4K, and
 the take also caught other sessions; a drawn copy follows the clock, stays sharp, and shows only what the record
 shows.
@@ -144,11 +144,11 @@ shows.
   captures' pixels ÷ 2; colours read off the captures; icons drawn to match at their sizes). What the captures don't
   show follows the sponsor's own public docs and nothing else, and the header names which parts those are. A preview
   inside the product shows the real app (captures of its real engine, set the way the session set it). A typeface the
-  product uses but the film can't bundle gets a named stand-in (Geist for Base Code's own face).
+  product uses but the film can't bundle gets a named stand-in (Geist for the product's own face).
 - **Every string from the record**: the request word for word, the session title the product gave it, the agent's
   replies and step rows in order, the branch name, the file list, the status lines ("Thinking…", "Working…",
   "preparing preview…"), from the session write-up and the stills.
-- **The credit**, quiet, on screen under it: "Base Code, drawn in HTML from its real screens".
+- **The credit**, quiet, on screen under it: "[the product], drawn in HTML from its real screens".
 - **The author is whoever typed it.** Typed from his account, the product shows his avatar; the drawn window does too,
   and the script says whose words they are and who typed them.
 - **Only what the product and GitHub allow.** An owner can't approve their own pull request: show his review comment,
@@ -186,8 +186,8 @@ node tools/media.mjs --list
 ```
 
 Kinds: `video {src, in, out, crop, fps, width}`, `still {still, at, crop, width}`, `audio`, `text` (a file's text,
-such as a SKILL.md, inside media.js), `tweets`. Fields used on Andon: `note` (what it is and where it came from),
-`credit` (a quiet source line for someone else's public material, e.g. "Base44's public demo"), `standin` (labelled
+such as a SKILL.md, inside media.js), `tweets`. Fields used on this film: `note` (what it is and where it came from),
+`credit` (a quiet source line for someone else's public material, e.g. "the sponsor's public demo"), `standin` (labelled
 until replaced; red stand-in tags were dropped after round 1 because they read as unfinished).
 
 - `demos/manifest.json` entries win over a media.json entry of the same key: that is how a re-recorded clip replaces
@@ -225,7 +225,7 @@ Every time comes from a phrase. Every string is real. The window is whole. The r
 
 - **The lead** keeps the engine, the look, the tools, the media lists and the renders. **Helpers** each own a chapter
   group (a–e, f–h, i–l) and its kit. Never two writers on one file.
-- **Briefs** are files in `film/`, read in order: `CONTRACT.md` (the engine), `ANDON-BRIEF.md` (what is different for
+- **Briefs** are files in `film/`, read in order: `CONTRACT.md` (the engine), `FILM-BRIEF.md` (what is different for
   this film), `UPGRADE-BRIEF.md` (the animation round and the rubric), `FIX-BRIEF.md` (what the judges agreed on),
   `RETINA-BRIEF.md` (sharpness, plates, real UI, animation done properly), `CC-APP.md`, `script-v7-additions.md`. Each
   later brief says the earlier rules still hold.
@@ -241,7 +241,7 @@ L node tools/stills.mjs 301.7 302.2 302.7 --dpr 1 --cols 6 --name d-c4-check
 - **Commit nothing, switch no branch** (helpers). The lead commits each round with the numbers, and only its own
   hunks when another session has edits in the same file (`git add -p`).
 - **Helpers and judges run on Opus 5.5 at extra high effort.** Every session stops at the weekly usage limit he named
-  (Andon: 95 %) and leaves a hand-over (`CONTINUE-PROMPT-<date>.md`): what is done and checked, what is edited but not
+  (this film: 95 %) and leaves a hand-over (`CONTINUE-PROMPT-<date>.md`): what is done and checked, what is edited but not
   checked, the next steps in order.
 - **The report**, per scene: what changed, which judge notes were fixed and which could not be and exactly why
   (what real material is missing), an honest score with its lowest item, the checks' results, and the sheet paths.

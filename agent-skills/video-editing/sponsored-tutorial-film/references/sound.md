@@ -21,7 +21,7 @@ most moments get none.
 - **Most moments get none.** A sound only where something happens that a viewer should notice without looking, and
   only that thing's own sound.
 - **Kept**: his prompts sent (one Return on a laptop keyboard: earshot's `keyboard/laptop`) and pointer presses that
-  change something (a mouse click: `click/mouse`). Andon: 22 sends and 10 clicks, 0 to 6 a chapter, one every 0.9
+  change something (a mouse click: `click/mouse`). This film: 22 sends and 10 clicks, 0 to 6 a chapter, one every 0.9
   minutes on average.
 - **Silent**: windows, rows, cards and pictures landing, scans, highlight ticks, every typed line (they happen by
   themselves), the camera's pull back, chapter swells and the end whoosh (whooshes on cuts), and checks going green.
@@ -64,7 +64,7 @@ sh sfx/rebuild.sh --test                    # plus a test mix through mix.mjs's 
    against his voice's loudest 50 ms within 1 s, and any overlap with a word), and the whole mix **measured** and
    **critiqued**.
 
-Andon v9: every take "real or pro-produced" (keys 0.98 to 0.99, clicks 0.99, room 0.90); in the stem each key read
+The film, v9: every take "real or pro-produced" (keys 0.98 to 0.99, clicks 0.99, room 0.90); in the stem each key read
 0.96 to 0.99 ("a single mechanical keyboard key press", "an enter key press") and each click 0.81 to 0.93 (one raised
 2.5 dB after it read uncertain at 0.75); 32 of 32 within 40 ms of their moment (median 15.5 ms).
 
@@ -79,7 +79,7 @@ node tools/mix.mjs --all --sfx --render fx/render10 --out out/<film>-draft10-4k6
 
 - The rendered chunks joined in film order by stream copy (BT.709 tags kept), the voice cut to the same span, every
   `F3.sfx` cue placed, the stem summed under the voice at `--sfx-gain` (0 dB), then one loudness pass.
-- **-14 LUFS integrated, true peak at or below -1.5 dBTP** (Andon: -1.8 to -2.0), AAC 48 kHz 256 kb/s.
+- **-14 LUFS integrated, true peak at or below -1.5 dBTP** (this film: -1.8 to -2.0), AAC 48 kHz 256 kb/s.
 - With no voice yet it puts in a silent track and says so.
 
 ## 5. Export sound checks

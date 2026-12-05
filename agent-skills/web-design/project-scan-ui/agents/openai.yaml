@@ -1,0 +1,4 @@
+interface:
+  display_name: "Project Scan UI"
+  short_description: "Reveal an interactive panel with a moving light scan"
+  default_prompt: "Use $project-scan-ui to reveal a panel from a moving character and let me interact with it once the light stops."

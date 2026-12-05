@@ -1,0 +1,4 @@
+interface:
+  display_name: "Align Diagonal Guides"
+  short_description: "Connect content-aligned rails with fine diagonals"
+  default_prompt: "Use $align-diagonal-guides to connect the page grid to the edges of my masthead and corner controls."

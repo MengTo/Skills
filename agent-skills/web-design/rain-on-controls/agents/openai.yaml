@@ -1,0 +1,4 @@
+interface:
+  display_name: "Rain on Controls"
+  short_description: "Make drops strike, collect on and drip from UI"
+  default_prompt: "Use $rain-on-controls to make rain hit the top edge of my menu, collect and drip away."

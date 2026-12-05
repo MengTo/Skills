@@ -35,6 +35,14 @@ The three skills behind my latest landing pages: design each page as an image fi
 
 [What the Hand Remembers — eight film skills](agent-skills/procedural-film/README.md) covers directing a short, first-person camera motion, shot transitions, human and robot hands, eyewear, AR readouts, dotted grids, and realistic 3D sets.
 
+## Exuvia interaction skills
+
+1. [Render Depth Snow](agent-skills/web-design/render-depth-snow/SKILL.md) — Fine ice in focus, translucent flakes near the camera and trails that follow the wind.
+2. [Rain on Controls](agent-skills/web-design/rain-on-controls/SKILL.md) — Streaks meet the curved rim, then collect, run down the face and drop away.
+3. [Refract Rain Glass](agent-skills/web-design/refract-rain-glass/SKILL.md) — A live scene bends through a beveled edge under a moving film of water.
+4. [Align Diagonal Guides](agent-skills/web-design/align-diagonal-guides/SKILL.md) — Vertical rails follow the content edges and meet mirrored diagonals at small hollow squares.
+5. [Project Scan UI](agent-skills/web-design/project-scan-ui/SKILL.md) — A moving light reveals a panel with a measured stop, timed lettering and directional blur.
+
 ## Stillhertz interaction skills
 
 Four effects from the Stillhertz landing page. Each skill includes a runnable demo, a browser preview and prompts to recreate or remix it.

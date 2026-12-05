@@ -1,0 +1,4 @@
+interface:
+  display_name: "Refract Rain Glass"
+  short_description: "Refract live scenes through wet glass controls"
+  default_prompt: "Use $refract-rain-glass to turn my toolbar into wet glass that bends the moving scene behind it."

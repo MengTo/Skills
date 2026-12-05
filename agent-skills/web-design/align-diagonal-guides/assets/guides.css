@@ -1,0 +1,31 @@
+.guide-frame{--edge:clamp(20px,3.3vw,92px);position:relative;isolation:isolate}
+.guides{position:absolute;inset:0;pointer-events:none}
+.guides{--inner-left:26.5%;--inner-right:25.7%;z-index:0;pointer-events:none;mix-blend-mode:difference;overflow:clip}
+.guides i{position:absolute;top:0;bottom:0;width:1px;left:var(--inner-left);background:repeating-linear-gradient(to bottom,#ffffff5e 0 1px,transparent 1px 4px);transform-origin:top;animation:rule-enter 1.6s cubic-bezier(.25,.75,.15,1) backwards}
+.guides i:nth-child(2){left:auto;right:var(--inner-right);animation-delay:.17s}
+.guides .guide-left{left:var(--edge);animation-delay:.085s}
+.guides .guide-right{left:auto;right:var(--edge);animation-delay:.25s}
+.guides .guide-left,.guides .guide-right{background:repeating-linear-gradient(to bottom,#ffffff70 0 1px,transparent 1px 4px)}
+.guides i::after{content:"";position:absolute;top:-18%;width:1px;height:18%;background:linear-gradient(transparent,#fff9,#ae383d8c,transparent);animation:guide-pulse 9s ease-in-out infinite}
+.guides i:nth-child(2)::after{animation-delay:3.2s}
+.guides .guide-left::after{animation-delay:1.6s}.guides .guide-right::after{animation-delay:4.8s}
+/* Each diagonal spans the exact interval between its two guide axes. */
+.guides .join{position:absolute;--node:6px;--span:var(--inner-left);left:calc(var(--edge) + .5px);
+  width:calc(var(--span) - var(--edge));height:clamp(20px,15vw,17%);opacity:.48;
+  animation:join-in .8s .8s ease-out backwards}
+.guides .join.right{--span:var(--inner-right);left:auto;right:calc(var(--edge) + .5px);transform:scaleX(-1)}
+.guides .join.upper{top:max(14%,94px)}
+.guides .join.lower{bottom:max(13%,92px);transform:scaleY(-1);animation-delay:1.05s}
+.guides .join.right.lower{transform:scale(-1)}
+.guides .join svg{display:block;overflow:visible;stroke:#ffffff91;stroke-width:.8;stroke-dasharray:2 4}
+.guides .join:before,.guides .join:after{content:"";position:absolute;width:var(--node);height:var(--node);
+  box-sizing:border-box;border:1px solid #fff;transform:translate(-50%,-50%);left:0;top:100%}
+.guides .join:after{left:100%;top:0}
+@keyframes join-in{from{opacity:0}}
+@media(max-width:700px){.guides .join{height:clamp(16px,5vw,32px);--node:5px}}
+
+@keyframes rule-enter{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes guide-pulse{0%{transform:translateY(0);opacity:0}10%{opacity:.8}60%,100%{transform:translateY(700%);opacity:0}}
+
+@media(max-width:700px){.guide-frame{--edge:16px}.guides{--inner-left:20%;--inner-right:20%}}
+@media(prefers-reduced-motion:reduce){.guides *,.guides i::after{animation:none}}

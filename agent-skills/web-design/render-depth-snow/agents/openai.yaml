@@ -1,0 +1,4 @@
+interface:
+  display_name: "Render Depth Snow"
+  short_description: "Render fine snow with depth, wind and motion blur"
+  default_prompt: "Use $render-depth-snow to give my scene fine, windblown snow with a few soft flakes near the camera."

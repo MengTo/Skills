@@ -259,6 +259,11 @@ agent-skills/
     sponsored-tutorial-film/
       SKILL.md
       references/
+    techniques-short/
+      SKILL.md
+      references/
+      scripts/
+      example/
     tiktok-post/
       SKILL.md
   ui/
@@ -423,7 +428,7 @@ Image sourcing, video and likeness skills:
 - `html-reel` - turn a tweet, video or landing page into a 9:16 reel with every cut on a word.
 - `url-to-motion-design` - turn a launch film or post at a URL into Fil HTML motion scenes.
 
-### Video editing (10)
+### Video editing (11)
 
 - `genjutsu-scene` - a scene of yourself inside a game, three.js or Blender world, in its costume and light, saying your line with your own face and voice: your HeyGen Avatar 6 twin drives Genjutsu motion transfer, Sync Lipsync 3 on your voice, a 4K60 insert, blind judges.
 - `landing-page-to-tutorial` - the whole chain for a 15 to 25 minute YouTube tutorial that starts by designing and building landing pages with a coding model: fourteen setup questions first, then the plan, page prompts in a fixed order, builds with a logged trail, real demos at 4K60, a script from checked facts, a film that is a demo and not a presentation, export checks, the free pack, release, the short and the posts, handing each stage to the skill that owns it.
@@ -435,6 +440,7 @@ Image sourcing, video and likeness skills:
 - `tiktok-post` - post or schedule a video on TikTok through TikTok Studio on the web, for when an API app's "posted" never reaches the account: the creator drops the file, the agent sets the caption, Everyone and the AI-generated label, reads the checks, posts on a typed yes and reads the post back.
 - [`project-to-tutorial-film`](agent-skills/video-editing/project-to-tutorial-film/SKILL.md) - turn any finished project (a landing page, a game, an app, a 3D piece, a plugin) and its history of prompts, commits, pictures, video, code and workflows into a detailed 20 to 30 minute 4K60 YouTube tutorial that looks, moves and sounds like the Saltmere film. Its real scenes come as working code: the compositions, the liquid glass, the particle typing, the dot scan, the live 3D objects, the desk shots, the Claude Code and Codex windows, the camera box and the voice recipe. You bring the project's footage, words and colours. With the tools to read a project's history, capture pages and games at 4K60, time every scene to the voice, render, mix and check.
 - `making-of-film` - a 4–5 minute "how I made X" YouTube film from a finished project: script in your voice, the project's own look and captures, every cut on a word, a digital twin at key places, 4K60, blind judges.
+- [`techniques-short`](agent-skills/video-editing/techniques-short/SKILL.md) - a 55-second 9:16 "how I made this" short that shares the 3 or 4 techniques behind something you built, each shown on the real thing: the live page recorded full width on a virtual clock and pushed into, your real prompts typed on screen in step with your cloned voice, notes and scores, your HeyGen Avatar 6 twin for the hook, the middle line and the ending, two cuts (a comment keyword for Instagram, the full video for Shorts and TikTok). One short.json drives a kit for every step: recorder, timeline, twin slots, text layer, compositor, mix, export, checks and judge sheets, with the first short's whole build as the example.
 
 ### UI (7)
 

@@ -1,0 +1,90 @@
+<!doctype html><meta charset="utf-8"><link rel="icon" href="data:,"><style>
+/* The short's text layer, 1080 x 1920, transparent. render.mjs opens it as /overlay.html?cut=CUT, with the project at /p/.
+   Everything it shows comes from short.json "text" and the cut's timeline: caption pages (word by word, on the voice),
+   prompt chips (typed in step with the voice, then sent), notes and file cards, a score counter, the cover title, the
+   comment-keyword ask. draw(n) sets frame n and returns a string that changes only when the picture does. */
+@font-face{font-family:IT;font-weight:400;src:local("Inter Tight Regular"),local("InterTight-Regular")}
+@font-face{font-family:IT;font-weight:500;src:local("Inter Tight Medium"),local("InterTight-Medium")}
+@font-face{font-family:IT;font-weight:600;src:local("Inter Tight SemiBold"),local("InterTight-SemiBold")}
+*{margin:0;box-sizing:border-box}html,body{background:transparent;width:1080px;height:1920px;overflow:hidden;font-family:IT;color:#fff;-webkit-font-smoothing:antialiased}
+.shade{position:absolute;left:0;width:1080px}
+.pg{position:absolute;left:64px;width:900px}
+.ln{white-space:nowrap;transform-origin:0 100%}
+.l{font-weight:400;font-size:64px;line-height:74px;letter-spacing:-.022em;color:#f3f5fb}
+.b{font-weight:600;font-size:104px;line-height:112px;letter-spacing:-.036em}
+.s{font-weight:400;font-size:50px;line-height:62px;letter-spacing:-.018em;color:#e6eaf5}
+.w{display:inline-block;will-change:transform;text-shadow:0 2px 22px rgba(4,7,14,.55),0 1px 3px rgba(4,7,14,.35)}
+.chip{position:absolute;left:64px;width:892px;border-radius:40px;background:rgba(17,21,31,.94);box-shadow:0 24px 70px rgba(2,4,10,.55),inset 0 0 0 1.5px rgba(214,224,255,.2);transform-origin:0 100%}
+.chip .tx{position:absolute;left:42px;top:34px;right:120px;font-weight:500;font-size:54px;line-height:66px;letter-spacing:-.02em;color:#f4f6fc}
+.chip .send{position:absolute;right:26px;bottom:26px;width:78px;height:78px;border-radius:50%;background:#f4f6fc}
+.chip .send svg{position:absolute;inset:19px;width:40px;height:40px}
+.caret{display:inline-block;width:4px;height:54px;margin:0 0 -10px 4px;background:#b9c8ff}
+.note{position:absolute;left:64px;border-radius:30px;background:rgba(17,21,31,.92);box-shadow:0 14px 44px rgba(2,4,10,.45),inset 0 0 0 1.5px rgba(214,224,255,.17);padding:20px 34px 22px;font-weight:500;font-size:42px;line-height:52px;letter-spacing:-.016em;color:#eef1fa;white-space:nowrap;transform-origin:0 100%}
+.file{display:flex;gap:22px;align-items:center}.file svg{width:46px;height:56px;flex:none}.file small{display:block;font-size:34px;line-height:40px;color:#b8c1d9;font-weight:400}
+#cover{position:absolute;left:60px;top:0;width:960px}
+</style><body></body><script>
+const CUT=new URLSearchParams(location.search).get('cut')||'ig';
+const $=(h,p=document.body)=>{const d=document.createElement('div');d.innerHTML=h.trim();const e=d.firstChild;p.appendChild(e);return e};
+const cl=(x)=>Math.min(1,Math.max(0,x)), out=(k)=>1-Math.pow(1-cl(k),4);
+const R=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
+const idx=(v)=>typeof v==='string'?R(...v.split('-').map(Number)):v;         // [11,12,13] or "11-20"
+let TL,S,CAM,pages=[],chips=[],notes=[],score=null,cover=null,coverUntil=0,ask=null,subs=[],SC,SD;
+// a word rises 22 px and un-blurs over 13 frames, 2 frames before its sound
+function word(w,n){const k=(n-w.at)/13;const q=out(k);w.e.style.opacity=k<0?0:cl(k*1.9);w.e.style.transform=`translateY(${((1-q)*22).toFixed(2)}px)`;w.e.style.filter=k>=1||k<0?'none':`blur(${((1-q)*7).toFixed(2)}px)`;}
+window.ready=(async()=>{
+  const C=await (await fetch('/p/short.json')).json(); TL=await (await fetch(`/p/timeline-${CUT}.json`)).json();
+  const T=C.text||{}, FPS=C.fps||60, Z={cam:928,demo:1612,...(T.zones||{})};
+  S=Object.fromEntries(TL.sections.map(s=>[s.name,s])); CAM=new Set(C.camera||[]);
+  const show=T.show||{}, fix=T.fix||{};
+  SC=$('<div class="shade" style="top:480px;height:480px;background:linear-gradient(rgba(5,7,13,0),rgba(5,7,13,.62) 40%,rgba(5,7,13,.9) 68%,rgba(5,7,13,.96))"></div>');
+  SD=$('<div class="shade" style="top:1160px;height:760px;background:linear-gradient(rgba(5,7,13,0),rgba(5,7,13,.5) 34%,rgba(5,7,13,.58) 62%,rgba(5,7,13,.42))"></div>');
+  // caption pages: [section, where (cam | demo | bottom y), [[class l|b|s, word indices], ...], {cut}?]
+  for(const [sec,where,lines,o] of (T.pages||[])){ if(o&&o.cut&&o.cut!==CUT)continue; const s=S[sec]; if(!s)continue;
+    const e=$('<div class="pg"></div>');const ws=[];
+    for(const [c,ix] of lines){const l=$(`<div class="ln ${c}"></div>`,e);const L=idx(ix);L.forEach((k,j)=>{const t=fix[sec+':'+k]??show[s.words[k][0]]??s.words[k][0];const w=$(`<span class="w"></span>`,l);w.textContent=t.replace(/'/g,'’');if(t==='1')w.style.marginRight='.07em';if(j<L.length-1)l.append(' ');ws.push({e:w,at:s.start+Math.round(s.words[k][1]*FPS)-2})});}
+    pages.push({e,ws,sec,bottom:typeof where==='number'?where:Z[where],a:ws[0].at,end:s.start+s.frames});}
+  pages.forEach((p,i)=>{const q=pages[i+1];if(q&&q.sec===p.sec)p.end=q.a-1;});
+  // prompt chips: typed letter by letter in step with the words (or evenly over `at`), then the send button is pressed
+  for(const c of (T.chips||[])){const s=S[c.sec]; if(!s||(c.cut&&c.cut!==CUT))continue; const ix=idx(c.idx), txt=c.words.split(' ');
+    const e=$(`<div class="chip" style="top:${c.y}px;height:${66*(c.lines||1)+72}px"><div class="tx"><span></span><i class="caret"></i></div><div class="send"><svg viewBox="0 0 24 24" fill="none" stroke="#10141e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4.5M5 11l7-7 7 7"/></svg></div></div>`);
+    const L=txt.map((t,j)=>{const w=s.words[ix[Math.min(j,ix.length-1)]];return{t:(j?' ':'')+t,a:s.start+w[1]*FPS-2,b:s.start+w[2]*FPS-2}});
+    if(c.last)L.at(-1).b=s.start+c.last*FPS;
+    if(c.at){const n=L.reduce((v,y)=>v+y.t.length,0);let u=0;for(const x of L){x.a=s.start+(c.at[0]+(c.at[1]-c.at[0])*u/n)*FPS;u+=x.t.length;x.b=s.start+(c.at[0]+(c.at[1]-c.at[0])*u/n)*FPS;}}
+    if(c.fs)e.querySelector('.tx').style.fontSize=c.fs+'px';
+    chips.push({e,T:L,a:L[0].a-16,send:L.at(-1).b+6,end:s.start+(c.hold??s.frames/FPS)*FPS,sp:e.querySelector('span'),ca:e.querySelector('.caret'),sb:e.querySelector('.send')});}
+  // notes (a short typed note, or a file card): {sec, html | file+sub, y, a, b, left?, fade?}
+  const FILE='<svg viewBox="0 0 46 56" fill="none" stroke="#dfe6fb" stroke-width="3" stroke-linejoin="round"><path d="M4 3h25l13 13v37H4z"/><path d="M29 3v13h13"/></svg>';
+  for(const o of (T.notes||[])){const s=S[o.sec]; if(!s||(o.cut&&o.cut!==CUT))continue;
+    const h=o.file?`<div class="file">${FILE}<div>${o.file}<small>${o.sub||''}</small></div></div>`:o.html;
+    const e=$(`<div class="note" style="top:${o.y}px">${h}</div>`); if(o.left)e.style.left=o.left+'px';
+    notes.push({e,a:s.start+o.a*FPS,b:Math.min(s.start+o.b*FPS,s.start+s.frames),fade:!!o.fade});}
+  // score counter: {sec, top, from, values: [[shown, at s]], label, sub}
+  if(T.score&&S[T.score.sec]){const o=T.score;score={...o,s:S[o.sec],e:$(`<div style="position:absolute;left:64px;top:${o.top}px;height:170px;width:900px"><div style="position:absolute;left:0;top:0;font-weight:600;font-size:150px;line-height:160px;letter-spacing:-.045em"><span class="w sv"></span></div><div class="w so" style="position:absolute;left:236px;top:26px;font-weight:400;font-size:56px;line-height:60px;letter-spacing:-.02em;color:#dfe5f5">${o.label||'out of 10'}<br><span style="font-size:42px;color:#aeb8d2">${o.sub||''}</span></div></div>`)};score.sv=score.e.querySelector('.sv');score.so=score.e.querySelector('.so');}
+  // cover title over the first frames (frame 0 is the thumbnail): {until (frames), logo (an svg in the project), title, sub}
+  if(T.cover){const o=T.cover;coverUntil=o.until||131;cover=$(`<div id="cover"><div id="cl" style="position:absolute;top:640px;left:4px;width:232px;height:58px;color:#fff"></div><div class="w" style="position:absolute;top:700px;font-weight:600;font-size:150px;line-height:160px;letter-spacing:-.042em;white-space:nowrap">${o.title||''}</div><div class="w" style="position:absolute;top:862px;left:4px;font-weight:400;font-size:52px;line-height:60px;letter-spacing:-.022em;white-space:nowrap;color:#eef1fa">${o.sub||''}</div></div>`);
+    if(o.logo){const t=await (await fetch('/p/'+o.logo)).text();cover.querySelector('#cl').innerHTML=t.slice(t.indexOf('<svg')).replace('<svg ','<svg width="232" height="58" ');}}
+  // the comment-keyword ask on one cut's ending: {cut, top, lead, word, idx: [lead word, keyword], subs: [[text, word indices, y]]}
+  if(T.ask&&T.ask.cut===CUT&&S.end){const o=T.ask,s=S.end,ix=o.idx||[0,1];
+    ask={ws:[],e:$(`<div class="pg" style="top:${o.top||584}px"><div class="l ln"><span class="w">${o.lead||'Comment'}</span></div><div class="b ln" style="font-size:152px;line-height:146px;letter-spacing:-.03em"><span class="w">${o.word}</span></div></div>`)};
+    ask.ws=[...ask.e.querySelectorAll('.w')].map((e,i)=>({e,at:s.start+Math.round(s.words[ix[i]][1]*FPS)-2}));
+    subs=(o.subs||[]).map(([t,ks,y])=>{const e=$(`<div class="pg s" style="top:${y}px"></div>`);const ws=t.split(' ').map((x,j)=>{const w=$('<span class="w"></span>',e);w.textContent=x;e.append(' ');return{e:w,at:s.start+Math.round(s.words[ks[j]][1]*FPS)-2}});return{e,ws,a:ws[0].at,end:s.start+s.frames+9}});}
+  await document.fonts.load('600 100px IT');await document.fonts.load('400 60px IT');await document.fonts.load('500 60px IT');
+  // a page sits on its zone's bottom line; a line wider than 900 px is scaled down to fit
+  const place=(p)=>{p.e.style.top=(p.bottom-p.e.offsetHeight)+'px';};
+  for(const p of pages){place(p);for(const l of p.e.querySelectorAll('.ln')){const r=document.createRange();r.selectNodeContents(l);const w=r.getBoundingClientRect().width;if(w>900)l.style.fontSize=parseFloat(getComputedStyle(l).fontSize)*900/w+'px';}place(p);}
+})();
+function draw(n){
+  const s=TL.sections.find(s=>n<s.start+s.frames)||TL.sections.at(-1);const cam=CAM.has(s.name);
+  SC.style.opacity=cam?1:0;SD.style.opacity=cam?0:cl((n-s.start)/1);
+  for(const p of pages){const on=n>=p.a&&n<p.end;p.e.style.display=on?'':'none';if(!on)continue;const last=p.end===S[p.sec].start+S[p.sec].frames;p.e.style.opacity=last?1:cl((p.end-n)/5);for(const w of p.ws)word(w,n);}
+  for(const c of chips){const on=n>=c.a&&n<c.end;c.e.style.display=on?'':'none';if(!on)continue;const k=out((n-c.a)/18),x=cl((c.end-n)/7);c.e.style.opacity=Math.min(cl((n-c.a)/8),x);c.e.style.transform=`translateY(${((1-k)*46).toFixed(2)}px) scale(${(0.965+0.035*k).toFixed(4)})`;
+    let t='';for(const w of c.T){const q=cl((n-w.a)/Math.max(4,w.b-w.a));if(n>=w.a)t+=w.t.slice(0,Math.max(1,Math.ceil(q*w.t.length)));}
+    c.sp.textContent=t;c.ca.style.opacity=n<c.send?1:0;const u=(n-c.send)/16;const d=u>0&&u<1?Math.sin(Math.PI*u):0;c.sb.style.transform=`scale(${(1-.14*d).toFixed(4)})`;c.sb.style.background=n>=c.send?'#cfdaff':'#f4f6fc';}
+  for(const o of notes){const on=n>=o.a&&n<o.b;o.e.style.display=on?'':'none';if(!on)continue;const k=out((n-o.a)/18);o.e.style.opacity=Math.min(cl((n-o.a)/8),o.fade?cl((o.b-n)/5):1);o.e.style.transform=`translateY(${((1-k)*36).toFixed(2)}px) scale(${(0.97+0.03*k).toFixed(4)})`;}
+  if(score){const a=score.s.start,t=(n-a)/60,on=t>=score.from&&n<a+score.s.frames;score.e.style.display=on?'':'none';if(on){const k=score.values.filter(v=>t>=v[1]).at(-1)||score.values[0],q=out((t-k[1])*60/16);score.sv.textContent=k[0];score.sv.style.transform=`translateY(${((1-q)*34).toFixed(2)}px)`;score.sv.style.opacity=cl((t-k[1])*60/7);const z=out((t-score.from)*60/16);score.so.style.opacity=cl((t-score.from)*60/9);score.so.style.transform=`translateY(${((1-z)*20).toFixed(2)}px)`;}}
+  if(cover){const x=cl((coverUntil-n)/8);cover.style.display=n<coverUntil?'':'none';cover.style.opacity=x;cover.style.transform=`translateY(${((1-x)*-12).toFixed(2)}px)`;}
+  if(ask){const on=s.name==='end';ask.e.style.display=on?'':'none';if(on)for(const w of ask.ws)word(w,n);}
+  for(const p of subs){const on=n>=p.a&&n<p.end;p.e.style.display=on?'':'none';if(!on)continue;p.e.style.opacity=cl((p.end-n)/5);for(const w of p.ws)word(w,n);}
+  return document.body.innerHTML.length+'|'+[...document.querySelectorAll('[style]')].map(e=>e.style.cssText).join(';')+'|'+chips.map(c=>c.sp.textContent).join('|');
+}
+</script>

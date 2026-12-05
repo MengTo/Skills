@@ -1,0 +1,4 @@
+interface:
+  display_name: "Cooking"
+  short_description: "Connect cooking stations, recipes and meal bonuses"
+  default_prompt: "Use $build-game-cooking to build a camp kitchen where villagers cook ingredients and serve meals that improve work speed."

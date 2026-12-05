@@ -1,0 +1,4 @@
+interface:
+  display_name: "Farming"
+  short_description: "Build seasonal fields, orchards and harvest cycles"
+  default_prompt: "Use $build-game-farming to turn my plots into playable fields and orchards with watering, harvests and regrowth."

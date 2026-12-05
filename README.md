@@ -357,7 +357,7 @@ Conventions:
 
 ## Current library
 
-This snapshot contains **261 skills** across eleven categories.
+This snapshot contains **270 skills** across eleven categories.
 
 Use `find agent-skills -name SKILL.md | sort` for the source of truth.
 
@@ -502,11 +502,13 @@ Combat animation and combat skills that read and look like Diablo IV, measured a
 - `lightning-energy-skill-vfx` - a skill's effects as one language in Three.js: lightning that reaches out as a stepped leader, flares, holds and fades, one discharge at a time, with forks of forks and hair-fine branchlets; a storm-cloud orb with plasma-globe arcs that churns in place and carries its own torn black shadow; ground strikes that crawl along the stone's cracks; refraction-only air fronts, sparks, fractured debris and ink-negative impact frames, with a reusable module, a five-beat demo on a scanned CC0 floor and a blind-judged scorecard.
 - `water-crystal-skill-vfx` - a water and crystal skill's effects as one language in Three.js: clear water that bends and mirrors instead of glowing teal; a sphere-traced water orb whose drop modes, capillary rings and drifting warp deform it in place, with a crisp inverted horizon and a silver rim; beaded streams wound up out of tide pools, a lash that whips into a torn, lopsided splash crown, and analytic ripple rings and rain; quartz traced against its own planes (total internal reflection, a clamped dispersion fringe, fracture discs, a white-hot root glow and a climbing resonance band) that grows out of the water and shatters into splinters resting on the rock with real contact; flat mirror pools with a moon-glitter column on a tidal rock flat laid out from target images, with a reusable module, a five-beat demo on a scanned CC0 floor and a target-image scorecard.
 
-### Game development (37)
+### Game development (40)
 
 Playable Three.js and browser-game workflows. See the [game-development guide](agent-skills/game-development/README.md) for the skill-selection table and system boundaries.
 
 From Brackenmere, use [First-person spellblade](agent-skills/game-development/build-first-person-spellblade/SKILL.md) for sword grip and off-hand casting, [Elemental spells](agent-skills/game-combat/build-elemental-spells/SKILL.md) for the effects and hits, and [Wayfinder HUD](agent-skills/game-development/build-wayfinder-hud/SKILL.md) for the illustrated map, portrait, skill slots and logo.
+
+Build Bellwater’s food system with [Fishing](agent-skills/game-development/build-game-fishing/SKILL.md), [Cooking](agent-skills/game-development/build-game-cooking/SKILL.md) and [Farming](agent-skills/game-development/build-game-farming/SKILL.md). Each skill includes an implementation guide and a small JavaScript example with tests.
 
 From Bellwater Post Town: [3D structures](agent-skills/game-development/site-3d-game-structures/SKILL.md), [Glass game UI](agent-skills/game-development/design-glass-game-hud/SKILL.md), [Game sound effects](agent-skills/game-development/author-game-foley/SKILL.md), [3D landscape textures](agent-skills/game-development/texture-3d-game-landscapes/SKILL.md), [3D build animation](agent-skills/game-development/animate-3d-construction/SKILL.md).
 

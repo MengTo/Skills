@@ -1,0 +1,4 @@
+interface:
+  display_name: "Fishing"
+  short_description: "Build a fishing loop with gear, catches and rewards"
+  default_prompt: "Use $build-game-fishing to add fishing with readable bites, gear upgrades and a choice to keep or release each catch."

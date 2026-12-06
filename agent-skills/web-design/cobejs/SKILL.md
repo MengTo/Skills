@@ -45,6 +45,7 @@ const canvas = document.getElementById("cobe");
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 let phi = 0;
 let frame = 0;
+let onScreen = false;
 
 // CSS pixels; cobe multiplies by devicePixelRatio for the buffer.
 function cssSize() {
@@ -69,22 +70,26 @@ const globe = createGlobe(canvas, {
 });
 
 function tick() {
-  phi += 0.005;
+  phi += 0.01;
   globe.update({ phi });
   frame = requestAnimationFrame(tick);
 }
 
-function start() {
-  if (!frame && !reducedMotion.matches) frame = requestAnimationFrame(tick);
+// Spin only while visible and motion is allowed.
+function sync() {
+  if (onScreen && !reducedMotion.matches) {
+    if (!frame) frame = requestAnimationFrame(tick);
+  } else {
+    cancelAnimationFrame(frame);
+    frame = 0;
+  }
 }
 
-function stop() {
-  cancelAnimationFrame(frame);
-  frame = 0;
-}
-
-new IntersectionObserver(([entry]) => (entry.isIntersecting ? start() : stop())).observe(canvas);
-reducedMotion.addEventListener("change", () => (reducedMotion.matches ? stop() : start()));
+new IntersectionObserver(([entry]) => {
+  onScreen = entry.isIntersecting;
+  sync();
+}).observe(canvas);
+reducedMotion.addEventListener("change", sync);
 window.addEventListener("resize", () => globe.update(cssSize()));
 ```
 

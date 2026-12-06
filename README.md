@@ -1,12 +1,32 @@
 # Agent Skills
 
-A curated collection of **agent skills** for designers and builders using **Codex**, **Claude**, **Cursor**, and other AI coding agents to build rich user interfaces, playable games, frontend systems, agent loops, automations, and reusable workflows.
+These are the skills I open sourced from my landing pages, games and films. Give a linked `SKILL.md` to Codex, Claude Code or Cursor with the page or scene you want to build.
 
-![Aura Build super prompt workflow](assets/aura-build-superprompt.gif)
+![Exuvia in the rain and Folvra’s coin handoff above Saltmere’s coastal atlas and the Cloud Pass motorbike ride](assets/landing-page-skills.gif)
 
-Use these skills with **Codex**, **Claude Design**, [**Aura Build**](https://aura.build), **Lovable**, and the rest of your agent stack to turn references into prompts, generate detailed landing pages, build playable Three.js systems, and create reusable implementation workflows.
+## Skills from the cover
 
-Start with the flagship web-design workflow:
+| Try the page | What you can build | Start with this skill |
+| --- | --- | --- |
+| [Exuvia](https://threeui.com/exuvia) | Make rain strike the rim of a button, collect on the glass and drip from its underside. | [Rain on Controls](agent-skills/web-design/rain-on-controls/SKILL.md) |
+| [Folvra](https://threeui.com/folvra) | Tie two painted hands, a purse and seven coins to one scroll position so the whole exchange can run backwards. | [Scroll-Scrubbed Object Handoff](agent-skills/web-design/scroll-scrubbed-object-handoff/SKILL.md) |
+| [Saltmere](https://threeui.com/saltmere) | Draw a contour map and a raised relief from the same terrain heights. Tap the relief to send a wave across it. | [Interactive Topography](agent-skills/3d/interactive-topography/SKILL.md) |
+| [Cloud Pass](https://threeui.com/cloud-pass) | Widen a fisheye lens and move the camera closer so the road bends while the rider stays the same size. | [Scroll Fisheye Dolly Zoom](agent-skills/3d/scroll-fisheye-dolly-zoom/SKILL.md) |
+
+## Recently added
+
+- **Dec 5 · Bellwater.** Cast from shore, grow crops and cook what you bring home. Each skill includes a small JavaScript example with tests. [Fishing](agent-skills/game-development/build-game-fishing/SKILL.md) · [Farming](agent-skills/game-development/build-game-farming/SKILL.md) · [Cooking](agent-skills/game-development/build-game-cooking/SKILL.md)
+- **Dec 5 · Exuvia.** Bend a moving scene through wet glass, give falling snow depth, and time a robot’s eye beam to the reveal of an inspection panel. [Refract Rain Glass](agent-skills/web-design/refract-rain-glass/SKILL.md) · [Render Depth Snow](agent-skills/web-design/render-depth-snow/SKILL.md) · [Project Scan UI](agent-skills/web-design/project-scan-ui/SKILL.md)
+- **Dec 5 · Techniques Short.** Turn a finished project into a vertical “how I made this” video. Show each technique on the working demo, with the original prompt and captions timed to the narration. [Techniques Short](agent-skills/video-editing/techniques-short/SKILL.md)
+- **Dec 4 · Stillhertz.** Relight a portrait on hover, send a ripple through a photo grid or draw a map in wet ink as it scrolls into view. [Relight Windblown Portraits](agent-skills/web-design/relight-windblown-portraits/SKILL.md) · [Create Photo Grid Ripples](agent-skills/web-design/create-photo-grid-ripples/SKILL.md) · [Paint Ink on Scroll](agent-skills/web-design/paint-ink-on-scroll/SKILL.md)
+- **Dec 4 · Brackenmere.** Build first-person sword and spell controls, then show the player’s position on an illustrated map. [First-Person Spellblade](agent-skills/game-development/build-first-person-spellblade/SKILL.md) · [Elemental Spells](agent-skills/game-combat/build-elemental-spells/SKILL.md) · [Wayfinder HUD](agent-skills/game-development/build-wayfinder-hud/SKILL.md)
+- **Dec 4 · What the Hand Remembers.** Animate a hand gripping a prop, stage a first-person camera move and carry a cut through a reflection. [Eight procedural filmmaking skills](agent-skills/procedural-film/README.md)
+- **Dec 2 · Folvra.** Draw a landscape in ink, then reveal the linework under a painted illustration as the pointer moves. [Animate Ink Landscapes](agent-skills/web-design/animate-ink-landscapes/SKILL.md) · [Reveal Ink on Hover](agent-skills/web-design/reveal-ink-on-hover/SKILL.md)
+
+[Browse all skills by category](agent-skills/) · [Runnable demos and recreation prompts](DEMOS.md) · [Screenshot gallery](SCREENSHOTS.md)
+
+<details>
+<summary>Earlier capture and prompting workflows</summary>
 
 1. **[Video to Super Prompt](agent-skills/codex/video-to-superprompt/SKILL.md)**
    Turns a screen recording of a design, landing page, or animation into a super detailed prompt that Fable 5 can use to one-shot HTML.
@@ -17,11 +37,10 @@ Start with the flagship web-design workflow:
 4. **[Daily UI Inspiration](agent-skills/codex/daily-ui-inspiration-capture/SKILL.md)**
    Combines browsing, capture, reference study, and prompt generation into a useful agent loop that turns strong landing pages into detailed prompt packs.
 
-These are portable agent skill folders: concise `SKILL.md` playbooks with optional references, articles, scripts, and assets. The goal is simple: turn good prompts, workflows, style systems, capture recipes, and debugging habits into versioned files an agent can load and follow.
+</details>
 
-Portable by default. Each skill should work for any user, repo, or workspace unless the user supplies project-specific context through local agent instructions.
-
-Browse [all runnable demos and recreation prompts](DEMOS.md).
+<details>
+<summary>Skill guides, agent setup and library index</summary>
 
 ## Image-to-code landing pages
 
@@ -584,7 +603,10 @@ How to work with agents on a real project: the rules repeated in every thread, t
 - `workflow-ship-change` - ship every change: screenshots, changelog, tests, own files only, fast-forward push, draft-then-live publish, measured sizes and a 50 MB stop.
 - `workflow-threads-manager` - oversee many agent threads on one repo: what merged, what's live, what's missing from the changelog, what to archive, what got cut off.
 
----
+</details>
+
+<details>
+<summary>Contributing and repository notes</summary>
 
 ## How to add a new skill (workflow)
 
@@ -645,7 +667,7 @@ cd /Users/mengto/clawd/@MengTo/Skills
 git push origin main
 ```
 
----
+</details>
 
 ## License
 MIT License. See [LICENSE](LICENSE).

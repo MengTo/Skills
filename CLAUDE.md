@@ -45,5 +45,5 @@ Conventions:
 This folder is its own git repo. Work from:
 
 ```bash
-cd /Users/mengto/clawd/@MengTo/Skills
+cd /path/to/Skills
 ```

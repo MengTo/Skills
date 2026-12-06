@@ -6,12 +6,12 @@ These are the skills I open sourced from my landing pages, games and films. Give
 
 ## Skills from the cover
 
-| Try the page | What you can build | Start with this skill |
+| Try the page | How I made it | Open-source skills |
 | --- | --- | --- |
-| [Exuvia](https://threeui.com/exuvia) | Make rain strike the rim of a button, collect on the glass and drip from its underside. | [Rain on Controls](agent-skills/web-design/rain-on-controls/SKILL.md) |
-| [Folvra](https://threeui.com/folvra) | Tie two painted hands, a purse and seven coins to one scroll position so the whole exchange can run backwards. | [Scroll-Scrubbed Object Handoff](agent-skills/web-design/scroll-scrubbed-object-handoff/SKILL.md) |
-| [Saltmere](https://threeui.com/saltmere) | Draw a contour map and a raised relief from the same terrain heights. Tap the relief to send a wave across it. | [Interactive Topography](agent-skills/3d/interactive-topography/SKILL.md) |
-| [Cloud Pass](https://threeui.com/cloud-pass) | Widen a fisheye lens and move the camera closer so the road bends while the rider stays the same size. | [Scroll Fisheye Dolly Zoom](agent-skills/3d/scroll-fisheye-dolly-zoom/SKILL.md) |
+| [Exuvia](https://threeui.com/exuvia) | I used GPT-6.2 Astra on Extra High to code a 3D robot that follows the cursor and scans the interface. Rain collects on the glass buttons and drips off. | [Project Scan UI](agent-skills/web-design/project-scan-ui/SKILL.md) · [Rain on Controls](agent-skills/web-design/rain-on-controls/SKILL.md) |
+| [Folvra](https://threeui.com/folvra) | I designed the ledger with Seedream 5.0 Pro, then used Seedream 5.5 for transparent PNG layers. The layers let me animate the drawings and reveal their ink on hover. | [Animate Ink Landscapes](agent-skills/web-design/animate-ink-landscapes/SKILL.md) · [Reveal Ink on Hover](agent-skills/web-design/reveal-ink-on-hover/SKILL.md) |
+| [Saltmere](https://threeui.com/saltmere) | A coastal field station with 3D instruments, a crane that dissolves into particles and interactive terrain maps. I had a working prototype in 30 minutes. The finished page took about 20 hours of agent time over four days. | [Hover Particle Dissolve](agent-skills/3d/hover-particle-dissolve/SKILL.md) · [Interactive Topography](agent-skills/3d/interactive-topography/SKILL.md) |
+| [Cloud Pass](https://threeui.com/cloud-pass) | An endless Three.js motorcycle ride. I reused the road in sections and moved the scenery at different speeds. A scroll-controlled fisheye widens the view around the rider. | [Endless Riding Parallax](agent-skills/3d/endless-riding-parallax/SKILL.md) · [Scroll Fisheye Dolly Zoom](agent-skills/3d/scroll-fisheye-dolly-zoom/SKILL.md) |
 
 ## Recently added
 

@@ -42,6 +42,7 @@ Start with the narrowest matching skill. Combine skills only when the task cross
 | Add readable visual or audio feedback | [`create-game-vfx`](create-game-vfx/SKILL.md) and [`build-game-audio-feedback`](build-game-audio-feedback/SKILL.md) |
 | Adapt controls, HUD, quality, and QA for mobile | [`build-mobile-threejs-games`](build-mobile-threejs-games/SKILL.md) |
 | Diagnose frame-time, draw-call, memory, or quality problems | [`optimize-threejs-games`](optimize-threejs-games/SKILL.md) |
+| Make a game online multiplayer: state ownership, interpolation, prediction, server rules, two-player testing | [`build-multiplayer-web-games`](build-multiplayer-web-games/SKILL.md) |
 | Test the full player journey in a real browser | [`test-playable-web-games`](test-playable-web-games/SKILL.md) |
 | Package, deploy, verify, and document a release | [`ship-web-games`](ship-web-games/SKILL.md) |
 
@@ -75,6 +76,7 @@ Start with the narrowest matching skill. Combine skills only when the task cross
 - [`build-hybrid-game-assets`](build-hybrid-game-assets/SKILL.md) — choose the correct runtime representation and preserve provenance, scale, sockets, collision, and budgets.
 - [`build-vesperfall-review-assets`](build-vesperfall-review-assets/SKILL.md) — pair transparent catalog references with truthful live model previews, provenance, grounding, and deterministic review routes.
 - [`optimize-threejs-games`](optimize-threejs-games/SKILL.md) — measure and improve representative encounters without sacrificing controls or combat readability.
+- [`build-multiplayer-web-games`](build-multiplayer-web-games/SKILL.md) — make a game online multiplayer with no server to write: who owns each piece of state, tick-rate sends, interpolation, prediction, server-authoritative rules and two-player tests.
 - [`test-playable-web-games`](test-playable-web-games/SKILL.md) — verify deterministic states and complete player journeys across desktop, touch, saves, retries, and accessibility.
 - [`ship-web-games`](ship-web-games/SKILL.md) — release an exact verified commit and prove the deployed game separately from local readiness.
 

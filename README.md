@@ -15,6 +15,8 @@ These are the skills I open sourced from my landing pages, games and films. Give
 
 ## Recently added
 
+- **Dec 7 · Weekly Project Roundup.** Reuse four launch videos in a 4K60 grid and write one post with a live demo link for each experiment. [Weekly Project Roundup](agent-skills/video-editing/weekly-project-roundup/SKILL.md)
+
 - **Dec 5 · Bellwater.** Cast from shore, grow crops and cook what you bring home. Each skill includes a small JavaScript example with tests. [Fishing](agent-skills/game-development/build-game-fishing/SKILL.md) · [Farming](agent-skills/game-development/build-game-farming/SKILL.md) · [Cooking](agent-skills/game-development/build-game-cooking/SKILL.md)
 - **Dec 5 · Exuvia.** Bend a moving scene through wet glass, give falling snow depth, and time a robot’s eye beam to the reveal of an inspection panel. [Refract Rain Glass](agent-skills/web-design/refract-rain-glass/SKILL.md) · [Render Depth Snow](agent-skills/web-design/render-depth-snow/SKILL.md) · [Project Scan UI](agent-skills/web-design/project-scan-ui/SKILL.md)
 - **Dec 5 · Techniques Short.** Turn a finished project into a vertical “how I made this” video. Show each technique on the working demo, with the original prompt and captions timed to the narration. [Techniques Short](agent-skills/video-editing/techniques-short/SKILL.md)
@@ -293,6 +295,10 @@ agent-skills/
       example/
     tiktok-post/
       SKILL.md
+    weekly-project-roundup/
+      SKILL.md
+      REFERENCES.md
+      scripts/
   ui/
     design-first-ui-prompting/
       SKILL.md
@@ -376,7 +382,7 @@ Conventions:
 
 ## Current library
 
-This snapshot contains **273 skills** across twelve categories.
+This snapshot contains **274 skills** across twelve categories.
 
 Use `find agent-skills -name SKILL.md | sort` for the source of truth.
 
@@ -455,7 +461,9 @@ Image sourcing, video and likeness skills:
 - `html-reel` - turn a tweet, video or landing page into a 9:16 reel with every cut on a word.
 - `url-to-motion-design` - turn a launch film or post at a URL into Fil HTML motion scenes.
 
-### Video editing (11)
+### Video editing (12)
+
+- [Weekly Project Roundup](agent-skills/video-editing/weekly-project-roundup/SKILL.md) — Pair four URL-first project descriptions with a 2×2 video assembled from their original recordings.
 
 - `genjutsu-scene` - a scene of yourself inside a game, three.js or Blender world, in its costume and light, saying your line with your own face and voice: your HeyGen Avatar 6 twin drives Genjutsu motion transfer, Sync Lipsync 3 on your voice, a 4K60 insert, blind judges.
 - `landing-page-to-tutorial` - the whole chain for a 15 to 25 minute YouTube tutorial that starts by designing and building landing pages with a coding model: fourteen setup questions first, then the plan, page prompts in a fixed order, builds with a logged trail, real demos at 4K60, a script from checked facts, a film that is a demo and not a presentation, export checks, the free pack, release, the short and the posts, handing each stage to the skill that owns it.

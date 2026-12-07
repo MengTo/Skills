@@ -1,0 +1,4 @@
+interface:
+  display_name: "3D Realism with Dream Loop"
+  short_description: "Score each part out of 10 and raise it round by round"
+  default_prompt: "Use $3d-realism-with-dream-loop to push my three.js scene toward 8 out of 10: fix the captures, make a target picture per part, change one part per round with before and after shots, judge blind, bring in Blender and Poly Haven assets where code stalls, keep 0 frames when idle, and stop honestly at a plateau."

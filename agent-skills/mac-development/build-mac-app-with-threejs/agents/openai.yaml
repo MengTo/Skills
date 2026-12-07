@@ -1,0 +1,4 @@
+interface:
+  display_name: "Build a Mac App with three.js"
+  short_description: "SwiftUI app hosting a three.js scene in a WKWebView"
+  default_prompt: "Use $build-mac-app-with-threejs to host my three.js scene in a SwiftUI Mac app: write the contract first, ship demo data so the page runs on its own, bridge both ways through a custom URL scheme, render nothing when idle, build the .app with a script, and test both sides."

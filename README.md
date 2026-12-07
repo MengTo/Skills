@@ -376,7 +376,7 @@ Conventions:
 
 ## Current library
 
-This snapshot contains **270 skills** across eleven categories.
+This snapshot contains **273 skills** across twelve categories.
 
 Use `find agent-skills -name SKILL.md | sort` for the source of truth.
 
@@ -602,6 +602,14 @@ How to work with agents on a real project: the rules repeated in every thread, t
 - `workflow-score-to-target` - score work out of 10 on an anchored rubric, judge it independently, and improve round by round until every item hits the target.
 - `workflow-ship-change` - ship every change: screenshots, changelog, tests, own files only, fast-forward push, draft-then-live publish, measured sizes and a 50 MB stop.
 - `workflow-threads-manager` - oversee many agent threads on one repo: what merged, what's live, what's missing from the changelog, what to archive, what got cut off.
+
+### Mac development (3)
+
+Native Mac apps with a live three.js scene, from Andon, my smart-home app that shows the whole home in 3D. See the [Mac development guide](agent-skills/mac-development/README.md).
+
+- [Build a Mac App with three.js](agent-skills/mac-development/build-mac-app-with-threejs/SKILL.md) - a SwiftUI app that hosts a three.js engine in a WKWebView: the contract, the bridge, demo data, 0 frames when idle, the build script and tests on both sides.
+- [Reverse Engineer Devices and Apps](agent-skills/mac-development/reverse-engineer-devices-and-apps/SKILL.md) - find out how a device talks before integrating it: a HomePod over AirPlay with pyatv, and a Hue bridge's certificate checked against Philips' roots, found with REA.
+- [3D Realism with Dream Loop](agent-skills/mac-development/3d-realism-with-dream-loop/SKILL.md) - a scorecard per part, target pictures, blind judges, Blender and Poly Haven assets and an honest stop, built around Dream Loop by Anshu Chimala.
 
 </details>
 

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Reverse Engineer Devices and Apps"
+  short_description: "Find how a device talks, probe it, then integrate it"
+  default_prompt: "Use $reverse-engineer-devices-and-apps to find out how my device talks before writing the integration: observe the network, prefer documented and open-source paths, probe it from the command line, put foreign code in a helper process, keep a simulated provider behind the same interface, and write the hardware checklist. Stay on my own devices and network."

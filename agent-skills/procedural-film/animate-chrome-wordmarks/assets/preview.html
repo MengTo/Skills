@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Liquid chrome wordmark</title>
+<style>
+:root{color-scheme:dark;font:16px system-ui;background:#10141c;color:#f2f4f7}
+body{max-width:60rem;margin:8vh auto;padding:1rem}canvas{display:block;width:100%;aspect-ratio:16/7;background:#0b0e15}
+button{font:inherit;padding:.4rem .8rem}p{line-height:1.5}
+</style>
+<main><h1>Liquid chrome wordmark</h1><canvas aria-label="Animated chrome wordmark"></canvas>
+<p><button type="button">Replay</button> <span role="status"></span></p></main>
+<script type="module">
+const canvas = document.querySelector("canvas"), status = document.querySelector("[role=status]");
+async function start() {
+  const gl = canvas.getContext("webgl2", {alpha:true, premultipliedAlpha:false});
+  if (!gl) throw Error("This preview requires WebGL 2.");
+  async function resource(path) {
+    const response = await fetch(path);
+    if (!response.ok) throw Error("Could not load " + path);
+    return response;
+  }
+  const vertex = `#version 300 es
+  out vec2 vUv;
+  void main() {
+    vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2));
+    vUv = vec2(p.x,1.0-p.y);
+    gl_Position = vec4(2.0*p-1.0,0.0,1.0);
+  }`;
+  const program = gl.createProgram();
+  for (const [kind,source] of [[gl.VERTEX_SHADER,vertex],[gl.FRAGMENT_SHADER,await (await resource("chrome.frag")).text()]]) {
+    const shader = gl.createShader(kind);
+    gl.shaderSource(shader,source); gl.compileShader(shader);
+    if (!gl.getShaderParameter(shader,gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(shader));
+    gl.attachShader(program,shader);
+  }
+  gl.linkProgram(program);
+  if (!gl.getProgramParameter(program,gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(program));
+  gl.useProgram(program);
+  const bitmap = await createImageBitmap(await (await resource("field.png")).blob(), {colorSpaceConversion:"none"});
+  const w = bitmap.width, h = bitmap.height / 2;
+  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+  for (const [key,value] of [[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D,key,value);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB8,gl.RGB,gl.UNSIGNED_BYTE,bitmap);
+  bitmap.close();
+  gl.uniform2f(gl.getUniformLocation(program,"uFieldSize"),w,h);
+  const time = gl.getUniformLocation(program,"uTime");
+  let frame, shown = 4.5;
+  function draw(seconds) {
+    shown = seconds;
+    const dpr = Math.min(2, devicePixelRatio);
+    const cw = Math.max(1,Math.round(canvas.clientWidth*dpr)), ch = Math.max(1,Math.round(canvas.clientHeight*dpr));
+    if (canvas.width !== cw || canvas.height !== ch) { canvas.width=cw; canvas.height=ch; }
+    const scale = Math.min(cw/w, ch/h);
+    gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.viewport(Math.round((cw-w*scale)/2), Math.round((ch-h*scale)/2), Math.round(w*scale), Math.round(h*scale));
+    gl.uniform1f(time,seconds); gl.drawArrays(gl.TRIANGLES,0,3);
+  }
+  function play() {
+    cancelAnimationFrame(frame);
+    const startTime = performance.now();
+    function tick(now) {
+      const seconds = (now-startTime)/1000;
+      draw(seconds);
+      if (seconds < 7.2) frame = requestAnimationFrame(tick);
+    }
+    frame = requestAnimationFrame(tick);
+  }
+  document.querySelector("button").onclick = play;
+  new ResizeObserver(() => draw(shown)).observe(canvas);
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) draw(4.5); else play();
+}
+start().catch(error => {status.textContent = error.message;});
+</script></html>

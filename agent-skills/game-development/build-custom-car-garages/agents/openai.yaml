@@ -1,0 +1,4 @@
+interface:
+  display_name: "Custom Car Garages"
+  short_description: "Preview fitted parts and save a build for each car"
+  default_prompt: "Use $build-custom-car-garages to add a garage where I can change paint and wheels, then drive the car I customized."

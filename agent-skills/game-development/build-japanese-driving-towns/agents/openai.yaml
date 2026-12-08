@@ -1,0 +1,4 @@
+interface:
+  display_name: "Japanese Driving Towns"
+  short_description: "Build a Japanese port town around a playable driving route"
+  default_prompt: "Use $build-japanese-driving-towns to lay out a tram-side market and a hillside temple that read clearly from my driving camera."

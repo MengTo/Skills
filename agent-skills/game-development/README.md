@@ -8,6 +8,8 @@ Start with the narrowest matching skill. Combine skills only when the task cross
 
 | Need | Start with |
 | --- | --- |
+| Lay out a Japanese port town, tram-side market and hillside temple around a driving route | [Japanese driving towns](build-japanese-driving-towns/SKILL.md) |
+| Fit wheels and paint in the garage and carry each car’s saved build onto the road | [Custom car garages](build-custom-car-garages/SKILL.md) |
 | Build first-person sword and casting hands, or fix wrist stretch and contact timing | [First-person spellblade](build-first-person-spellblade/SKILL.md) |
 | Fit the compass, portrait, skill slots and logo around a moving first-person view | [Wayfinder HUD](build-wayfinder-hud/SKILL.md) |
 | Make fish respond to casts, upgrade gear and settle catches | [Fishing](build-game-fishing/SKILL.md) |

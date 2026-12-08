@@ -1,0 +1,4 @@
+interface:
+  display_name: "Liquid-Chrome Wordmarks"
+  short_description: "Animate a retro chrome title from transparent logo artwork"
+  default_prompt: "Use $animate-chrome-wordmarks to turn my transparent logo into a liquid-chrome trailer end card."

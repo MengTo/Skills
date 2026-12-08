@@ -14,3 +14,7 @@ Eight skills from *What the Hand Remembers*, Meng To’s first-person short abou
 | [3D realism](light-photorealistic-threejs-sets/SKILL.md) | Give chair legs, metal and walls a believable structure, finish and wear pattern. |
 
 To use one, give your coding agent the linked `SKILL.md` and the shot or source scene you want to change. For example, ask it to keep the left hand on a photograph while the right puts on glasses, then show the grip at first contact, halfway through the lift and after release.
+
+## Tideworks trailer titles
+
+[Animate a liquid-chrome wordmark](animate-chrome-wordmarks/SKILL.md) turns three metal beads into the approved logo silhouette. Includes a WebGL 2 preview and a baker for your own transparent lettering.

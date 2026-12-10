@@ -4,6 +4,9 @@ Reusable skills for atmospheric 3D scenes, real-time architecture, survey scans,
 
 | Skill | Use it for |
 | --- | --- |
+| [Sculpt Wax Seals](sculpt-wax-seals/SKILL.md) | Press a mark into wax with a rolled rim that moves and catches backlight. |
+| [Stage 3D Portraits](stage-3d-portraits/SKILL.md) | Fit the hand, fan and eyelids for a shoulder-cropped character with limited orbit. |
+| [Light Shallow-Focus Groves](light-shallow-focus-groves/SKILL.md) | Frame the subject with real trees, canopy shadows and depth-aware lens blur. |
 | [3D Floorplan Intro](3d-floorplan-intro/SKILL.md) | Start a Three.js architectural scene as a 1:1 archival floorplan with animated ink/watercolor reveal, 3D relief props, origami clay-and-ink folding, materialization wavefront, and detail growth. |
 | [Scroll 3D Scene Tour](scroll-3d-scene-tour/SKILL.md) | Scroll smoothly through distinct parts of a 3D scene with authored camera chapters, shallow-focus lenses, continuous time-of-day mood transitions, glass cards, and Free Orbit handoff. |
 | [Rig Modular Characters](rig-modular-characters/SKILL.md) | Build a rigged character from individual views, fit armor and moving hair, check both knees and deliver a Three.js demo and 4K film. |

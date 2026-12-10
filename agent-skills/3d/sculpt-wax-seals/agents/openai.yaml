@@ -1,0 +1,4 @@
+interface:
+  display_name: "Sculpt Wax Seals"
+  short_description: "Sculpt a translucent, morphing wax logo in Three.js"
+  default_prompt: "Use $sculpt-wax-seals to turn my logo into a hand-pressed, backlit wax seal with a moving rim."

@@ -2,6 +2,10 @@
 
 These are portable AgentSkills focused on **web design** (motion, 3D, UI styling, interactive embeds).
 
+## Cinder Flight typography
+
+- [Fold Origami Lettering](fold-origami-lettering/SKILL.md) · Shape paper letters and hinge individual facets on their creases.
+
 ## Image-first pages
 
 - [Image to Code](image-to-code/SKILL.md) · Generate the page's design as images first, study them, then build the site to match them closely.

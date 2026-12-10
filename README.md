@@ -21,6 +21,16 @@ Three techniques from *Tideworks · Last Tram*, with a frame from the game and a
 2. [Build a custom car garage](agent-skills/game-development/build-custom-car-garages/SKILL.md) — Preview paint and wheels, save a build per car and take it onto the road.
 3. [Animate a liquid-chrome wordmark](agent-skills/procedural-film/animate-chrome-wordmarks/SKILL.md) — Turn three beads of metal into supplied lettering with a distance-field shader.
 
+## Cinder Flight landing page skills
+
+Five techniques from the portrait hero, each with a frame from the finished page and a reusable implementation.
+
+1. [Black Liquid Glass](agent-skills/ui/black-liquid-glass/SKILL.md) — Refract the moving scene through dark buttons and let ink pool on their top edges.
+2. [Sculpt Wax Seals](agent-skills/3d/sculpt-wax-seals/SKILL.md) — Press a mark into wax with a rolled rim that moves and catches backlight.
+3. [Stage 3D Portraits](agent-skills/3d/stage-3d-portraits/SKILL.md) — Fit the hand, fan and eyelids for a shoulder-cropped character with limited orbit.
+4. [Light Shallow-Focus Groves](agent-skills/3d/light-shallow-focus-groves/SKILL.md) — Frame the subject with real trees, canopy shadows and depth-aware lens blur.
+5. [Fold Origami Lettering](agent-skills/web-design/fold-origami-lettering/SKILL.md) — Trace folded-paper letters, preserve open counters and animate individual creases.
+
 ## Recently added
 
 - **Dec 10 · Kyoto Machiya Tea-Loft.** Start a 3D scene as a 1:1 archival floorplan that reveals in wet ink and folds up into the live room, pair it with a hand-painted dry-brush calligraphy heading, and scroll through each part of the 3D scene as the time of day shifts. [3D Floorplan Intro](agent-skills/3d/3d-floorplan-intro/SKILL.md) · [Ink Brush Heading](agent-skills/web-design/ink-brush-heading/SKILL.md) · [Scroll 3D Scene Tour](agent-skills/3d/scroll-3d-scene-tour/SKILL.md)
@@ -403,11 +413,15 @@ Conventions:
 
 ## Current library
 
-This snapshot contains **280 skills** across twelve categories.
+This snapshot contains **285 skills** across twelve categories.
 
 Use `find agent-skills -name SKILL.md | sort` for the source of truth.
 
-### 3D rendering (38)
+### 3D rendering (41)
+
+- [Sculpt Wax Seals](agent-skills/3d/sculpt-wax-seals/SKILL.md) — Press a mark into wax with a rolled rim that moves and catches backlight.
+- [Stage 3D Portraits](agent-skills/3d/stage-3d-portraits/SKILL.md) — Fit the hand, fan and eyelids for a shoulder-cropped character with limited orbit.
+- [Light Shallow-Focus Groves](agent-skills/3d/light-shallow-focus-groves/SKILL.md) — Frame the subject with real trees, canopy shadows and depth-aware lens blur.
 
 - [3D Floorplan Intro](agent-skills/3d/3d-floorplan-intro/SKILL.md) — Turn a Three.js scene into a 1:1 archival floorplan loader with animated ink/watercolor reveal, tactile 3D relief props, clay-and-ink origami folding, materialization wavefront, and botanical growth.
 - [Scroll 3D Scene Tour](agent-skills/3d/scroll-3d-scene-tour/SKILL.md) — Guide visitors through distinct parts of a 3D scene on scroll with curved camera chapters, focal-length shallow focus, continuous time-of-day shifts, and instant Free Orbit handoff.
@@ -500,7 +514,9 @@ Image sourcing, video and likeness skills:
 - `making-of-film` - a 4–5 minute "how I made X" YouTube film from a finished project: script in your voice, the project's own look and captures, every cut on a word, a digital twin at key places, 4K60, blind judges.
 - [`techniques-short`](agent-skills/video-editing/techniques-short/SKILL.md) - a 55-second 9:16 "how I made this" short that shares the 3 or 4 techniques behind something you built, each shown on the real thing: the live page recorded full width on a virtual clock and pushed into, your real prompts typed on screen in step with your cloned voice, notes and scores, your HeyGen Avatar 6 twin for the hook, the middle line and the ending, two cuts (a comment keyword for Instagram, the full video for Shorts and TikTok). One short.json drives a kit for every step: recorder, timeline, twin slots, text layer, compositor, mix, export, checks and judge sheets, with the first short's whole build as the example.
 
-### UI (7)
+### UI (8)
+
+- [Black Liquid Glass](agent-skills/ui/black-liquid-glass/SKILL.md) — Refract the moving scene through dark buttons and let ink pool on their top edges.
 
 - [Refract Liquid Glass](agent-skills/ui/refract-liquid-glass/SKILL.md) — Bend the live backdrop through a draggable, rounded glass lens.
 - [Shade a Glass Button Press](agent-skills/ui/shade-glass-button-press/SKILL.md) — Indent the lens at contact and release a wave through its surface.
@@ -581,7 +597,9 @@ Assets, performance, QA, and release:
 
 Demo: [`game-dev-character-model`](agent-skills/game-development/game-dev-character-model/demo/index.html) - a concept image, the A-pose before/after and the four check views of an original heroine.
 
-### Web design (116)
+### Web design (117)
+
+- [Fold Origami Lettering](agent-skills/web-design/fold-origami-lettering/SKILL.md) — Trace folded-paper letters, preserve open counters and animate individual creases.
 
 See the [four Stillhertz skills](#stillhertz-interaction-skills) for portraits, ripples, lighting and ink.
 

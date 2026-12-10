@@ -1,0 +1,4 @@
+interface:
+  display_name: "Black Liquid Glass"
+  short_description: "Refract a live hero through dark, ink-wet controls"
+  default_prompt: "Use $black-liquid-glass to build scene-lit dark glass controls and a popover with merging ink drops."

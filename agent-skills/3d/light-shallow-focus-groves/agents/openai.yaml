@@ -1,0 +1,4 @@
+interface:
+  display_name: "Light Shallow-Focus Groves"
+  short_description: "Frame a subject with maples, depth blur and sun shafts"
+  default_prompt: "Use $light-shallow-focus-groves to compose a 3D grove around my subject with shallow focus and canopy-cut morning light."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Stage 3D Portraits"
+  short_description: "Fit and light an orbitable face-and-hand portrait"
+  default_prompt: "Use $stage-3d-portraits to stage my character as a shoulder-cropped portrait with natural blinks and pointer lighting."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Fold Origami Lettering"
+  short_description: "Build folded-paper titles with articulated creases"
+  default_prompt: "Use $fold-origami-lettering to build a two-line paper wordmark with one accent fold and an animated crease."

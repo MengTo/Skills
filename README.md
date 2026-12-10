@@ -64,7 +64,18 @@ The three skills behind my latest landing pages: design each page as an image fi
 
 ## Procedural filmmaking
 
-[What the Hand Remembers — eight film skills](agent-skills/procedural-film/README.md) covers directing a short, first-person camera motion, shot transitions, human and robot hands, eyewear, AR readouts, dotted grids, and realistic 3D sets.
+### What the Hand Remembers
+
+Eight Codex skills used to animate the first-person short in Three.js. [Read the filmmaking guide](agent-skills/procedural-film/README.md).
+
+1. [Film direction](agent-skills/procedural-film/direct-procedural-short-films/SKILL.md) — Plan a short around a gesture and carry it through the edit.
+2. [Camera motion](agent-skills/procedural-film/block-first-person-camera-motion/SKILL.md) — Stage a first-person lean, turn or change of focus.
+3. [Motion design](agent-skills/procedural-film/design-motion-for-shot-transitions/SKILL.md) — Connect shots through a reflection, a shape or a change of speed.
+4. [Human and robot hands](agent-skills/procedural-film/animate-human-and-robot-hands/SKILL.md) — Keep fingertips and wrists in contact as a hand takes or releases a prop.
+5. [Eyewear](agent-skills/procedural-film/render-eyewear-and-lens-distortion/SKILL.md) — Refract the view through each lens as the character puts on glasses.
+6. [AR text and shapes](agent-skills/procedural-film/design-spatial-ar-readouts/SKILL.md) — Anchor a pressure reading or a label to the point it measures.
+7. [Dotted grids](agent-skills/procedural-film/project-surface-dot-grids/SKILL.md) — Make a dot grid follow a surface through a camera move.
+8. [3D realism](agent-skills/procedural-film/light-photorealistic-threejs-sets/SKILL.md) — Light materials so wear on metal, wood and glass reads on camera.
 
 ## Exuvia interaction skills
 

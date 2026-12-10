@@ -1,0 +1,4 @@
+interface:
+  display_name: "Scroll 3D Scene Tour"
+  short_description: "Scroll smoothly through each part of a 3D scene with chapter lenses, shallow focus, and time-of-day shifts."
+  default_prompt: "Use $scroll-3d-scene-tour to add scroll-driven camera chapters across this 3D scene with per-chapter focal lengths, continuous time-of-day transitions, and a Free Orbit toggle."

@@ -4,6 +4,8 @@ Reusable skills for atmospheric 3D scenes, real-time architecture, survey scans,
 
 | Skill | Use it for |
 | --- | --- |
+| [3D Floorplan Intro](3d-floorplan-intro/SKILL.md) | Start a Three.js architectural scene as a 1:1 archival floorplan with animated ink/watercolor reveal, 3D relief props, origami clay-and-ink folding, materialization wavefront, and detail growth. |
+| [Scroll 3D Scene Tour](scroll-3d-scene-tour/SKILL.md) | Scroll smoothly through distinct parts of a 3D scene with authored camera chapters, shallow-focus lenses, continuous time-of-day mood transitions, glass cards, and Free Orbit handoff. |
 | [Rig Modular Characters](rig-modular-characters/SKILL.md) | Build a rigged character from individual views, fit armor and moving hair, check both knees and deliver a Three.js demo and 4K film. |
 | [Hover Particle Dissolve](hover-particle-dissolve/SKILL.md) | Brush grains off an actual model surface and let them settle back into its silhouette. [Open demo](hover-particle-dissolve/demo/index.html). |
 | [3D Feature Objects](3d-feature-objects/SKILL.md) | Model and light a shelf of instruments that turn independently on hover. [Open demo](3d-feature-objects/demo/index.html). |

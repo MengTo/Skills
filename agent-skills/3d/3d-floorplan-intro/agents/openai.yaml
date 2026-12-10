@@ -1,0 +1,4 @@
+interface:
+  display_name: "3D Floorplan Intro"
+  short_description: "Start a 3D scene as a 1:1 archival floorplan that reveals in wet ink and folds up into the live room."
+  default_prompt: "Use $3d-floorplan-intro to turn this 3D scene into a 1:1 archival floorplan loader that reveals in wet ink, folds up into clay-and-ink geometry, and materializes into the live room."

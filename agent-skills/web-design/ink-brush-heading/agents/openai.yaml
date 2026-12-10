@@ -1,0 +1,4 @@
+interface:
+  display_name: "Ink Brush Heading"
+  short_description: "Build hand-painted dry-brush calligraphy hero headings with zero-halo optical alpha extraction."
+  default_prompt: "Use $ink-brush-heading to create a hand-painted dry-brush ink hero heading, extract clean zero-halo alpha, and pair it with cohesive typography."

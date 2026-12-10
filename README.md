@@ -23,6 +23,8 @@ Three techniques from *Tideworks · Last Tram*, with a frame from the game and a
 
 ## Recently added
 
+- **Dec 10 · Kyoto Machiya Tea-Loft.** Start a 3D scene as a 1:1 archival floorplan that reveals in wet ink and folds up into the live room, pair it with a hand-painted dry-brush calligraphy heading, and scroll through each part of the 3D scene as the time of day shifts. [3D Floorplan Intro](agent-skills/3d/3d-floorplan-intro/SKILL.md) · [Ink Brush Heading](agent-skills/web-design/ink-brush-heading/SKILL.md) · [Scroll 3D Scene Tour](agent-skills/3d/scroll-3d-scene-tour/SKILL.md)
+
 - **Dec 7 · Weekly Project Roundup.** Reuse four launch videos in a 4K60 grid and write one post with a live demo link for each experiment. [Weekly Project Roundup](agent-skills/video-editing/weekly-project-roundup/SKILL.md)
 
 - **Dec 5 · Bellwater.** Cast from shore, grow crops and cook what you bring home. Each skill includes a small JavaScript example with tests. [Fishing](agent-skills/game-development/build-game-fishing/SKILL.md) · [Farming](agent-skills/game-development/build-game-farming/SKILL.md) · [Cooking](agent-skills/game-development/build-game-cooking/SKILL.md)
@@ -390,12 +392,14 @@ Conventions:
 
 ## Current library
 
-This snapshot contains **274 skills** across twelve categories.
+This snapshot contains **280 skills** across twelve categories.
 
 Use `find agent-skills -name SKILL.md | sort` for the source of truth.
 
-### 3D rendering (31)
+### 3D rendering (38)
 
+- [3D Floorplan Intro](agent-skills/3d/3d-floorplan-intro/SKILL.md) — Turn a Three.js scene into a 1:1 archival floorplan loader with animated ink/watercolor reveal, tactile 3D relief props, clay-and-ink origami folding, materialization wavefront, and botanical growth.
+- [Scroll 3D Scene Tour](agent-skills/3d/scroll-3d-scene-tour/SKILL.md) — Guide visitors through distinct parts of a 3D scene on scroll with curved camera chapters, focal-length shallow focus, continuous time-of-day shifts, and instant Free Orbit handoff.
 - [Rig Modular Characters](agent-skills/3d/rig-modular-characters/SKILL.md) — Turn character art into an armored rig with separate hair, checked motion and a native 4K review.
 
 - [Hover Particle Dissolve](agent-skills/3d/hover-particle-dissolve/SKILL.md) — Brush grains off an actual model surface and let them settle back into its silhouette.
@@ -566,10 +570,11 @@ Assets, performance, QA, and release:
 
 Demo: [`game-dev-character-model`](agent-skills/game-development/game-dev-character-model/demo/index.html) - a concept image, the A-pose before/after and the four check views of an original heroine.
 
-### Web design (110)
+### Web design (116)
 
 See the [four Stillhertz skills](#stillhertz-interaction-skills) for portraits, ripples, lighting and ink.
 
+- [Ink Brush Heading](agent-skills/web-design/ink-brush-heading/SKILL.md) — Create hand-painted dry-brush ink and calligraphy headings with zero-halo optical alpha extraction, gradient tinting, accessible HTML markup, and cohesive brush/editorial typography pairing.
 - [Image to Code](agent-skills/web-design/image-to-code/SKILL.md) — Generate the page's design as images first, study them, then build the site to match them closely.
 - [Gradient Border Flashlight](agent-skills/web-design/gradient-border-flashlight/SKILL.md) — Carry one soft pointer light across surfaces and adjacent gradient borders.
 - [Scroll Mesh Survey](agent-skills/web-design/scroll-mesh-survey/SKILL.md) — Sweep a reversible topology band over a living form.

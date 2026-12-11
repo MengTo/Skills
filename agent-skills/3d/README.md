@@ -4,6 +4,8 @@ Reusable skills for atmospheric 3D scenes, real-time architecture, survey scans,
 
 | Skill | Use it for |
 | --- | --- |
+| [Project depth-mapped layers](project-depth-mapped-layers/SKILL.md) | Construct a camera-matched scene from a plate, mattes, depth and surface maps. |
+| [Relight layers in Blender](relight-layers-in-blender/SKILL.md) | Sweep a physical light across mapped layers and inspect cast shadows under the cursor. |
 | [Build Readable 3D Books](build-readable-3d-books/SKILL.md) | Pick up bound volumes, turn printed leaves and return them to the shelf. |
 | [Build a Cyberpunk Room](build-a-cyberpunk-room/SKILL.md) | Stage a playable night interior with a working desk, practical lights and a moving exterior. |
 | [Sculpt Wax Seals](sculpt-wax-seals/SKILL.md) | Press a mark into wax with a rolled rim that moves and catches backlight. |

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Slipstream Captions"
+  short_description: "Render worn cyberpunk lower thirds with type-on text"
+  default_prompt: "Use $slipstream-captions to caption this scene in the Slipstream style."

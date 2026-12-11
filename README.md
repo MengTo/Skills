@@ -418,7 +418,15 @@ This snapshot contains **285 skills** across twelve categories.
 
 Use `find agent-skills -name SKILL.md | sort` for the source of truth.
 
-### 3D rendering (41)
+### Slipstream
+
+Three skills from the rainy mecha scene, from projected layers to the finished film.
+
+- [Slipstream captions](agent-skills/ui/slipstream-captions/SKILL.md) renders the JetBrains Mono lower third, type-on and worn edges.
+- [Project depth-mapped layers](agent-skills/3d/project-depth-mapped-layers/SKILL.md) assembles registered color, mattes, depth, normals and roughness in Blender.
+- [Relight layers in Blender](agent-skills/3d/relight-layers-in-blender/SKILL.md) adds an orbiting area light, cursor steering and cast shadows.
+
+### 3D rendering (45)
 
 - [Sculpt Wax Seals](agent-skills/3d/sculpt-wax-seals/SKILL.md) — Press a mark into wax with a rolled rim that moves and catches backlight.
 - [Stage 3D Portraits](agent-skills/3d/stage-3d-portraits/SKILL.md) — Fit the hand, fan and eyelids for a shoulder-cropped character with limited orbit.
@@ -515,7 +523,7 @@ Image sourcing, video and likeness skills:
 - `making-of-film` - a 4–5 minute "how I made X" YouTube film from a finished project: script in your voice, the project's own look and captures, every cut on a word, a digital twin at key places, 4K60, blind judges.
 - [`techniques-short`](agent-skills/video-editing/techniques-short/SKILL.md) - a 55-second 9:16 "how I made this" short that shares the 3 or 4 techniques behind something you built, each shown on the real thing: the live page recorded full width on a virtual clock and pushed into, your real prompts typed on screen in step with your cloned voice, notes and scores, your HeyGen Avatar 6 twin for the hook, the middle line and the ending, two cuts (a comment keyword for Instagram, the full video for Shorts and TikTok). One short.json drives a kit for every step: recorder, timeline, twin slots, text layer, compositor, mix, export, checks and judge sheets, with the first short's whole build as the example.
 
-### UI (8)
+### UI (9)
 
 - [Black Liquid Glass](agent-skills/ui/black-liquid-glass/SKILL.md) — Refract the moving scene through dark buttons and let ink pool on their top edges.
 

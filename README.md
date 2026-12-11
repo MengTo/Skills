@@ -113,7 +113,7 @@ Four effects from the Stillhertz landing page. Each skill includes a runnable de
 
 Explore the [3D rendering skills](agent-skills/3d/README.md) for ultra-realistic water, underwater god rays, virtual tours, sky rays, sky backgrounds, falling leaves, four seasons, detailed textures and models, and Retina rendering at 200%.
 
-Explore the [illustration skills](agent-skills/illustration/README.md) for 14 hand-written SVG illustration styles, from flat and outlined cartoon to halftone, one-line, isometric and vintage emblem, each with example cards, a palette, a drawing kit and a render-and-lint loop.
+Explore the [illustration skills](agent-skills/illustration/README.md) for 15 hand-written SVG illustration styles, from flat and outlined cartoon to halftone, one-line, isometric and vintage emblem, each with example cards, a palette, a drawing kit and a render-and-lint loop.
 
 Use these skills when you want:
 - repeatable design direction
@@ -274,6 +274,7 @@ agent-skills/
     illustration-vintage-emblem/
     illustration-halftone-line/
     illustration-one-line/
+    illustration-isometric-v2/
     illustration-isometric-mono/
     illustration-teal-spot/
     illustration-two-colour-brush/

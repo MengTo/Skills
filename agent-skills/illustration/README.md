@@ -1,5 +1,7 @@
 # Illustration Skills
 
+[Isometric v2 · Instrument cutaways](illustration-isometric-v2/SKILL.md) adds an interactive radio tuning bench with a working core and dial.
+
 Fourteen skills for drawing original spot illustrations as hand-written SVG, one skill per style. Each skill draws new cards that look like they came from the same hand as its three example cards: design and coding scenes at 480 × 360, for empty states, onboarding, 404 pages, blog headers, feature spots and marketing cards.
 
 ![The fourteen illustration styles, one example card each](styles.jpg)

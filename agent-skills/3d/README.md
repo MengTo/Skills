@@ -4,6 +4,8 @@ Reusable skills for atmospheric 3D scenes, real-time architecture, survey scans,
 
 | Skill | Use it for |
 | --- | --- |
+| [Build Readable 3D Books](build-readable-3d-books/SKILL.md) | Pick up bound volumes, turn printed leaves and return them to the shelf. |
+| [Build a Cyberpunk Room](build-a-cyberpunk-room/SKILL.md) | Stage a playable night interior with a working desk, practical lights and a moving exterior. |
 | [Sculpt Wax Seals](sculpt-wax-seals/SKILL.md) | Press a mark into wax with a rolled rim that moves and catches backlight. |
 | [Stage 3D Portraits](stage-3d-portraits/SKILL.md) | Fit the hand, fan and eyelids for a shoulder-cropped character with limited orbit. |
 | [Light Shallow-Focus Groves](light-shallow-focus-groves/SKILL.md) | Frame the subject with real trees, canopy shadows and depth-aware lens blur. |

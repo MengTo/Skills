@@ -8,6 +8,7 @@ Start with the narrowest matching skill. Combine skills only when the task cross
 
 | Need | Start with |
 | --- | --- |
+| [Design an Environmental Mystery](design-an-environmental-mystery/SKILL.md) | Place physical clues, track discoveries and reward a deduction with an optional Easter egg. |
 | Lay out a Japanese port town, tram-side market and hillside temple around a driving route | [Japanese driving towns](build-japanese-driving-towns/SKILL.md) |
 | Fit wheels and paint in the garage and carry each car’s saved build onto the road | [Custom car garages](build-custom-car-garages/SKILL.md) |
 | Build first-person sword and casting hands, or fix wrist stretch and contact timing | [First-person spellblade](build-first-person-spellblade/SKILL.md) |

@@ -49,17 +49,12 @@ html.js .masked-reveal.is-split {
 
 .masked-reveal .word {
   display: inline-block;
-  transform: translateY(110%);
   will-change: transform;
 }
 
 @media (prefers-reduced-motion: reduce) {
   html.js .masked-reveal[data-masked-reveal] {
     visibility: visible;
-  }
-
-  .masked-reveal .word {
-    transform: none;
   }
 }
 ```
@@ -139,6 +134,7 @@ useLayoutEffect(() => {
 
 ## Taste Rules
 - Use on short headlines, labels, and section intros; avoid long paragraphs.
+- Set the start offset only in GSAP. A CSS `transform` on `.word` is read as a pixel `y`, so the words stop below the mask and never appear.
 - Keep the vertical offset clean. Do not combine with blur unless the style explicitly calls for it.
 - Stagger by word, not letter, for a calmer editorial feel.
 - Initialize after fonts are loaded if line wrapping is critical.

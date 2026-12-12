@@ -22,3 +22,11 @@ Track the displayed and requested spread separately. Advance toward the requeste
 ## Check it in hand
 
 Look for mirrored type, a crease that slides away from the spine and light leaking through the reverse side. Frame the full spread on desktop and let a narrow viewport enlarge one page. Provide named previous, next, close and volume controls, arrow keys and Escape. Give reduced-motion users the same final pose and page. Test a rapid double turn, a volume switch during an image fetch, and closing halfway through a turn. On return, the same book should be back in its slot with its bookmark intact.
+
+## Try the Room 07 page turn
+
+![A printed spread held open against the defocused room](references/books.jpg)
+
+Use [turnLeaf](scripts/turn-leaf.mjs) on a Three.js PlaneGeometry with 40 horizontal segments. Put the origin at the spine. Advance the turn from 0 to 1 over about 650 ms. The function integrates the direction of each strip so the paper keeps its width through the bend. For the reverse, run the same path backwards. Give the reverse print its own UVs so its type reads correctly.
+
+Separate the spread being read from the spread requested in the contents menu. Increment a selection number before starting each fetch. If a slower request finishes after a newer one, discard its result. Evict failed promises from the cache so reopening the book can retry. Test a rapid volume change mid-load, closing during a turn and reopening the original book.

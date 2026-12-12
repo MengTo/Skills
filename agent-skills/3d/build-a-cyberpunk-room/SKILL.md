@@ -22,3 +22,11 @@ Use an identifiable material at each distance. Fold sheet metal around the workt
 Use a common interaction target for a mesh and its action label. Support walking, looking, sitting and backing out of each inspection. Keep the native pointer usable while the room loads. Unlock scene input after the first completed room frame. A real loading stage can move a small receiver needle while the GPU prepares the scene.
 
 Measure a fresh visit from navigation to the first camera movement. Measure frame times at the threshold, desk and back corner during an exterior pass. Time geometry creation, texture decoding, shader compilation and first draw separately. Reuse static lighting and reflection captures where the pose is fixed. Rebuild captures when the lighting or room layout changes. Turn the camera during verification to catch reflection seams, clipping and furniture that blocks the return path.
+
+## From Room 07
+
+![The radio desk, service lamp and illuminated sign from the entrance](references/room.jpg)
+
+A visitor can click a book while looking at the desk. The same ray can also intersect a door behind it. Register each action on its logical parent and raycast against the solid room, including surfaces with no action. A wall ends the search. Decorative glass can explicitly let the ray pass. Use [the picking helper](scripts/pick.mjs) for the hover label and the click. Pass the same camera and the canvas bounds to both calls.
+
+For a walkthrough, step simulation time by one frame, render all passes, then construct the video frame immediately. In Room 07, waiting for a JPEG preview before capturing the WebGL canvas produced a black frame at every preview interval. Take the frame before yielding. Inspect frame zero and scan the entire decoded movie for dips in brightness, including single frames.

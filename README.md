@@ -13,6 +13,10 @@ These are the skills I open sourced from my landing pages, games and films. Give
 | [Saltmere](https://threeui.com/saltmere) | A coastal field station with 3D instruments, a crane that dissolves into particles and interactive terrain maps. I had a working prototype in 30 minutes. The finished page took about 20 hours of agent time over four days. | [Hover Particle Dissolve](agent-skills/3d/hover-particle-dissolve/SKILL.md) · [Interactive Topography](agent-skills/3d/interactive-topography/SKILL.md) |
 | [Cloud Pass](https://threeui.com/cloud-pass) | I built an endless Three.js motorcycle ride over a few days. Short stretches of road repeat while the distant hills move slowly. A scroll-controlled fisheye widens the view around the rider. | [Endless Riding Parallax](agent-skills/3d/endless-riding-parallax/SKILL.md) · [Scroll Fisheye Dolly Zoom](agent-skills/3d/scroll-fisheye-dolly-zoom/SKILL.md) |
 
+## [Room 07 · Five Three.js skills](ROOM-07.md)
+
+Explore [the room](https://mengto.com/) and learn how I built the interior, readable books, rotating cartridges, vintage consoles and illuminated sign. [Get all five skills and code examples](ROOM-07.md).
+
 ## Tideworks game skills
 
 Three techniques from *Tideworks · Last Tram*, with a frame from the game and a working example in each skill.
@@ -414,7 +418,7 @@ Conventions:
 
 ## Current library
 
-This snapshot contains **285 skills** across twelve categories.
+This snapshot contains **295 skills** across twelve categories.
 
 Use `find agent-skills -name SKILL.md | sort` for the source of truth.
 
@@ -426,7 +430,9 @@ Three skills from the rainy mecha scene, from projected layers to the finished f
 - [Project depth-mapped layers](agent-skills/3d/project-depth-mapped-layers/SKILL.md) assembles registered color, mattes, depth, normals and roughness in Blender.
 - [Relight layers in Blender](agent-skills/3d/relight-layers-in-blender/SKILL.md) adds an orbiting area light, cursor steering and cast shadows.
 
-### 3D rendering (45)
+### 3D rendering (48)
+
+- [Room 07](ROOM-07.md) — A playable interior, bound books, cartridge inspection, retro consoles and a station sign.
 
 - [Sculpt Wax Seals](agent-skills/3d/sculpt-wax-seals/SKILL.md) — Press a mark into wax with a rolled rim that moves and catches backlight.
 - [Stage 3D Portraits](agent-skills/3d/stage-3d-portraits/SKILL.md) — Fit the hand, fan and eyelids for a shoulder-cropped character with limited orbit.

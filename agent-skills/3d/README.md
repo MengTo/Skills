@@ -4,6 +4,9 @@ Reusable skills for atmospheric 3D scenes, real-time architecture, survey scans,
 
 | Skill | Use it for |
 | --- | --- |
+| [Inspect game cartridges](inspect-game-cartridges/SKILL.md) | Turn a plated case in a fixed reflection field and return it to its shelf. |
+| [Model retro consoles](model-retro-consoles/SKILL.md) | Build a worn hardware cabinet with wired controllers and a CRT. |
+| [Animate a station sign](animate-a-station-sign/SKILL.md) | Sweep between a Japanese title, temperature and AQI on a glowing panel. |
 | [Project depth-mapped layers](project-depth-mapped-layers/SKILL.md) | Construct a camera-matched scene from a plate, mattes, depth and surface maps. |
 | [Relight layers in Blender](relight-layers-in-blender/SKILL.md) | Sweep a physical light across mapped layers and inspect cast shadows under the cursor. |
 | [Build Readable 3D Books](build-readable-3d-books/SKILL.md) | Pick up bound volumes, turn printed leaves and return them to the shelf. |

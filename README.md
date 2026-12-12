@@ -736,7 +736,7 @@ GitHub: `https://github.com/MengTo/Skills`
 
 Push updates:
 ```bash
-cd /Users/mengto/clawd/@MengTo/Skills
+cd /path/to/Skills
 git push origin main
 ```
 

@@ -13,9 +13,15 @@ These are the skills I open sourced from my landing pages, games and films. Give
 | [Saltmere](https://threeui.com/saltmere) | A coastal field station with 3D instruments, a crane that dissolves into particles and interactive terrain maps. I had a working prototype in 30 minutes. The finished page took about 20 hours of agent time over four days. | [Hover Particle Dissolve](agent-skills/3d/hover-particle-dissolve/SKILL.md) · [Interactive Topography](agent-skills/3d/interactive-topography/SKILL.md) |
 | [Cloud Pass](https://threeui.com/cloud-pass) | I built an endless Three.js motorcycle ride over a few days. Short stretches of road repeat while the distant hills move slowly. A scroll-controlled fisheye widens the view around the rider. | [Endless Riding Parallax](agent-skills/3d/endless-riding-parallax/SKILL.md) · [Scroll Fisheye Dolly Zoom](agent-skills/3d/scroll-fisheye-dolly-zoom/SKILL.md) |
 
-## [Room 07 · Five Three.js skills](ROOM-07.md)
+## Room 07 · Five Three.js skills
 
-Explore [the room](https://mengto.com/) and learn how I built the interior, readable books, rotating cartridges, vintage consoles and illuminated sign. [Get all five skills and code examples](ROOM-07.md).
+Explore [Room 07](https://mengto.com/) or [install all five skills together](ROOM-07.md#use-the-skills). Each skill includes a scene from the room and a working code example.
+
+1. [Build a cyberpunk room](agent-skills/3d/build-a-cyberpunk-room/SKILL.md) — Light the desk with a warm lamp and the cool glow of a passing train.
+2. [Build readable 3D books](agent-skills/3d/build-readable-3d-books/SKILL.md) — Pick up a book and turn its pages without stretching the print.
+3. [Inspect a game cartridge](agent-skills/3d/inspect-game-cartridges/SKILL.md) — Lift a cartridge from the shelf, rotate it 360° and put it back in its slot.
+4. [Model retro consoles](agent-skills/3d/model-retro-consoles/SKILL.md) — Recreate worn plastic, curved controller cables and a beige Pentium PC with a CRT monitor.
+5. [Animate the sign above the bed](agent-skills/3d/animate-a-station-sign/SKILL.md) — Sweep between Japanese lettering, Tokyo weather and air quality on a glowing sign.
 
 ## Tideworks game skills
 

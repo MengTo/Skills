@@ -1,0 +1,4 @@
+interface:
+  display_name: "Pixel Game"
+  short_description: "Build a 2D pixel action game with real hit feel"
+  default_prompt: "Use $pixel-game to build a side-scrolling action game where I can roll, parry and riposte one readable enemy."

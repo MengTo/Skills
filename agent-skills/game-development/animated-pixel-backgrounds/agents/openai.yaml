@@ -1,0 +1,4 @@
+interface:
+  display_name: "Animated Pixel Backgrounds"
+  short_description: "Bring a still 2D scene to life with rain and light"
+  default_prompt: "Use $animated-pixel-backgrounds to bring this painted background to life with rain, reflections, swaying plants and moving light."

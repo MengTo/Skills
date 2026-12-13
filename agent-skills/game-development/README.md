@@ -9,6 +9,9 @@ Start with the narrowest matching skill. Combine skills only when the task cross
 | Need | Start with |
 | --- | --- |
 | [Design an Environmental Mystery](design-an-environmental-mystery/SKILL.md) | Place physical clues, track discoveries and reward a deduction with an optional Easter egg. |
+| Build a 2D pixel-art action game with rolls, parries, telegraphed enemies and hitstop | [Pixel game](pixel-game/SKILL.md) |
+| Add ripples, bloom, lens bends and a light map over a canvas game | [Pixel game shaders](pixel-game-shaders/SKILL.md) |
+| Bring a painted or pixel background to life with rain, reflections and moving light | [Animated pixel backgrounds](animated-pixel-backgrounds/SKILL.md) |
 | Lay out a Japanese port town, tram-side market and hillside temple around a driving route | [Japanese driving towns](build-japanese-driving-towns/SKILL.md) |
 | Fit wheels and paint in the garage and carry each car’s saved build onto the road | [Custom car garages](build-custom-car-garages/SKILL.md) |
 | Build first-person sword and casting hands, or fix wrist stretch and contact timing | [First-person spellblade](build-first-person-spellblade/SKILL.md) |

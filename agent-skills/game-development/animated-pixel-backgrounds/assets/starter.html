@@ -1,0 +1,901 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Living plate: rain on the canal</title>
+<link rel="icon" href="data:,">
+<style>
+  html,body{margin:0;height:100%;background:#04050b;overflow:hidden}
+  body{display:grid;place-items:center}
+  canvas#view{width:min(100vw,calc(100vh*16/9));height:min(100vh,calc(100vw*9/16));display:block;image-rendering:pixelated}
+  #ui{position:fixed;top:12px;right:12px;font:12px/1.5 system-ui,-apple-system,sans-serif;color:#cfd7ea;background:rgba(9,11,20,.74);border:1px solid rgba(255,255,255,.07);border-radius:6px;padding:5px 10px;user-select:none;min-width:84px}
+  #ui summary{cursor:pointer;color:#9aa6c4;list-style:none;outline:none}
+  #ui summary::-webkit-details-marker{display:none}
+  #ui label{display:flex;gap:7px;align-items:center;cursor:pointer;white-space:nowrap}
+  #ui button{margin-top:6px;font:inherit;color:inherit;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:4px;padding:2px 8px;cursor:pointer;width:100%}
+  #ui[open]{padding-bottom:9px}
+</style>
+</head>
+<body>
+<canvas id="view" width="1920" height="1080"></canvas>
+<details id="ui"><summary>Layers</summary><div id="tg"></div><button id="bolt">Lightning (L)</button></details>
+<script>
+'use strict';
+// A living plate: one painted backdrop, one painted stage, and everything that moves drawn over them in depth.
+// Nothing is loaded: both plates are painted procedurally at startup, then treated exactly like painted art
+// (masks are cut from them, strips are lifted off them), so the same code works on a PNG you paint or generate.
+//
+// Deterministic capture: window.__step(n) pauses the clock and advances n frames of 1/60 s, window.__strike() fires lightning.
+
+// ───────────────────────── 0. constants and small tools
+const W = 1920, H = 1080, S = 3;                    // S: screen pixels per plate pixel (640x360 plate fills 1920x1080)
+const BW = 680, BH = 360, SW = 720, SH = 360;       // backdrop and stage plates, wider than the view so parallax never shows an edge
+const SKYH = 244;                                   // rows of the backdrop that can hold sky
+const ZB = .4, ZS = 1, ZF = 2.2;                    // depths: backdrop, stage, foreground (screen moves cam*z)
+const BX0 = (W - BW * S) / 2, SX0 = (W - SW * S) / 2;
+const MOONX = 486, MOONY = 68;                      // the moon, in backdrop plate pixels
+const WATER_Y = 244, QUAY_Y = 297;                  // canal waterline (backdrop) and quay floor line (stage), plate rows
+const Q = new URLSearchParams(location.search);
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t;
+const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const snap = v => Math.round(v / S) * S;
+function mulberry32(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const R = mulberry32(+(Q.get('seed') || 7));         // every random draw at runtime comes from here, so __step is repeatable
+const rnd = (a = 1, b) => b === undefined ? R() * a : a + R() * (b - a);
+const hash2 = (x, y) => { let h = Math.imul(x | 0, 374761393) + Math.imul(y | 0, 668265263) | 0; h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
+function vnoise(x, y) { const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v); return lerp(lerp(hash2(i, j), hash2(i + 1, j), a), lerp(hash2(i, j + 1), hash2(i + 1, j + 1), a), b); }
+const fbm = (x, y) => vnoise(x, y) * .5 + vnoise(x * 2.03 + 17, y * 2.03 + 5) * .3 + vnoise(x * 4.1 + 3, y * 4.1 + 29) * .2;
+const BAY = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5], bay = (x, y) => (BAY[(y & 3) * 4 + (x & 3)] + .5) / 16;
+const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+
+// ───────────────────────── 1. palettes: a fixed set of ramps is what makes a plate read as one picture
+const hex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)], pal = a => a.map(hex);
+const SKY = pal(['#04071a', '#070b21', '#0a1029', '#0e1532', '#131b3c', '#182247', '#1e2a52', '#26345e', '#30406c', '#3e507c']);
+const MOON = pal(['#6f7fb0', '#97a6d2', '#bcc8ea', '#dbe3f8', '#eef2ff']);
+const STAR = pal(['#3d4a78', '#7584b4', '#c4d0f2']);
+const STONE = pal(['#0a0d1e', '#0f1327', '#141930', '#1a203a', '#212845', '#2a3353', '#344066', '#43517e', '#56679b', '#6e82b8']);
+const IVY = pal(['#0d1c17', '#142a21', '#1d3b2b', '#295035', '#3a6a43', '#548c56']);
+const WATER = pal(['#05081a', '#080d22', '#0b122a', '#101933', '#16213e', '#1d2a4b']);
+const CITYF = pal(['#121a36', '#18213f', '#222d52']), CITYN = pal(['#0a0f25', '#10162f', '#1b2546']);
+const WIN = pal(['#4a3030', '#7a4a30', '#c07a3e', '#f0aa58', '#ffd690']);
+const TOWER = pal(['#0c0b15', '#12101c', '#181524', '#1f1b2d', '#272236', '#302a41', '#3b334e', '#493f5e', '#5a5072']);
+const WARM = pal(['#22171d', '#33201f', '#4a2b25', '#653a2c', '#844b32', '#a6613a', '#c97d46', '#e8a259', '#ffc77a']);
+const IRON = pal(['#06060b', '#0d0d15', '#16161f', '#21222f', '#2f3144', '#45485f', '#5d627e']);
+const WOOD = pal(['#120c0b', '#1b120f', '#271a14', '#35231a', '#463021']);
+const GLASS = pal(['#5e2c1c', '#8c4524', '#bb642e', '#e08a3e', '#f6b25a', '#ffd88e', '#fff0c8']);
+const CURTAIN = pal(['#1e0f12', '#2e1618', '#43201d', '#5e2e22', '#7c4028']);
+const ROOF = pal(['#0d0b14', '#14111d', '#1c1827', '#262033', '#322a43', '#463c5c', '#5e5478']);
+// clouds are shaded by role, not by a smooth field: flat bands read as clean pixel clusters, a dithered field reads as scanlines
+const CLOUDL = { rim: hex('#6879a6'), top: hex('#465783'), body: hex('#2d3a60'), belly: hex('#222c4e'), bellyRows: 4 };   // high deck: moonlit tops over a shadowed belly
+const CLOUDD = { rim: hex('#1f2944'), top: hex('#161e37'), body: hex('#0e1529'), belly: hex('#171b33'), bellyRows: 3 };   // low scud: near black, its belly warmed a step by the town
+const FV = ['#070b0b', '#0f1d17', '#21402c', '#386244'];        // foreground leaves: near-black, the lit side one step up (any darker and they vanish over a dark wall)
+const FCH = ['#06070c', '#1b2030', '#62719c'];                  // foreground chain: shadow, body, ONE rim colour. A bright thin outline reads as a crack or a bolt, not as iron
+const FCFIRE = ['#fff1c4', '#ffc864', '#f08a2c', '#b84a18', '#5a1c10'];
+const M = { NONE: 0, SKY: 1, MOON: 2, CITY: 3, STONE: 4, IVY: 5, WATER: 6, GLASS: 7, WOOD: 8, IRON: 9, FLOOR: 10, PUDDLE: 11, COPING: 12, ROOF: 13 };
+
+// a plate is an ImageData we paint pixel by pixel, plus a material id per pixel (the procedural equivalent of a mask)
+class Plate {
+  constructor(w, h) { this.w = w; this.h = h; this.c = canvas(w, h); this.g = this.c.getContext('2d', { willReadFrequently: true }); this.img = this.g.createImageData(w, h); this.d = this.img.data; this.m = new Uint8Array(w * h); }
+  set(x, y, col, mat = 0) { x = Math.round(x); y = Math.round(y); if (x < 0 || y < 0 || x >= this.w || y >= this.h) return; const i = y * this.w + x, k = i * 4; this.d[k] = col[0]; this.d[k + 1] = col[1]; this.d[k + 2] = col[2]; this.d[k + 3] = 255; this.m[i] = mat; }
+  mat(x, y) { return x < 0 || y < 0 || x >= this.w || y >= this.h ? 0 : this.m[y * this.w + x]; }
+  // pick a colour from a ramp with ordered dithering: smooth values become pixel-art bands that cross-hatch at their edges
+  ramp(x, y, Rm, t, mat, dz = 1) { const n = Rm.length, v = clamp(t, 0, 1) * (n - 1) + (bay(x, y) - .5) * dz; this.set(x, y, Rm[clamp(Math.round(v), 0, n - 1)], mat); }   // dz < 1 narrows the dithered handover between two colours
+  done() { this.g.putImageData(this.img, 0, 0); return this; }
+}
+
+// ───────────────────────── 2. painting the backdrop: sky, moon, far city, canal, aqueduct, ivy
+const TWINKLE = [];   // lit windows across the water, kept so a few can flicker at runtime
+function skyline(P, r, base, hmin, hmax, C, wp, near) {
+  const rr = (a, b) => a + r() * (b - a), top = new Int16Array(BW).fill(999), blds = [];
+  for (let x = -4; x < BW;) {
+    const w = rr(6, near ? 20 : 26) | 0, h = rr(hmin, hmax), y0 = Math.round(base - h), k = r();
+    for (let i = 0; i < w; i++) { const X = x + i; if (X < 0 || X >= BW) continue; let yy = y0;
+      if (k < .25) yy = y0 - Math.round(Math.min(i, w - 1 - i) * .8);                                   // gable
+      else if (k < .34) { const c = (w - 1) / 2, Rr = w / 2; yy = y0 - Math.round(Math.sqrt(Math.max(0, Rr * Rr - (i - c) ** 2)) * .8); } // dome
+      else if (k < .44 && i % 3 === 1) yy = y0 - 2;                                                     // crenels
+      top[X] = Math.min(top[X], yy); }
+    if (near && r() < .16) { const sx = x + (w >> 1), sh = rr(12, 34); for (let j = 0; j < sh; j++) { const hw = j < sh * .3 ? 1 : 0; for (let q = -hw; q <= hw; q++) if (sx + q >= 0 && sx + q < BW) top[sx + q] = Math.min(top[sx + q], y0 - j); } }
+    blds.push([x, w, y0]); x += w + (r() < .25 ? 1 + (r() * 3 | 0) : 0);
+  }
+  for (let x = 0; x < BW; x++) for (let y = top[x]; y < base + 4; y++) {
+    const faceMoon = x < MOONX ? (top[x + 1] ?? 999) > y : (top[x - 1] ?? 999) > y;   // an edge whose neighbour toward the moon is open sky
+    P.set(x, y, C[y === top[x] ? 2 : faceMoon ? 1 : 0], M.CITY);
+  }
+  for (const [x, w, y0] of blds) for (let y = y0 + 3; y < base - 2; y += 4) for (let i = 2; i < w - 2; i += 3) if (r() < wp) {
+    const c = r(); P.set(x + i, y, WIN[c > .85 ? 4 : c > .5 ? 3 : c > .25 ? 2 : 1], M.CITY); if (near && c > .45) TWINKLE.push([x + i, y, r() * 9]); }
+}
+function landmarks(P) {
+  const C = CITYN, base = WATER_Y + 2;
+  const dx = 220;                                                     // a domed hall seen through an arch
+  for (let y = 200; y < base; y++) for (let x = dx - 12; x <= dx + 12; x++) P.set(x, y, C[x >= dx + 11 ? 1 : 0], M.CITY);
+  for (let y = 184; y < 200; y++) for (let x = dx - 14; x <= dx + 14; x++) { const d = Math.hypot(x - dx, y - 200); if (d > 14.2) continue; P.set(x, y, C[d > 13 && x > dx - 2 ? 2 : 0], M.CITY); }
+  for (let y = 176; y < 186; y++) P.set(dx, y, C[1], M.CITY);
+  for (let i = -8; i <= 8; i += 4) for (let y = 206; y < 212; y++) P.set(dx + i, y, WIN[y < 208 ? 2 : 3], M.CITY);
+  const tx = 452;                                                     // a clock tower, its face lit
+  for (let y = 164; y < base; y++) for (let x = tx - 6; x <= tx + 6; x++) P.set(x, y, C[x <= tx - 6 ? 1 : 0], M.CITY);
+  for (let y = 146; y < 164; y++) { const hw = Math.round((y - 146) / 18 * 7); for (let x = tx - hw; x <= tx + hw; x++) P.set(x, y, C[x === tx - hw ? 2 : 0], M.CITY); }
+  for (let y = -3; y <= 3; y++) for (let x = -3; x <= 3; x++) { const d = Math.hypot(x, y); if (d <= 3.2) P.set(tx + x, 174 + y, WIN[d < 1.5 ? 4 : 3], M.CITY); }
+  P.set(tx, 172, WIN[1], M.CITY); P.set(tx + 1, 174, WIN[1], M.CITY);                                   // the hands
+}
+// the aqueduct, intact, as a function of position: which part of it (if any) is at (x, y). The collapse is applied after, as data
+function aqIntact(x, y) {
+  if (y < 90 || y > WATER_Y + 2) return 0;
+  if (y <= 93) return 1;                                              // coping
+  if (y <= 109) return 2;                                             // channel wall
+  if (y <= 143) { const u = ((x - 4) % 20 + 20) % 20; if (u >= 5 && u < 15 && (y >= 120 || Math.hypot(u - 9.5, y - 120) < 5)) return 0; return 3; }
+  if (y <= 149) return 4;                                             // string course
+  const u = ((x - 30) % 76 + 76) % 76, d = Math.hypot(u + .5 - 38, y - 182);
+  if (u >= 10 && u < 66 && (y >= 182 || d < 28)) return y < 182 && d >= 25.5 ? 6 : 0;   // an arch opening (6: the soffit seen inside it)
+  if (y < 184 && d < 33) return 7;                                    // voussoirs
+  return 5;                                                           // piers and spandrels
+}
+// the block a pixel belongs to, on the SAME grid the painter draws mortar on: courses of 4 rows (5 on the piers), blocks 9 px
+// (11 on the piers) in running bond, and 10-degree voussoirs on the arches. Masonry fails a whole block at a time, so a break
+// that removes whole blocks of this grid steps along the bond like real ruins; a break cut on its own grid reads designed
+function aqBlock(p, x, y) {
+  if (p === 6 || p === 7) {
+    const cx = Math.round((x - 67.5) / 76) * 76 + 67.5; let a = Math.atan2(182 - y, cx - x) * 57.2958; if (a < -90) a += 360;
+    const s = Math.floor(a / 10), m = (s + .5) * Math.PI / 18;     // 0 degrees at the left springing, 90 at the crown
+    return { id: cx * 100 + s + 50, cx: cx - 30.5 * Math.cos(m), cy: 182 - 30.5 * Math.sin(m), ch: 4, arch: cx, a: s * 10 };
+  }
+  const ch = p === 5 ? 5 : 4, row = Math.floor(y / ch), off = (row & 1) * 5, bw = p === 5 ? 11 : 9, bx = Math.floor((x + off) / bw);
+  return { id: (p === 5 ? 1e6 : 0) + row * 1000 + bx, cx: bx * bw - off + bw / 2, cy: row * ch + ch / 2, ch };
+}
+// the collapse, in backdrop plate pixels. Every number here was placed by eye; the rules behind them are in the skill
+const RUIN = {
+  // the break line: first solid row at x. Asymmetric: a steep fractured side (left, its steps facing the moon) over 26 px and a
+  // long stepped slope (right) over 68 px; the deepest point a third of the way across; a flat shelf where the string course holds
+  line: [[238, 90], [242, 92], [245, 101], [248, 111], [251, 127], [254, 139], [258, 145], [262, 152], [265, 160], [268, 166], [272, 188], [318, 188],
+    [324, 177], [330, 171], [340, 168], [346, 165], [350, 160], [354, 151], [366, 146], [370, 138], [376, 131], [380, 122], [388, 116], [392, 106], [398, 101], [402, 95], [408, 90]],
+  jit: .55,                                   // edge blocks stay or go at random within +-.55 of a course of the line
+  arch: { cx: 295.5, keep: 60, chip: 70 },    // the half arch: voussoirs up to 60 degrees stay in mid-air, the next one keeps only its inner half
+  chip: .42,                                  // chance that an exposed top corner of a block has lost its corner pixel
+  holes: [[228, 101, 0, -5], [404, 157, 11, 0], [436, 99, -5, -4]],   // [x, y, dx, dy]: the block at x,y and the one at x+dx,y+dy   // whole blocks knocked out near (not on) the break: sky shows through
+  cracks: [[247, 112, -1, 4], [252, 150, -1, 3], [357, 152, 1, 4], [399, 104, 1, 3]],   // stair-step cracks along the mortar: [x, y, dir, courses]
+  heap: { xc: 304, hl: 34, hr: 24, H: 21, n: 52, seed: 5 },   // the heap at the waterline: peak x, half-widths left and right, height, stones
+  loose: [[252, 5, 3], [329, 6, 3], [336, 3, 2], [360, 4, 2], [300, 7, 4, 'water'], [318, 5, 3, 'water']],   // [x, w, h]: single blocks dropped onto whatever is below
+  weeds: [[333, 7, 3], [255, 5, 11], [387, 4, 23]],   // [x, height, seed]: tufts rooted on the broken tops
+};
+const lineAt = (L, x) => { if (x <= L[0][0] || x >= L[L.length - 1][0]) return 0; for (let i = 1; i < L.length; i++) if (x <= L[i][0]) { const [x0, y0] = L[i - 1], [x1, y1] = L[i]; return y0 + (y1 - y0) * (x - x0) / (x1 - x0); } return 0; };
+let AQ = null, CRACK = null;                                          // the aqueduct after the collapse (a part id per pixel), and its cracks
+const aqPart = (x, y) => x < 0 || y < 0 || x >= BW || y >= BH ? 0 : AQ[y * BW + x];
+const aqEmpty = (x, y) => { const p = aqPart(x, y); return p === 0 || p === 6; };
+function buildAqueduct() {
+  AQ = new Uint8Array(BW * BH); CRACK = new Uint8Array(BW * BH);
+  for (let y = 88; y <= WATER_Y + 2; y++) for (let x = 0; x < BW; x++) AQ[y * BW + x] = aqIntact(x, y);
+  const { line, jit, arch } = RUIN, X0 = line[0][0], X1 = line[line.length - 1][0];
+  // 1. whole blocks above the line go; a block near the line stays or goes on its own hash, so the edge is never a clean staircase
+  for (let y = 88; y <= WATER_Y + 2; y++) for (let x = X0; x <= X1; x++) { const i = y * BW + x, p = AQ[i]; if (!p) continue;
+    const B = aqBlock(p, x, y);
+    if (B.arch === arch.cx && B.a < arch.keep) continue;                                                  // the half arch, standing in air
+    if (B.arch === arch.cx && B.a < arch.chip && Math.hypot(x + .5 - arch.cx, y - 182) < 30.5) continue;  // its last voussoir, snapped
+    const yl = lineAt(line, B.cx); if (yl && B.cy < yl + (hash2(B.id, 17) - .5) * 2 * jit * B.ch) AQ[i] = 0; }
+  // 2. a few blocks knocked out of the wall beside the break
+  //    a lone missing block is a clean rectangle and reads as a window, so take a second block beside or above it and bite the rim
+  for (const [hx, hy, dx, dy] of RUIN.holes) { const ids = new Set(); for (const [x, y] of [[hx, hy], [hx + dx, hy + dy]]) { const p = AQ[y * BW + x]; if (p) ids.add(aqBlock(p, x, y).id); }
+    const gone = [], rim = [];
+    for (let y = hy - 14; y <= hy + 14; y++) for (let x = hx - 16; x <= hx + 16; x++) { const q = aqPart(x, y); if (q && q !== 6 && ids.has(aqBlock(q, x, y).id)) gone.push(y * BW + x); }
+    for (const i of gone) AQ[i] = 0;
+    for (let y = hy - 14; y <= hy + 14; y++) for (let x = hx - 16; x <= hx + 16; x++) { const i = y * BW + x; if (!AQ[i] || AQ[i] === 6) continue;
+      if ((aqEmpty(x, y + 1) || aqEmpty(x - 1, y) || aqEmpty(x + 1, y)) && gone.some(g => Math.abs(g % BW - x) + Math.abs(((g / BW) | 0) - y) === 1)
+        && hash2((x >> 1) * 7 + hx, y * 11 + hy) < .45) rim.push(i); }                            // bites in 2 px runs, not single-pixel noise
+    for (const i of rim) AQ[i] = 0; }
+  // 3. nothing floats: keep only what is connected to the piers' feet
+  const settle = () => { const keep = new Uint8Array(BW * BH), st = [];
+    for (let x = 0; x < BW; x++) { const i = (WATER_Y + 2) * BW + x; if (AQ[i]) { keep[i] = 1; st.push(i); } }
+    while (st.length) { const i = st.pop(), x = i % BW; for (const j of [x > 0 ? i - 1 : -1, x < BW - 1 ? i + 1 : -1, i - BW, i + BW]) if (j >= 0 && j < AQ.length && AQ[j] && !keep[j]) { keep[j] = 1; st.push(j); } }
+    for (let i = 0; i < AQ.length; i++) if (AQ[i] && !keep[i]) AQ[i] = 0; };
+  settle();
+  // 4. chipped corners: an exposed top corner loses its pixel (only where the block is at least 3 px wide, or it leaves a 1 px spike)
+  const chips = [];
+  for (let y = 89; y < WATER_Y; y++) for (let x = X0 - 4; x <= X1 + 4; x++) { if (aqEmpty(x, y) || !aqEmpty(x, y - 1) || aqEmpty(x, y + 1)) continue;
+    const side = aqEmpty(x - 1, y) ? 1 : aqEmpty(x + 1, y) ? -1 : 0; if (!side || aqEmpty(x + side, y) || aqEmpty(x + 2 * side, y)) continue;
+    if (hash2(x * 3 + 1, y * 5 + 2) < RUIN.chip) chips.push(y * BW + x); }
+  for (const i of chips) AQ[i] = 0;
+  settle();
+  // 5. stair-step cracks: masonry cracks along its mortar, down a head joint, along a bed joint to the next head joint, and so on
+  for (const [cx, cy, dir, n] of RUIN.cracks) { let x = cx, y = cy;
+    for (let k = 0; k < n; k++) { const p = aqPart(x, y); if (!p || p === 6 || p === 7) break; const ch = p === 5 ? 5 : 4, bw = p === 5 ? 11 : 9;
+      do { if (aqPart(x, y)) CRACK[y * BW + x] = k ? 1 : 2; y++; } while (y % ch !== 0 && y < WATER_Y);
+      const off = (Math.floor(y / ch) & 1) * 5; let g = 0;
+      do { if (aqPart(x, y)) CRACK[y * BW + x] = 1; x += dir; g++; } while ((x + off) % bw !== 0 && g < bw); } }
+}
+// the first solid row at or below y0 in column x (aqueduct only): where a loose block or a weed comes to rest
+const restOn = (x, y0 = 88) => { for (let y = y0; y <= WATER_Y + 2; y++) if (!aqEmpty(x, y)) return y; return WATER_Y + 2; };
+// one fallen block, shaded like the masonry it came from: the moon is above and to the right, so a lit top, a lit face toward
+// the moon, a dark face away from it, chipped top corners; darker the deeper it lies (k 0..1)
+function rubbleBlock(P, x, y, w, h, k, sd) {
+  const towardMoon = x < MOONX ? 1 : -1, t0 = .3 + (hash2(sd, 3) - .5) * .14 - k * .1;
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const X = x + i, Y = y + j; if (Y > WATER_Y + 1) continue;
+    if (j === 0 && (i === 0 || i === w - 1) && hash2(sd + i, 9) < .5) continue;
+    let t = t0 + (hash2(X, Y + 7) - .5) * .08;
+    if (j === 0) t += .38; else if (towardMoon > 0 ? i === w - 1 : i === 0) t += .18; else if (towardMoon > 0 ? i === 0 : i === w - 1) t -= .12;   // strong value steps: it must read at full frame
+    if (Y >= WATER_Y - 1) t = Y >= WATER_Y ? t * .55 : t + .16;                                       // the wet line, then the water over it
+    P.ramp(X, Y, STONE, t, M.STONE); }
+}
+// the heap under the break: a mound silhouette (wider than tall, peaked off-centre, under where most of it fell) filled with a dark
+// crevice tone, then stones scattered inside it and painted top to bottom, so each lower stone covers the foot of the ones behind
+// it and leaves their lit tops showing. Stones whose centre is inside the mound are drawn whole, which is what breaks its outline.
+// (Blocks dropped onto a heightmap stacked into towers; blocks in courses read as a wall; scattered stones read as rubble)
+function rubbleHeap(P, { xc, hl, hr, H, n, seed }) {
+  const r = mulberry32(seed), base = WATER_Y + 1;
+  let wl = Math.round(xc), wr = wl; while (wl > 0 && aqEmpty(wl - 1, WATER_Y - 3)) wl--; while (wr < BW - 1 && aqEmpty(wr + 1, WATER_Y - 3)) wr++;   // the piers are walls
+  const top = x => { const u = (x - xc) / (x < xc ? hl : hr); return u <= -1 || u >= 1 ? 999 : base - H * Math.pow(1 - u * u, 1.4) * (.85 + .3 * hash2(x >> 2, seed)); };
+  for (let x = wl; x <= wr; x++) for (let y = Math.ceil(top(x)) + 1; y <= base; y++) P.ramp(x, y, STONE, .03 + (hash2(x, y) - .5) * .04, M.STONE);   // the crevices between stones: near black
+  const stones = [];
+  for (let k = 0; k < n * 6 && stones.length < n; k++) { const x = xc - hl + r() * (hl + hr), y = base - r() * H; if (y < top(Math.round(x)) + 1 || x < wl + 2 || x > wr - 2) continue;
+    const w = 3 + (r() * 5 | 0), h = 2 + (r() * 3 | 0); stones.push([clamp(Math.round(x - w / 2), wl, wr - w + 1), Math.round(y - h / 2), w, h]); }
+  stones.sort((a, b) => (a[1] + a[3]) - (b[1] + b[3]));
+  stones.forEach(([x, y, w, h], i) => rubbleBlock(P, x, y, w, h, clamp((y - (base - H)) / H, 0, 1), seed * 97 + i));
+}
+// a standing tuft rooted on a broken top: a few blades leaning at random and a leafy lump at the root, lit on the moon side
+function weedTuft(P, x, y, h, sd) {
+  const r = mulberry32(sd);
+  for (let b = 0; b < 5; b++) { const bx = x + Math.round((b - 2) * 1.3 + (r() - .5)), bh = Math.max(2, Math.round(h * (.45 + .55 * r()))), lean = (r() - .45) * 2.2;
+    for (let j = 0; j < bh; j++) P.ramp(bx + Math.round(lean * j * j / bh / bh * 2), y - 1 - j, IVY, .32 + .42 * j / bh + (bx > x ? .1 : 0) + (r() - .5) * .16, M.IVY); }
+  for (let j = 0; j < 2; j++) for (let i = -2; i <= 2; i++) if (r() > .25 - j * .2 && !(j && Math.abs(i) === 2)) P.ramp(x + i, y - 1 - j, IVY, .3 + (i > 0 ? .22 : 0), M.IVY);
+}
+const IVY_BACK = [[48, 110, 30, 5], [104, 150, 44, 6], [178, 150, 26, 4], [247, 110, 15, 2.5], [398, 150, 52, 7], [424, 110, 18, 4], [486, 150, 34, 5], [570, 110, 28, 5], [628, 150, 40, 6]];
+function paintBackdrop() {
+  const P = new Plate(BW, BH), r = mulberry32(91);
+  for (let y = 0; y < BH; y++) for (let x = 0; x < BW; x++) {                       // sky: night gradient, the moon's glow, faint painted wisps
+    const d = Math.hypot(x - MOONX, (y - MOONY) * 1.15);
+    P.ramp(x, y, SKY, .04 + .46 * Math.pow(Math.min(y, 250) / 250, 1.6) + .55 * Math.exp(-d / 22) + .22 * Math.exp(-d / 105) + .16 * smooth(110, 230, y) + (fbm(x * .02, y * .03) - .5) * .08, M.SKY);   // + the town's glow low on the horizon
+  }
+  for (let i = 0; i < 320; i++) { const x = r() * BW | 0, y = r() * 190 | 0, b = r() * (1 - y / 230) * clamp((Math.hypot(x - MOONX, y - MOONY) - 40) / 80, 0, 1); if (b < .2) continue; P.set(x, y, STAR[b > .66 ? 2 : b > .38 ? 1 : 0], M.SKY); }
+  for (let y = -11; y <= 11; y++) for (let x = -11; x <= 11; x++) { const d = Math.hypot(x, y); if (d > 10.5) continue;
+    const k = Math.sqrt(1 - (d / 11) ** 2), mare = fbm((x + 31) * .28, (y + 7) * .28) > .53 ? .26 : 0; P.ramp(MOONX + x, MOONY + y, MOON, .12 + .82 * k - mare - (x < -5 ? .14 : 0), M.MOON); }
+  skyline(P, r, 230, 14, 66, CITYF, .045, false);
+  skyline(P, r, WATER_Y, 6, 36, CITYN, .09, true);
+  landmarks(P);
+  for (let y = WATER_Y; y < BH; y++) for (let x = 0; x < BW; x++) {                 // the canal, painted dark: reflections are added at runtime
+    const v = (y - WATER_Y) / (BH - WATER_Y), n = fbm(x * .04, y * .6);
+    P.ramp(x, y, WATER, .56 - v * .5 + (n - .5) * .3 + (vnoise(x * .2, y * 1.3) > .74 ? .14 : 0), M.WATER);
+  }
+  buildAqueduct(); const empty = aqEmpty;
+  for (let y = 88; y <= WATER_Y + 2; y++) for (let x = 0; x < BW; x++) {
+    const p = aqPart(x, y); if (!p) continue; let t;
+    if (p === 6) t = .08 + hash2(x, y) * .05;
+    else {
+      const ch = p === 5 ? 5 : 4, row = Math.floor(y / ch), off = (row & 1) * 5, bw = p === 5 ? 11 : 9, bx = Math.floor((x + off) / bw);
+      t = { 1: .5, 2: .3, 3: .3, 4: .46, 5: .26, 7: .37 }[p] + (hash2(bx, row) - .5) * .12 + (fbm(x * .08, y * .08) - .5) * .14;
+      if (p === 7) { const a = Math.atan2(y - 182, ((x - 30) % 76 + 76) % 76 + .5 - 38) * 57.3; if (((a % 10) + 10) % 10 < 1.4) t -= .16; }
+      else if (y % ch === 0 || (x + off) % bw === 0) t -= .13;                             // mortar
+      if (p === 5 && y > 150 && fbm(x * .6, y * .015) > .6) t -= .08;                     // stains run down the piers
+      const towardMoon = x < MOONX ? 1 : -1;
+      if (empty(x, y - 1)) t += .3;                                                         // top edges catch the moon
+      if (empty(x + towardMoon, y)) t += .26; else if (empty(x - towardMoon, y)) t -= .04;   // so do the faces turned to it
+      if (p === 5 && y >= WATER_Y - 2 && y <= WATER_Y - 1) t += .22;                       // the wet line
+      if (CRACK[y * BW + x]) t = CRACK[y * BW + x] === 2 ? .02 : t - .24;                // cracks: darkest where they open at the break
+    }
+    P.ramp(x, y, STONE, t, M.STONE);
+  }
+  // the cut channel, still full: its water shows in section at both ends of the break
+  { const L = RUIN.line, X0 = L[0][0], X1 = L[L.length - 1][0];
+    for (let y = 96; y <= 105; y++) { let xl = X0; while (xl < X1 && !empty(xl + 1, y)) xl++; let xr = X1; while (xr > X0 && !empty(xr - 1, y)) xr--;
+      for (const x of [xl - 1, xl, xr, xr + 1]) if (aqPart(x, y) === 2) P.ramp(x, y, WATER, .92 - (y - 96) * .035, M.STONE); } }
+  // moss on the broken tops: a pixel or two of green where rain sits, never along a whole edge
+  { const L = RUIN.line; for (let x = L[0][0] - 2; x <= L[L.length - 1][0] + 2; x++) for (let y = 89; y < WATER_Y; y++) {
+    if (empty(x, y) || !empty(x, y - 1)) continue; const h = hash2(x * 7, y * 3 + 11); if (h < .2) { P.ramp(x, y, IVY, .25 + h * 2, M.STONE); if (h < .06) P.ramp(x, y - 1, IVY, .4, M.STONE); } } }
+  // what fell: a heap at the waterline under the break, single blocks dropped onto the broken tops and into the canal
+  rubbleHeap(P, RUIN.heap);
+  RUIN.loose.forEach(([x, w, h, where], i) => { let y = WATER_Y + 2; if (where !== 'water') for (let k = 0; k < w; k++) y = Math.min(y, restOn(x + k, 100)); else y = WATER_Y + 2;
+    rubbleBlock(P, x, y - h, w, h, where === 'water' ? .3 : 0, 400 + i);
+    if (where === 'water') for (let k = -2; k < w + 2; k += 2) P.ramp(x + k, WATER_Y + 2, WATER, .95, M.WATER); });   // a broken ripple line where it meets the water
+  RUIN.weeds.forEach(([x, h, sd]) => weedTuft(P, x, restOn(x, 100), h, sd));
+  IVY_BACK.forEach(([x, y, len, w], i) => ivyStrand(P, x, y, len, w, i * 3.7 + 1, MOONX));
+  return P;
+}
+
+// ───────────────────────── 3. painting the stage: a tower with a lit window, a lamp, a colonnade, a wet quay
+const PUDDLES = [[232, 312, 30, 3], [400, 322, 56, 5], [520, 309, 24, 2.5], [300, 338, 46, 6], [118, 330, 40, 5], [598, 321, 34, 4], [660, 344, 46, 6], [452, 352, 36, 5], [40, 348, 30, 5], [583, 307, 14, 2.2], [643, 307, 14, 2.2]];
+const inPuddle = (x, y) => PUDDLES.some(([cx, cy, rx, ry]) => ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1);
+const LIGHTS = [[400.5, 195, 100, 1, 1.1], [400.5, 306, 72, .7, 3.2], [78, 165, 64, .95, .85], [82, 304, 56, .5, 3.2], [208, 160, 50, .7, 1.1], [643, 272, 76, .75, 1.1], [132, 300, 30, .45, 3]];   // baked into the stage: lamp, its pool, window, its spill, lantern, doorway, door slit
+function paintStage() {
+  const P = new Plate(SW, SH);
+  const warm = (x, y) => { let w = 0; for (const [lx, ly, r, k, sq] of LIGHTS) { const d = Math.hypot(x - lx, (y - ly) * sq) / r; w = Math.max(w, k * Math.exp(-d * d * 2.4)); } return w; };
+  // the baked light: a dithered handover from the cool ramp to the warm one, the way a pixel artist paints a lamp's falloff
+  const shade = (x, y, t, mat, cool = TOWER) => { const w = warm(x, y); if (w > .16 + bay(x, y) * .2) P.ramp(x, y, WARM, t * .6 + (w - .16) * .8, mat); else P.ramp(x, y, cool, t, mat); };   // a narrow dithered handover, not a whole wall of checkerboard
+  // tower wall
+  for (let y = 0; y < QUAY_Y; y++) { const xe = y < 32 ? 178 : 186; for (let x = 0; x <= xe; x++) {
+    const ch = 6, row = Math.floor(y / ch), off = (row & 1) * 7, bw = 14, bxi = Math.floor((x + off) / bw);
+    let t = .3 + (hash2(bxi, row + 50) - .5) * .14 + (fbm(x * .07, y * .05) - .5) * .16;
+    if (y % ch === 0 || (x + off) % bw === 0) t -= .12;
+    if (x >= xe - 1) t += .26;                                                  // the corner catches the moon
+    if (y > 47 && fbm(x * .4, y * .02) > .64) t -= .06;                         // rain streaks under the gutter
+    shade(x, y, t, M.STONE);
+  } }
+  for (let y = 32; y <= 45; y++) for (let x = 0; x <= 193; x++) {              // cornice
+    let t = y === 32 ? .78 : y <= 35 ? .52 : y <= 38 ? .26 : y <= 42 ? (((x >> 1) & 1) ? .46 : .14) : .42;
+    if (x >= 192) t += .18; t += (hash2(x >> 3, y) - .5) * .06; shade(x, y, t, M.STONE);
+  }
+  for (let x = 0; x <= 186; x++) shade(x, 46, .06, M.STONE);
+  for (let x = 0; x <= 197; x++) for (let y = 47; y <= 49; y++) P.ramp(x, y, IRON, y === 47 ? .72 : y === 48 ? .4 : .16, M.IRON);   // gutter
+  for (let y = 47; y <= 55; y++) for (let x = 194; x <= 198; x++) P.ramp(x, y, IRON, y === 55 && x > 194 && x < 198 ? .02 : x === 198 ? .78 : x === 194 ? .25 : .45, M.IRON);
+  // window
+  for (let y = 124; y <= 192; y++) for (let x = 56; x <= 100; x++) { const key = y < 131 && x >= 74 && x <= 82; if (y < 126 && !key) continue;
+    shade(x, y, (key ? .58 : .46) + (hash2(x >> 2, y >> 3) - .5) * .1 - ((y - 126) % 8 === 0 && !key ? .12 : 0), M.STONE); }
+  for (let y = 131; y <= 186; y++) for (let x = 61; x <= 95; x++) {
+    let t = .86 - .36 * Math.abs(y - 146) / 40 - .3 * Math.abs(x - 80) / 30, Rm = GLASS, mat = M.GLASS;
+    const post = (x >= 64 && x <= 65) || (x >= 74 && x <= 75), chair = x >= 64 && x <= 75 && (post ? y >= 161 : y >= 163 && (y <= 164 || y >= 167));
+    if (chair) { Rm = WOOD; mat = M.WOOD; t = .1; }   // a chair back inside, backlit: two posts, a rail, a gap of glass, a solid panel the candle's flame reads against
+    if ((x >= 77 && x <= 79) || y === 149 || y === 150) { Rm = WOOD; t = .55; mat = M.WOOD; }
+    if (x <= 64 || x >= 92) { Rm = CURTAIN; t = .25 + ((x & 1) ? .14 : 0) + (y - 131) / 55 * .3; mat = M.WOOD; }
+    P.ramp(x, y, Rm, t, mat, Rm === GLASS ? .45 : 1);   // a narrow dither on big smooth glass, or the pane turns to checkerboard
+  }
+  for (let y = 178; y <= 186; y++) for (let x = 69; x <= 71; x++) P.set(x, y, hex(x === 71 ? '#b89878' : '#efe0c0'), M.WOOD);   // the candle
+  for (const [dx, dy, n] of [[-1, -1, 6], [1, -1, 6], [0, -1, 8], [-1, -.45, 5], [1, -.5, 5], [-.4, -1, 7], [.5, -1, 7]]) for (let i = 0; i < n; i++) P.set(86 + Math.round(dx * i * (1 - i / 22)), 181 + Math.round(dy * i + (Math.abs(dx) > .9 ? i * i * .05 : 0)), hex(i > n - 3 ? '#2a1c14' : '#1a1410'), M.WOOD);   // a plant against the glow
+  for (let y = 182; y <= 186; y++) for (let x = 83; x <= 89; x++) P.set(x, y, hex('#24150f'), M.WOOD);
+  for (let y = 187; y <= 190; y++) for (let x = 52; x <= 104; x++) shade(x, y, y === 187 ? .8 : .44, M.STONE);   // sill
+  for (let y = 191; y <= 197; y++) for (let x = 55; x <= 101; x++) shade(x, y, y === 191 ? .5 : y === 194 ? .1 : .3, M.WOOD, WOOD);
+  // door
+  for (let y = 232; y < QUAY_Y; y++) for (let x = 114; x <= 151; x++) { const X = x + .5, cx = 132.5, inO = Math.abs(X - cx) <= 18 && (y >= 250 || Math.hypot(X - cx, y - 250) <= 18), inD = Math.abs(X - cx) <= 14 && (y >= 250 || Math.hypot(X - cx, y - 250) <= 14);
+    if (!inO) continue; if (!inD) { shade(x, y, .46 + (hash2(Math.atan2(y - 250, X - cx) * 4 | 0, 2) - .5) * .14, M.STONE); continue; }
+    if (y >= 294) { P.ramp(x, y, GLASS, .72, M.GLASS); continue; }
+    if (y === 256 || y === 257 || y === 279 || y === 280) { P.ramp(x, y, IRON, y % 2 ? .2 : .5, M.IRON); continue; }
+    shade(x, y, .34 + ((x - 118) % 5 === 0 ? -.25 : 0) + (hash2(x, y >> 2) - .5) * .08, M.WOOD, WOOD); }
+  P.set(140, 268, GLASS[5], M.GLASS);
+  // lantern bracket
+  for (let y = 135; y <= 157; y++) for (let x = 184; x <= 187; x++) P.ramp(x, y, IRON, x === 187 ? .55 : .28, M.IRON);
+  for (let x = 186; x <= 209; x++) { P.ramp(x, 139, IRON, .6, M.IRON); P.ramp(x, 140, IRON, .22, M.IRON); }
+  for (let i = 0; i <= 18; i++) { const x = Math.round(188 + i), y = Math.round(154 - i * 13 / 18); P.ramp(x, y, IRON, .35, M.IRON); P.ramp(x, y + 1, IRON, .15, M.IRON); }
+  for (const [x, y] of [[209, 138], [210, 137], [210, 136], [209, 135], [208, 136]]) P.ramp(x, y, IRON, .55, M.IRON);
+  // colonnade: roof, entablature, columns, arches, a lit doorway inside
+  const ARCH = [583, 643, 703], COLX = [613, 673];
+  const inArch = (x, y) => { for (const cx of ARCH) if (Math.abs(x + .5 - cx) < 24 && (y >= 196 || Math.hypot(x + .5 - cx, y - 196) < 24)) return cx; return 0; };
+  for (let y = 96; y < QUAY_Y; y++) for (let x = 546; x < SW; x++) {
+    const X = x + .5;
+    if (y < 108) { if (y < 98 + (x - 546) * 0) { /* slope rises behind */ } const t = y === 98 ? .62 : .22 + ((y - 98) % 4 === 0 ? -.08 : 0) + (hash2(x / 6 | 0, y >> 2) - .5) * .08; if (y >= 98) P.ramp(x, y, ROOF, t, M.ROOF); continue; }
+    if (y <= 119) { const tx = x % 6, cur = Math.abs(tx - 2.5); if (y >= 117 && cur > 2.6 - (y - 117) * .9) continue; let t = y === 108 ? .85 : .44 - (y - 108) * .02 + (hash2(x / 6 | 0, 3) - .5) * .1; if (tx === 0) t -= .15; if (y === 116) t += .12; P.ramp(x, y, ROOF, t, M.ROOF); continue; }
+    if (y <= 152) { const t = y === 120 ? .72 : y <= 124 ? .5 : y <= 142 ? .32 + (hash2(x >> 4, 1) - .5) * .06 : y <= 146 ? (((x >> 1) & 1) ? .46 : .12) : y === 152 ? .12 : .4; shade(x, y, t + (x <= 547 ? .25 : 0), M.STONE); continue; }
+    const col = COLX.find(cx => Math.abs(X - cx) <= ((y <= 158 || y >= 286) ? 8 : 6));
+    if (col) { const rel = X - (col - 6); let t = (y <= 158 || y >= 286) ? (y === 153 || y === 286 ? .62 : .42) : .2 + .3 * (1 - rel / 12) + (Math.round(rel) % 3 === 0 ? -.08 : 0); if (rel < 1.2) t += .2; shade(x, y, t, M.STONE); continue; }
+    if (x <= 559) { const row = Math.floor(y / 5), off = (row & 1) * 6; let t = .3 + (hash2((x + off) / 12 | 0, row) - .5) * .12 - (y % 5 === 0 ? .12 : 0); if (x <= 547) t += .28; shade(x, y, t, M.STONE); continue; }
+    const a = inArch(x, y);
+    if (a) {
+      const d = Math.hypot(X - a, y - 196);
+      if (y < 196 && d >= 21) { shade(x, y, .1, M.STONE); continue; }                                       // the soffit
+      const door = Math.abs(X - 643) < 9 && (y >= 250 || Math.hypot(X - 643, y - 250) < 9) && y >= 241;
+      const win = x >= 578 && x <= 588 && y >= 214 && y <= 236 && x !== 583 && y !== 225;
+      if (door) { P.ramp(x, y, GLASS, .22 + .5 * (y - 241) / 55, M.GLASS); continue; }
+      if (win) { P.ramp(x, y, GLASS, .2 + (y - 214) / 22 * .14, M.GLASS); continue; }
+      const row = Math.floor(y / 6), off = (row & 1) * 8; shade(x, y, .1 + (hash2((x + off) / 16 | 0, row) - .5) * .06 - (y % 6 === 0 ? .04 : 0), M.STONE); continue;
+    }
+    const da = Math.min(...ARCH.map(cx => Math.hypot(X - cx, y - 196)));
+    if (y < 197 && da < 28.5) { const cx = ARCH.find(c => Math.hypot(X - c, y - 196) < 28.5), ang = Math.atan2(y - 196, X - cx) * 57.3; let t = .42 + (hash2(ang / 12 | 0, cx) - .5) * .1; if (((ang % 12) + 12) % 12 < 1.6) t -= .18; shade(x, y, t, M.STONE); continue; }
+    const row = Math.floor(y / 5), off = (row & 1) * 6; shade(x, y, .3 + (hash2((x + off) / 12 | 0, row) - .5) * .12 - (y % 5 === 0 || (x + off) % 12 === 0 ? .12 : 0), M.STONE);
+  }
+  // quay: coping along the canal, wall plinths, flagstones in perspective, puddles
+  for (let y = QUAY_Y - 1; y <= 300; y++) for (let x = 0; x < SW; x++) {
+    const canal = x > 188 && x < 546; if (!canal && y < QUAY_Y) continue;
+    if (canal) shade(x, y, (y === QUAY_Y - 1 ? .72 : .46) + (hash2(x / 22 | 0, 1) - .5) * .1 - (x % 22 === 0 ? .2 : 0), M.COPING); else shade(x, y, .16, M.STONE);
+  }
+  const ROWS = [301, 305, 310, 316, 323, 331, 340, 350, 360];
+  for (let r = 0; r < ROWS.length - 1; r++) { const bwr = 12 + r * 5, off = (r % 2) * (bwr >> 1);
+    for (let y = ROWS[r]; y < ROWS[r + 1]; y++) for (let x = 0; x < SW; x++) {
+      const bxi = Math.floor((x + off) / bwr); let t = .3 + (hash2(bxi, r) - .5) * .12 - r * .012 + (fbm(x * .05, y * .1) - .5) * .1;
+      if (y === ROWS[r] || (x + off) % bwr === 0) t -= .16; else if (y === ROWS[r] + 1) t += .06;
+      shade(x, y, t, M.FLOOR);
+    } }
+  for (let y = 301; y < SH; y++) for (let x = 0; x < SW; x++) if (inPuddle(x, y)) {
+    const top = !inPuddle(x, y - 1); P.ramp(x, y, WATER, top ? .8 : .22 + (hash2(x >> 3, y) - .5) * .08, M.PUDDLE); }
+  // lamppost: plinth, post, collars, a glass cage with its cap and finial
+  const flat = (x, y, Rm, t, mat) => P.set(x, y, Rm[clamp(Math.round(clamp(t, 0, 1) * (Rm.length - 1)), 0, Rm.length - 1)], mat);   // thin metal is never dithered: a 3-pixel post dithers into rope
+  const LP = 400, iron = (x, y, t) => { const w = warm(x, y); if (w > .5 && t > .25) flat(x, y, WARM, .12 + w * .3 + (t - .3) * .5, M.IRON); else flat(x, y, IRON, t, M.IRON); };
+  for (let y = 180; y <= 299; y++) { let hw = -1;
+    if (y >= 296) hw = 4; else if (y >= 291) hw = 3; else if (y >= 207) hw = (y === 240 || y === 241 || y === 262 || y === 263 || y === 282) ? 2 : 1;
+    else if (y >= 203) hw = y === 203 ? 3 : 1; else if (y >= 188) hw = 5; else if (y >= 184) hw = [1, 3, 5, 6][y - 184]; else hw = 0;
+    for (let x = LP - hw; x <= LP + hw; x++) {
+      if (y >= 189 && y <= 201 && x > LP - 5 && x < LP + 5 && x !== LP) { const d = Math.hypot(x - LP, (y - 196) * .8); P.ramp(x, y, GLASS, (y === 189 ? .45 : .62) + .38 * (1 - d / 7), M.GLASS); continue; }
+      iron(x, y, (x === LP + hw ? .62 : x === LP - hw ? .12 : .3) + (y === 296 || y === 291 ? .2 : 0)); } }
+  for (const bx of [252, 506]) for (let y = 287; y <= 296; y++) { const hw = y <= 288 ? 3 : 2; for (let x = bx - hw; x <= bx + hw; x++) iron(x, y, (x === bx + hw ? .6 : x === bx - hw ? .1 : .3) + (y === 287 ? .3 : 0)); }
+  // ivy that will be lifted off and set swaying: down the tower corner, and trailing from the window box
+  [[162, 47, 40, 3], [170, 47, 72, 4], [177, 47, 56, 4], [184, 47, 34, 3]].forEach(([x, y, l, w], i) => ivyStrand(P, x, y, l, w, i * 5.1 + 40, 260));
+  [[60, 198, 14, 2.5], [68, 198, 24, 3], [77, 198, 18, 2.5], [86, 198, 26, 3], [96, 198, 12, 2.5]].forEach(([x, y, l, w], i) => ivyStrand(P, x, y, l, w, i * 2.3 + 70, 80, .06));
+  return P;
+}
+
+// ───────────────────────── 4. cutting living layers out of a plate (works on any painted image)
+// a hanging strand of leaves painted into a plate (ivy, fronds, moss): narrower and sparser toward its tip, lit on the side facing lightX
+function ivyStrand(P, x0, y0, len, w0, sd, lightX, sparse = .28) {
+  for (let j = 0; j < len; j++) { const u = j / len, cx = x0 + Math.sin(j * .23 + sd) * 1.6, hw = w0 * (1 - u * u * .75) * (.55 + .45 * vnoise(j * .35, sd));
+    for (let i = -Math.ceil(hw); i <= Math.ceil(hw); i++) { if (Math.abs(i) > hw + .3) continue; const x = Math.round(cx + i), y = y0 + j; if (hash2(x * 7 + sd * 13, y * 3) < sparse + u * .3) continue;
+      const lit = (x < lightX ? i : -i) / Math.max(1, hw); P.ramp(x, y, IVY, .42 + lit * .26 + (hash2(x, y + 99) - .5) * .3 - u * .14, M.IVY); } }
+}
+// lift: key pixels by colour inside a rect, copy them out as a strip, fill the hole from the nearest unlifted pixel in each row.
+// The strip is then redrawn one plate row at a time with a sideways offset that grows toward its free end.
+// fixed: 'top' for things that hang (ivy, banners, chains), 'bottom' for things that stand (grass, reeds, flags on poles).
+function lift(P, x, y, w, h, test, amp, sp, ph, fixed = 'top') {
+  const d = P.d, m = new Uint8Array(w * h), m2 = new Uint8Array(w * h);
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const X = x + i, Y = y + j; if (X < 0 || Y < 0 || X >= P.w || Y >= P.h) continue; const k = (Y * P.w + X) * 4; if (d[k + 3] && test(d[k], d[k + 1], d[k + 2], P.m[Y * P.w + X])) m[j * w + i] = 1; }   // test(r, g, b, material): painted plates key by colour, procedural ones may use the material
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const q = j * w + i; m2[q] = m[q] || (i > 0 && m[q - 1]) || (i < w - 1 && m[q + 1]) || (j > 0 && m[q - w]) || (j < h - 1 && m[q + w]) ? 1 : 0; }
+  if (fixed === 'top') for (let i = 0; i < w * 2; i++) m2[i] = 0;        // the fixed rows stay painted: that is where it is held
+  else for (let i = w * (h - 2); i < w * h; i++) m2[i] = 0;
+  const c = canvas(w, h), g = c.getContext('2d'), o = g.createImageData(w, h), rows = new Uint8Array(h);
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const q = j * w + i; if (!m2[q]) continue; const s = ((y + j) * P.w + x + i) * 4; o.data.set(d.subarray(s, s + 4), q * 4); rows[j] = 1; }
+  g.putImageData(o, 0, 0);
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { if (!m2[j * w + i]) continue; let l = i, r = i;
+    while (l >= 0 && m2[j * w + l]) l--; while (r < w && m2[j * w + r]) r++;
+    const src = l >= 0 && (r >= w || i - l <= r - i) ? l : r < w ? r : -1; if (src < 0) continue;
+    const a = ((y + j) * P.w + x + src) * 4, b = ((y + j) * P.w + x + i) * 4; d.copyWithin(b, a, a + 4); }
+  return { c, x, y, w, h, amp, sp, ph, rows, fixed };
+}
+const isLeaf = (r, g, b) => g > r + 6 && g > b + 2;        // green against blue stone and warm light: tune per plate, then check it in the debug view
+function skyMaskOf(P) { const c = canvas(P.w, SKYH), g = c.getContext('2d'), o = g.createImageData(P.w, SKYH);
+  for (let i = 0; i < P.w * SKYH; i++) if (P.m[i] === M.SKY || P.m[i] === M.MOON) { o.data[i * 4] = o.data[i * 4 + 1] = o.data[i * 4 + 2] = o.data[i * 4 + 3] = 255; }
+  g.putImageData(o, 0, 0); return c; }
+// for a painted plate there is no material buffer: key the sky by colour instead, e.g. blue-dominant and brighter than the stone
+//   a = b > r ? clamp((lum - 82) / 46, 0, 1) : 0     (soft edge, so the clouds feather into the silhouette)
+function tinted(src, col) { const c = canvas(src.width, src.height), g = c.getContext('2d'); g.drawImage(src, 0, 0); g.globalCompositeOperation = 'multiply'; g.fillStyle = col; g.fillRect(0, 0, c.width, c.height); g.globalCompositeOperation = 'destination-in'; g.drawImage(src, 0, 0); return c; }
+function rimOf(P, open) { // the edges a flash from behind would catch: tops that border open air
+  const c = canvas(P.w, P.h), g = c.getContext('2d'), o = g.createImageData(P.w, P.h), A = (x, y) => x < 0 || y < 0 || x >= P.w || y >= P.h ? 0 : !open(x, y);
+  for (let y = 0; y < P.h; y++) for (let x = 0; x < P.w; x++) { if (!A(x, y)) continue; const s = !A(x, y - 1) ? 1 : !A(x, y - 2) ? .45 : 0;   // tops only: lit sides on long straight walls read as a picture frame
+    if (s) { const k = (y * P.w + x) * 4; o.data[k] = 170; o.data[k + 1] = 190; o.data[k + 2] = 255; o.data[k + 3] = s * 255; } }
+  g.putImageData(o, 0, 0); return c; }
+function maskRows(P, y0, n, alphaOf) { const c = canvas(P.w, n), g = c.getContext('2d'), o = g.createImageData(P.w, n);
+  for (let j = 0; j < n; j++) for (let x = 0; x < P.w; x++) { const a = alphaOf(x, y0 + j, P.mat(x, y0 + j)); if (a > 0) { const k = (j * P.w + x) * 4; o.data[k] = o.data[k + 1] = o.data[k + 2] = 255; o.data[k + 3] = a * 255; } }
+  g.putImageData(o, 0, 0); return c; }
+// clouds: tileable strips of pixel cumulus, built from shapes (a thresholded noise field reads as scanlines).
+// Each cloud is a heap of round puffs; every puff has its own flat bottom (0-2 rows above the cloud's base), so the underside steps
+// from puff to puff instead of running as one straight line. Shading reads each cloud's union only, in flat bands that follow its outline:
+// the exposed top gets the light (2 rows of rim, then the lit top), the inside is body, the last rows above each local bottom are the
+// belly. Nothing inside: overlap arcs repeated puff after puff read as fish scales. Every band is at least 2 rows: a 1-cell bright
+// row (a lit underside) reads at full frame as a hairline across the sky. No dither.
+function cloudStrip(seed, y0, y1, n, size, tones, even = false) {   // bases between y0 and y1; size ~ cloud length in plate px; tones from CLOUDL / CLOUDD
+  // even: one cloud per slot of w/n px (jittered), so the gaps between clouds are bounded: a deck that must keep crossing the moon
+  const w = 900, h = SKYH, c = canvas(w, h), g = c.getContext('2d'), o = g.createImageData(w, h), cover = new Float32Array(w * h), r = mulberry32(seed);
+  const wrap = x => ((x % w) + w) % w, clouds = [];
+  for (let k = 0; k < n; k++) {
+    const base = Math.round(y0 + r() * (y1 - y0)), len = size * (.55 + r() * .9), rx = r(), cx = even ? (k + .5 + (rx - .5) * .5) * w / n : rx * w, m = 2 + Math.round(len / 16);   // few big puffs: many small ones read as fish scales
+    const puffs = []; clouds.push({ base, puffs });
+    for (let p = 0; p < m; p++) { const u = p / (m - 1), px = cx + (u - .5) * len + (r() - .5) * 5;
+      const rad = Math.max(4, size * .19 * (.5 + .9 * Math.sin(Math.PI * (.12 + .76 * u))) * (.75 + .5 * r()));   // tallest puffs mid-cloud
+      puffs.push({ px, py: base - rad * (.3 + .35 * r()), rad, bot: base - Math.floor(hash2(k * 31 + p, seed) * 3) }); } }
+  // one cloud at a time, the highest first, so a lower cloud lays its own lit top over the body of the one behind it
+  clouds.sort((a, b) => a.base - b.base);
+  const RIM = 1, TOP = 2, BODY = 3, BELLY = 4, capT = Math.max(4, Math.round(size * .07)), bellyT = tones.bellyRows || 3, T = [null, tones.rim, tones.top, tones.body, tones.belly];
+  for (const { base, puffs } of clouds) {
+    const X0 = Math.floor(Math.min(...puffs.map(q => q.px - q.rad))), X1 = Math.ceil(Math.max(...puffs.map(q => q.px + q.rad)));
+    const Y0 = Math.max(0, Math.floor(Math.min(...puffs.map(q => q.py - q.rad)))), Y1 = Math.min(base, h - 1), cw = X1 - X0 + 1, chh = Y1 - Y0 + 1;
+    const cov = new Uint8Array(cw * chh), tid = new Uint8Array(cw * chh);
+    for (const { px, py, rad, bot } of puffs) for (let y = Y0; y <= Math.min(bot, Y1); y++) for (let x = Math.floor(px - rad); x <= Math.ceil(px + rad); x++)
+      if ((x - px) ** 2 + ((y - py) * 1.2) ** 2 <= rad * rad) cov[(y - Y0) * cw + x - X0] = 1;
+    for (let x = 0; x < cw; x++) {                                                // per column: rows of this cloud above (d) and below (e)
+      for (let y = 0, d = 0; y < chh; y++) { const i = y * cw + x; if (!cov[i]) { d = 0; continue; } tid[i] = d < 2 ? RIM : d < capT ? TOP : BODY; d++; }
+      for (let y = chh - 1, e = 0; y >= 0; y--) { const i = y * cw + x; if (!cov[i]) { e = 0; continue; } if (e < bellyT && tid[i] === BODY) tid[i] = BELLY; e++; } }
+    // a sliver of body left between lit bands (under 40 px) is noise, not a valley: give it the lit top's tone
+    const seen = new Uint8Array(cw * chh);
+    for (let i = 0; i < cw * chh; i++) { if (tid[i] !== BODY || seen[i]) continue; const comp = [i], st = [i]; seen[i] = 1;
+      while (st.length) { const j = st.pop(), x = j % cw; for (const q of [x > 0 ? j - 1 : -1, x < cw - 1 ? j + 1 : -1, j - cw, j + cw]) if (q >= 0 && q < cw * chh && !seen[q] && tid[q] === BODY) { seen[q] = 1; st.push(q); comp.push(q); } }
+      if (comp.length < 40) for (const j of comp) tid[j] = TOP; }
+    for (let y = 0; y < chh; y++) for (let x = 0; x < cw; x++) { const t = tid[y * cw + x]; if (!t) continue; const gi = (y + Y0) * w + wrap(x + X0), col = T[t];
+      cover[gi] = 1; o.data.set([col[0], col[1], col[2], 255], gi * 4); } }
+  g.putImageData(o, 0, 0); return { c, cover, w };
+}
+
+// ───────────────────────── 5. build everything once
+const scene = canvas(W, H), ctx = scene.getContext('2d');
+const glowC = canvas(W / 4, H / 4), gctx = glowC.getContext('2d');   // emissive layer at quarter resolution: the post pass blooms it
+const cloudC = canvas(BW, SKYH), cctx = cloudC.getContext('2d');
+const RS = canvas(W, 440), rsx = RS.getContext('2d'), RR = canvas(W, 200), rrx = RR.getContext('2d');
+let BACK, STAGE, CLA, CLB;
+function build() {
+  const b = paintBackdrop(), s = paintStage();
+  const bStrips = IVY_BACK.map(([x, y, len], i) => lift(b, x - 12, y - 1, 24, len + 4, isLeaf, 4 + (i % 3) * 1.5, .8 + (i % 4) * .12, i * 1.9))
+    .concat(RUIN.weeds.map(([x, h], i) => { const y = restOn(x, 100); return lift(b, x - 6, y - h - 3, 13, h + 4, isLeaf, 2, 1.05 + i * .17, i * 2.3 + .7, 'bottom'); }));   // the weeds on the break stand and sway from their roots
+  const sStrips = [lift(s, 152, 46, 44, 84, isLeaf, 7, .95, .4), lift(s, 52, 197, 54, 32, isLeaf, 4, 1.15, 2.2)];
+  b.done(); s.done();
+  BACK = { c: b.c, P: b, strips: bStrips, sky: skyMaskOf(b), flash: tinted(b.c, '#7f98e0'), rim: rimOf(b, (x, y) => y < SKYH && (b.m[y * b.w + x] === M.SKY || b.m[y * b.w + x] === M.MOON) || b.m[y * b.w + x] === M.NONE),
+    water: maskRows(b, WATER_Y, QUAY_Y - WATER_Y, (x, y, m) => m === M.WATER ? .45 + .55 * smooth(.32, .66, fbm(x * .03, y * .9)) : 0) };
+  STAGE = { c: s.c, P: s, strips: sStrips, rim: rimOf(s, (x, y) => !s.d[(y * s.w + x) * 4 + 3]), flash: tinted(s.c, '#5d70a8'),
+    floor: maskRows(s, QUAY_Y, SH - QUAY_Y, (x, y, m) => m === M.PUDDLE ? 1 : m === M.FLOOR ? .5 : m === M.COPING ? .3 : 0) };
+  // the channel pours from wherever the break left its two ends: taken from the plate, so the pours move with the ruin
+  for (const p of POURS) if (p.lip) { const L = RUIN.line; let x = p.lip < 0 ? L[0][0] : L[L.length - 1][0]; while (!aqEmpty(x - p.lip, p.y)) x -= p.lip;
+    while ([1, 2, 3, 4].some(k => aqEmpty(x, p.y - k))) x += p.lip; p.x = x; }   // step back until the lip has stone above it
+  CLA = cloudStrip(31, 26, 150, 13, 84, CLOUDL);   // high moonlit deck: 13 clouds per 900 px, with sky between them
+  CLB = cloudStrip(87, 64, 96, 10, 60, CLOUDD, true);   // low dark scud, banded across the moon's height and spaced evenly, so the moon is never bare for long
+}
+
+// ───────────────────────── 6. the alive tables, in plate coordinates (move the plate, everything stays put)
+const CATCH = [[0, 193, 32], [546, 719, 98], [395, 405, 184], [248, 256, 287], [502, 510, 287]];     // stage surfaces rain lands on: [x0, x1, y]
+// sheet: how far down (0..1) the water holds together before it is only drops. A spout high on a wall is a short stream: drawn as
+// one sheet over 250 rows it read as a scratch down the whole frame
+const POURS = [{ z: ZB, lip: -1, y: 102, rate: 1.25, land: WATER_Y + 3, sheet: .8 }, { z: ZB, lip: 1, y: 104, rate: .4, land: WATER_Y + 3, sheet: .8 }, { z: ZS, x: 196, y: 56, rate: .8, land: 303, sheet: .22 }];
+const LEAKS = [[ZB, 144, 156, WATER_Y + 3, 2.6], [ZB, 372, 156, WATER_Y + 3, 1.9], [ZB, 281, 161, WATER_Y + 3, 2.3], [ZB, 524, 156, WATER_Y + 3, 3.1], [ZB, 600, 156, WATER_Y + 3, 2.2],
+  [ZS, 583, 176, 307, 1.7], [ZS, 643, 176, 307, 2.4], [ZS, 103, 191, 330, 3.3], [ZS, 405, 203, 299, 2.8], [ZS, 26, 50, 348, 2.1]].map(([z, x, y, land, per], i) => ({ z, x, y, land, per, t: (i * .37) % 1 }));
+const FVINE = [{ x: 150, n: 20, ph: 1 }, { x: 236, n: 11, ph: 3.2 }, { x: 40, n: 14, ph: 4.4 }, { x: 1790, n: 13, ph: 5 }, { x: 1872, n: 8, ph: 2.2 }];
+const FCHAIN = [{ x: 330, n: 7, A: .05, w: .8, ph: 0, t: 0 }, { x: 1660, n: 9, A: .042, w: .66, ph: 2, t: .5 }], LINK = 24;
+// link sprites in cells: a face-on ring 7x11 with walls 2 cells thick, and an edge-on bar 2x11. Role per cell: rim where it faces
+// up-left into air (the one rim colour), shadow where it faces down-right, body elsewhere
+const linkCells = face => { const on = (x, y) => face ? (x / 3.1) ** 2 + (y / 5.4) ** 2 <= 1 && (x / 1.2) ** 2 + (y / 3.1) ** 2 > 1 : x >= -1 && x <= 0 && Math.abs(y) <= 5 && !(Math.abs(y) === 5 && x === 0);
+  const out = []; for (let y = -6; y <= 6; y++) for (let x = -4; x <= 4; x++) if (on(x, y)) out.push([x, y, !on(x - 1, y) || !on(x, y - 1) ? 2 : !on(x + 1, y) || !on(x, y + 1) ? 0 : 1]); return out; };
+const LINK_FACE = linkCells(true), LINK_EDGE = linkCells(false);
+const REEDS = Array.from({ length: 16 }, (_, i) => ({ x: i < 8 ? 10 + i * 34 : 1640 + (i - 8) * 36, p: i * 1.7, hs: Array.from({ length: 5 }, (_, b) => 7 + ((i * 7 + b * 5) % 13)) }));
+const X_B = px => BX0 + px * S, X_S = px => SX0 + px * S;                                              // plate x -> world x (screen x at cam 0)
+// every source must hang from something painted: a pour or a leak with open sky above it floats. Warn at load, not in a review.
+function checkAnchors() {
+  for (const s of [...POURS, ...LEAKS]) { const P = s.z === ZB ? BACK.P : STAGE.P, x = Math.round(s.x); let ok = false;
+    for (let y = Math.round(s.y) - 4; y < Math.round(s.y); y++) { const m = P.mat(x, y), a = P.d[(y * P.w + x) * 4 + 3]; if (a && m !== M.SKY && m !== M.MOON) ok = true; }
+    if (!ok) console.warn('floating source: nothing painted above', JSON.stringify({ z: s.z, x: s.x, y: s.y })); } }
+
+// ───────────────────────── 7. state
+let time = 0, cam = 0, ab = 0, gust = 0, LG = 0, moonVis = 1;   // ab: the aberration kick, in screen px of split at the frame corner
+// aberration, in screen px of R/B split at the frame corner: a quiet rest, a kick from lightning, a hard cap. Only the low-pass of
+// the scene is split (see FINAL), so these numbers move soft colour at the edges of big bright shapes and never split rain or lines
+const AB = { rest: 4, kick: 12, cap: 16, clean: .3, lod: 4 };
+const ptr = { x: 0, y: 0, tx: 0, ty: 0 };
+const T = { bolt: 4.5, bl: 0, pts: null, src: null, ca: 0, cb: 765, lampF: 1, kick: 0, pa: [0, 0, 0] };
+const rain = [], fall = [], beads = [], rings = [], puffs = [], motes = [], specks = [];
+const ON = { sky: 1, sway: 1, rain: 1, water: 1, reflect: 1, shafts: 1, lights: 1, mist: 1, motes: 1, fore: 1, post: 1, debug: 0 };
+const wrapX = X => ((X + 80) % (W + 160) + W + 160) % (W + 160) - 80;
+const slant = () => -.16 + gust * .07;
+function newDrop(r, top) { const z = .5 + Math.pow(R(), 1.25), fat = z > .82 && R() < .15;
+  return Object.assign(r, { x: rnd(-200, W + 400), y: top ? rnd(-160, -10) : rnd(-160, 1000), z, fat, v: (fat ? rnd(620, 880) : rnd(1250, 1850)) * (.55 + z * .45), l: fat ? rnd(9, 15) : rnd(22, 50) * (.55 + z * .5) }); }
+for (let i = 0; i < 640; i++) rain.push(newDrop({}, false));
+for (let i = 0; i < 90; i++) motes.push({ x: rnd(-80, W + 80), y: rnd(120, 1060), z: rnd(.85, 1.5), p: rnd(9) });
+for (let i = 0; i < 34; i++) specks.push({ x: rnd(W), y: rnd(H), z: rnd(1.4, 2.1), p: rnd(6), v: rnd(20, 60), big: i % 5 === 0 });
+const rainX = r => wrapX(r.x + r.y * slant() * (.7 + .3 * r.z) - cam * r.z);
+// where a drop at depth z ends: the far canal, a roof it hits, the near canal, or the quay in front (and whether it leaves a ring)
+function landOf(r, X) {
+  if (r.z < .82) return [WATER_Y * S + 8 + (r.z - .5) / .32 * 50, 'water'];
+  if (r.z < 1.12) { const px = (X + cam * ZS - SX0) / S; for (const c of CATCH) if (px >= c[0] && px <= c[1]) return [c[2] * S, 'obj']; return [WATER_Y * S + 62 + (r.z - .82) / .3 * 96, 'water']; }
+  return [QUAY_Y * S + 12 + (r.z - 1.12) / .38 * 168, 'floor'];
+}
+function splash(x, y, z, kind, fat, wet) { // x is a world x at depth z
+  const n = kind === 'water' && z < .82 ? 1 : fat ? 5 : 2, sz = .55 + .45 * Math.min(1, z);
+  if (beads.length < 460) for (let i = 0; i < n; i++) beads.push({ x, y, z, vx: rnd(-90, 90) * (fat ? 1.3 : 1) * sz, vy: -rnd(90, 230) * (fat ? 1.25 : 1) * sz, t: 0, life: rnd(.22, .42), s: z < .82 ? 2 : 3 });
+  if (wet && rings.length < 180) rings.push({ x, y, z, t: 0, r: (fat ? 44 : 22) * z, sp: fat ? 1.5 : 2.6 });
+  if (kind === 'obj' && puffs.length < 36 && R() < .5) puffs.push({ x, y: y - 4, z, t: 0, r: rnd(18, 34) });
+}
+// lightning draws from its own random stream: adding a leak or a splash elsewhere then never moves (or hides) the next bolt
+const RB = mulberry32(+(Q.get('seed') || 7) * 977 + 40), rb = (a, b) => a + RB() * (b - a);
+function strike() { T.bolt = rb(7, 13); T.bl = 1; ab = Math.max(ab, AB.kick); T.kick = Math.max(T.kick, .06);
+  // one channel at one depth: it leaves the underside of the lowest cloud over x (or the top of the frame) and runs down past the
+  // skyline, where the sky mask cuts it. It is drawn in front of both decks, and the cloud it leaves lights up from inside
+  let x = rb(120, 620); rb(118, 170); let y = 0;                                  // (the old end row is drawn and dropped: the stream keeps its sequence)
+  for (let Y = SKYH - 1; Y > 0; Y--) if (CLA.cover[Y * CLA.w + ((((x + T.ca) % CLA.w) + CLA.w) % CLA.w | 0)] || CLB.cover[Y * CLB.w + ((((x + T.cb) % CLB.w) + CLB.w) % CLB.w | 0)]) { y = Y - 1; break; }
+  T.src = [x, y + 1]; const pts = [[x, y]], end = SKYH - 6; while (y < end) { x += rb(-8, 8); y += rb(4, 11); pts.push([x, y]); }
+  const k = 2 + (RB() * (pts.length - 4) | 0); let bx = pts[k][0], by = pts[k][1]; const br = [[bx, by]], dir = RB() < .5 ? -1 : 1; for (let i = 0; i < 7; i++) { bx += dir * rb(3, 9); by += rb(3, 8); br.push([bx, by]); }
+  T.pts = [pts, br]; }
+// cloud cover at the moon, read from the strips' own coverage arrays (no GPU readback): it dims shafts and bars when a cloud passes
+function coverAt(C, off, x, y) { let s = 0; for (let j = -3; j <= 3; j += 3) for (let i = -6; i <= 6; i += 3) { const X = (((x + off + i) % C.w) + C.w) % C.w | 0; s += C.cover[(y + j) * C.w + X]; } return s / 15; }
+const chainA = (c, i, gu) => c.A * gu * Math.pow((i + 1) / c.n, .8) * (Math.sin(time * c.w + c.ph - i * .16) + .3 * Math.sin(time * c.w * 2.6 + c.ph - i * .3)) * 2.2;
+function chainTip(c, fx, fy, gu) { let x = c.x + fx, y = -12 + fy; for (let i = 0; i < c.n; i++) { const a = chainA(c, i, gu); x += Math.sin(a) * LINK; y += Math.cos(a) * LINK; } return [x, y]; }
+
+// ───────────────────────── 8. update: everything that moves, at a fixed 1/60 s step
+function update(dt) {
+  time += dt;
+  const k = 1 - Math.exp(-4 * dt); ptr.x = lerp(ptr.x, ptr.tx, k); ptr.y = lerp(ptr.y, ptr.ty, k);
+  cam = Math.sin(time * .045) * 80 + Math.sin(time * .11 + 1) * 12 - ptr.x * 60;               // a slow held-camera drift plus the pointer
+  gust = Math.sin(time * .31) * .6 + Math.sin(time * .83 + 1) * .4;                              // two slow sines: the wind leans, then lets go
+  T.bolt -= dt; if (T.bolt <= 0) strike();
+  T.bl = Math.max(0, T.bl - dt * 1.5); LG = T.bl > 0 ? Math.max(0, Math.sin(T.bl * 9.5)) * T.bl + T.bl * .25 : 0;   // a double flicker, then a fading glow
+  ab *= Math.exp(-6 * dt); T.kick *= Math.exp(-1.4 * dt);
+  T.ca += dt * 3; T.cb += dt * (6 + 3.5 * gust);
+  moonVis = clamp(1 - Math.max(coverAt(CLB, T.cb, MOONX, MOONY) * .9, coverAt(CLA, T.ca, MOONX, MOONY) * .6), .08, 1);
+  if (R() < .0035) T.lampF = .35; T.lampF = lerp(T.lampF, 1, 1 - Math.exp(-6 * dt));         // the gas lamp gutters now and then
+  // rain
+  for (const r of rain) { r.y += r.v * dt; const X = rainX(r), [ly, kind] = landOf(r, X);
+    if (r.y >= ly) { if (r.fat || R() < .55) { const wet = kind === 'water' || (kind === 'floor' && inPuddle((X + cam * ZS - SX0) / S, ly / S)); splash(X + cam * r.z, ly, r.z, kind, r.fat && kind !== 'obj', wet); } newDrop(r, true); } }
+  // pours: water off a broken channel or a spout, in broken threads that surge with the wind
+  POURS.forEach((p, i) => { const surge = Math.max(0, Math.sin(time * (.9 + i * .13) + i * 2.1) + .6 * Math.sin(time * 2.3 + i * 1.3) + .25 + .4 * Math.max(0, gust));
+    T.pa[i] += p.rate * 26 * surge * surge * dt;
+    // the sheet itself is drawn in weather(); these are the drops it frays into, shed from its lower part at the sheet's own x and speed
+    while (T.pa[i] >= 1) { T.pa[i] -= rnd(1.2, 3.2); if (fall.length < 300) { const u = rnd(p.sheet * .6, Math.min(.9, p.sheet * 1.05)), n = p.land - p.y, dir = p.lip ? -p.lip : 0, X0 = (p.z === ZB ? X_B(p.x) : X_S(p.x)) + dir * S * (1.5 + 3 * Math.sqrt(u));
+      fall.push({ x: X0 + rnd(-3, 3), y: (p.y + u * n) * S, vx: dir * rnd(10, 40) + slant() * rnd(10, 50), vy: Math.sqrt(2 * 1500 * u * n * S) * rnd(.75, 1), w: R() < .3 ? 3 : 2, big: R() < .25, ly: (p.land + rnd(0, p.z === ZB ? 7 : 3)) * S, z: p.z, pour: 1 }); } } });
+  // leaks: a bead swells under the stone, lets go, falls
+  for (const s of LEAKS) { s.t += dt / s.per; if (s.t >= 1 + (s.x % 7) * .02) { s.t = -rnd(0, .35); fall.push({ x: (s.z === ZB ? X_B(s.x) : X_S(s.x)), y: s.y * S + 6, vx: 0, vy: 0, w: 3, big: 1, ly: s.land * S, z: s.z }); } }
+  // the near chains shed water from their last link
+  const gu = 1 + .6 * gust + T.kick * 4;
+  FCHAIN.forEach((c, ci) => { c.t += dt / (1.8 + ci * .7); if (c.t >= 1) { c.t = -rnd(0, .3); const [tx, ty] = chainTip(c, -cam * ZF, ptr.y * -20, gu); fall.push({ x: tx + cam * ZF, y: ty + 28, vx: 0, vy: 0, w: 3, big: 1, ly: 1036 + ci * 24, z: ZF }); } });
+  for (let i = fall.length - 1; i >= 0; i--) { const d = fall[i]; d.vy += 1500 * dt; d.y += d.vy * dt; d.x += d.vx * dt;
+    if (d.y >= d.ly) { const wet = d.z === ZB || inPuddle((d.x - cam * d.z + cam * ZS - SX0) / S, d.ly / S) || d.z === ZF; splash(d.x, d.ly, d.z, d.z === ZB ? 'water' : 'floor', !!d.big, wet); if (d.pour && d.z === ZB && R() < .18 && puffs.length < 36) puffs.push({ x: d.x, y: d.ly - 6, z: d.z, t: 0, r: rnd(22, 40) }); fall.splice(i, 1); } }
+  for (let i = beads.length - 1; i >= 0; i--) { const q = beads[i]; q.t += dt; if (q.t >= q.life) { beads.splice(i, 1); continue; } q.vy += 900 * dt; q.x += q.vx * dt; q.y += q.vy * dt; }
+  for (let i = rings.length - 1; i >= 0; i--) { const q = rings[i]; q.t += dt * q.sp; if (q.t >= 1) rings.splice(i, 1); }
+  for (let i = puffs.length - 1; i >= 0; i--) { const q = puffs[i]; q.t += dt * 1.6; if (q.t >= 1) puffs.splice(i, 1); }
+  for (const m of motes) { m.x += (gust * 22 - 8 + Math.sin(time * .5 + m.p) * 10) * dt; m.y += (Math.sin(time * .37 + m.p * 1.3) * 9 + 6) * dt; if (m.y > 1070) m.y = 110; }
+  for (const s of specks) { s.y += s.v * dt; s.x += (gust * 40 - 34 + Math.sin(time * .7 + s.p) * 14) * dt; if (s.y > H + 10) { s.y = -10; s.x = rnd(W); } }
+}
+
+// ───────────────────────── 9. drawing helpers
+function glowDot(x, y, r, col, a = 1) { if (a <= .004) return; const g = gctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)'); gctx.globalAlpha = Math.min(1, a); gctx.fillStyle = g; gctx.fillRect(x - r, y - r, r * 2, r * 2); gctx.globalAlpha = 1; }
+function glowAdd(x, y, r, col, sy = 1) { const c = ctx; c.save(); c.globalCompositeOperation = 'lighter'; c.translate(x, y); c.scale(1, sy); const g = c.createRadialGradient(0, 0, 0, 0, 0, r); g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(-r, -r, r * 2, r * 2); c.restore(); }
+function cell(x, y, col) { ctx.fillStyle = col; ctx.fillRect(snap(x), snap(y), S, S); }
+// a small light's pool on the surface right behind it, drawn as plate cells in two warm steps (the outer one dithered), only on the
+// materials that would catch it. A soft radial gradient this small just greys out; stepped cells read as pixel light
+function candleHalo(sx, px, py, k) { const r1 = 2.6, r2 = 5.2 * (.92 + .08 * k);
+  for (let y = Math.floor(py - r2); y <= py + r2; y++) for (let x = Math.floor(px - r2); x <= px + r2; x++) { const d = Math.hypot(x - px, (y - py) * .9), m = STAGE.P.mat(x, y);
+    if (d > r2 || m !== M.WOOD) continue; if (d > r1 && (x + y) & 1) continue;
+    ctx.fillStyle = d <= r1 ? '#7a4426' : '#4a2a1a'; ctx.fillRect(sx + x * S, y * S, S, S); } }
+function drawStrip(s, ox, k) { const gu = 1 + .5 * gust + T.kick * 3;
+  for (let j = 0; j < s.h; j++) { if (!s.rows[j]) continue; const u = s.fixed === 'bottom' ? 1 - j / s.h : j / s.h, dx = Math.round(s.amp * k * Math.pow(u, 1.3) * gu * (Math.sin(time * s.sp + s.ph - u * 1.6) + .35 * Math.sin(time * s.sp * 2.3 + s.ph * 2 - u * 3)));
+    ctx.drawImage(s.c, 0, j, s.w, 1, ox + s.x * S + dx, (s.y + j) * S, s.w * S, S); } }
+function drawSky(bx) {
+  const x = cctx, w = BW, h = SKYH, tile = (C, off) => { const o = -(((off % C.w) + C.w) % C.w); for (let X = o; X < w; X += C.w) x.drawImage(C.c, X, 0); };
+  x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; x.clearRect(0, 0, w, h);
+  tile(CLA, T.ca);                                                                  // high, moonlit deck, slow
+  tile(CLB, T.cb);                                                                  // low dark scud, quick, pushed by the gusts
+  x.globalCompositeOperation = 'source-atop';                                       // silver edges on whatever cloud is near the moon
+  const g = x.createRadialGradient(MOONX, MOONY, 0, MOONX, MOONY, 120); g.addColorStop(0, 'rgba(200,212,245,.55)'); g.addColorStop(.45, 'rgba(150,170,225,.16)'); g.addColorStop(1, 'rgba(150,170,225,0)'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+  if (T.pts && LG > .02) { const [sx0, sy0] = T.src, gb = x.createRadialGradient(sx0, sy0, 0, sx0, sy0, 46);   // the cloud the bolt leaves glows from inside
+    gb.addColorStop(0, `rgba(225,234,255,${Math.min(.85, LG * .8)})`); gb.addColorStop(.5, `rgba(180,198,250,${Math.min(.35, LG * .3)})`); gb.addColorStop(1, 'rgba(180,198,250,0)'); x.fillStyle = gb; x.fillRect(sx0 - 46, sy0 - 46, 92, 92); }
+  x.globalCompositeOperation = 'source-over';
+  if (T.pts && T.bl > .5) { x.fillStyle = `rgba(236,242,255,${clamp(LG * 1.4, 0, 1)})`; for (const line of T.pts) for (let i = 1; i < line.length; i++) { const [x0, y0] = line[i - 1], [x1, y1] = line[i], n = Math.ceil(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0))); for (let s = 0; s <= n; s++) x.fillRect(Math.round(lerp(x0, x1, s / n)), Math.round(lerp(y0, y1, s / n)), 1, 1); } }
+  if (LG > 0) { x.globalCompositeOperation = 'source-over'; x.fillStyle = `rgba(205,218,255,${Math.min(.5, LG * .42)})`; x.fillRect(0, 0, w, h); }   // the whole sky answers the flash
+  x.globalCompositeOperation = 'destination-in'; x.drawImage(BACK.sky, 0, 0);    // only where the painting shows sky
+  ctx.drawImage(cloudC, bx, 0, w * S, h * S);
+}
+// shafts from a light in the sky (moon, low sun, a high window): a fan of quads that each breathe on their own clock.
+// k: strength (fold cloud cover and lightning in here); spread/lean: how the fan opens toward y1
+function skyShafts(mx, my, y1, rgb, k, n = 6, lean0 = -560, spread = 64) {
+  const c = ctx; c.save(); c.globalCompositeOperation = 'lighter';
+  for (let j = 0; j < n; j++) { const a = (.03 + .022 * Math.sin(time * (.35 + j * .09) + j * 1.9)) * k; if (a <= 0) continue;
+    const x0 = mx - 60 + j * 24, lean = lean0 + j * spread + Math.sin(time * .2 + j) * 14, w0 = 8 + (j % 3) * 5, w1 = 80 + (j % 4) * 36, y0 = my + 24;
+    const g = c.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, `rgba(${rgb},${a * .5})`); g.addColorStop(.5, `rgba(${rgb},${a * 1.1})`); g.addColorStop(1, `rgba(${rgb},0)`);
+    c.fillStyle = g; c.beginPath(); c.moveTo(x0 - w0, y0); c.lineTo(x0 + w0, y0); c.lineTo(x0 + lean + w1, y1); c.lineTo(x0 + lean - w1, y1); c.closePath(); c.fill(); }
+  c.restore(); }
+// a shaft of lamplight through rain: a soft body plus seven narrow shafts that open, close and slide
+function beam(x0, x1, y0, x2, x3, y1, rgb, a, seed) {
+  const c = ctx, quad = (cx, u0, u1, k = 1) => { cx.beginPath(); cx.moveTo(lerp(x0, x1, u0) * k, y0 * k); cx.lineTo(lerp(x0, x1, u1) * k, y0 * k); cx.lineTo(lerp(x2, x3, u1) * k, y1 * k); cx.lineTo(lerp(x2, x3, u0) * k, y1 * k); cx.fill(); };
+  c.save(); c.globalCompositeOperation = 'lighter';
+  let g = c.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, `rgba(${rgb},${a * .05})`); g.addColorStop(1, `rgba(${rgb},${a * .012})`); c.fillStyle = g;
+  for (let i = 0; i < 4; i++) quad(c, i * .1, 1 - i * .1);
+  for (let i = 0; i < 7; i++) { const u = clamp((i + .5) / 7 + Math.sin(time * .17 * (1 + i * .31) + seed + i * 2.1) * .07, .02, .98), w = .035 + .05 * (.5 + .5 * Math.sin(time * .23 + i * 1.7 + seed)), k = Math.pow(.5 + .5 * Math.sin(time * (.42 + .13 * i) + i * 4.1 + seed * 3), 2);
+    if (k < .04) continue; g = c.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, `rgba(${rgb},${a * .07 * k})`); g.addColorStop(1, `rgba(${rgb},${a * .012 * k})`); c.fillStyle = g; quad(c, u - w, u + w); quad(c, u - w * .45, u + w * .45);
+    gctx.fillStyle = `rgba(${rgb},${a * .03 * k})`; quad(gctx, u - w * .7, u + w * .7, .25); }
+  c.restore(); }
+// copy the screen above a waterline, flip it into thin rows that each wobble, mask it, add it: only bright things show in water
+function reflect(F, n, mask, mx, alpha, step) {
+  const sh = Math.min(F, 440), dh = n * S;
+  rsx.globalCompositeOperation = 'copy'; rsx.drawImage(scene, 0, F - sh, W, sh, 0, 0, W, sh);
+  rrx.globalCompositeOperation = 'source-over'; rrx.globalAlpha = 1; rrx.clearRect(0, 0, W, 200); rrx.imageSmoothingEnabled = false;
+  for (let i = 0; i < n; i++) { const sy = sh - 6 - i * step; if (sy < 0) break; rrx.globalAlpha = 1 - .72 * i / n;
+    const dx = Math.round(Math.sin(i * .55 + time * 2.6) * (1 + i * .06) + Math.sin(i * .21 - time * 1.1) * 1.5); rrx.drawImage(RS, 0, sy | 0, W, S, dx, i * S, W, S); }
+  rrx.globalAlpha = 1; rrx.globalCompositeOperation = 'multiply'; rrx.drawImage(RR, 0, 0);   // square the colours: dark stone drops out, lamps and lit sky stay
+  rrx.globalCompositeOperation = 'destination-in'; rrx.drawImage(mask, mx, 0, mask.width * S, dh);
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = alpha; ctx.drawImage(RR, 0, 0, W, dh, 0, F, W, dh); ctx.restore();
+}
+function bars(xc, spread, y0, y1, n, rgb, k, seed, test) { // standing water taking a light in slow broken bars
+  const c = ctx; c.save(); c.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < n; i++) { const a = (.09 + .08 * Math.sin(time * (.8 + (i % 5) * .23) + i * 2.4 + seed)) * k; if (a <= .01) continue;
+    const w = snap(12 + (i * 29 + seed * 7) % 64), x = snap(xc + ((i * 173 + seed * 31) % (spread * 2)) - spread + Math.sin(time * .4 + i) * 8), y = snap(y0 + (i * 61 + seed * 13) % (y1 - y0));
+    const k2 = test ? test(x, y) : 1; if (k2 <= 0) continue; c.fillStyle = `rgba(${rgb},${a * k2})`; c.fillRect(x - (w >> 1), y, w, S); }
+  c.restore(); }
+// a light's reflection in wet stone: a column of short broken bars under it, each on its own clock, wider and fainter with distance
+function streak(x, y0, y1, rgb, k, seed, test) {   // test(x, y) -> 0..1: only wet surfaces take a streak; on dry ground it reads as a ladder
+  const c = ctx; c.save(); c.globalCompositeOperation = 'lighter';
+  for (let y = y0, r = 0; y < y1; y += S * 2, r++) { const u = (y - y0) / (y1 - y0), on = .5 + .5 * Math.sin(time * (1.3 + (r % 7) * .21) + r * 1.7 + seed);
+    if (on < .3) continue; const w = snap((6 + 26 * u + 10 * on) * (.6 + .4 * Math.sin(r * 2.3 + seed))), dx = snap(Math.sin(time * 2.6 + r * .55) * (2 + u * 7));
+    const wet = test ? test(snap(x) + dx, y) : 1; if (wet <= 0) continue;
+    c.fillStyle = `rgba(${rgb},${k * (.1 + .32 * on) * (1 - u * .75) * wet})`; c.fillRect(snap(x) + dx - (w >> 1), y, w, S); }
+  c.restore(); }
+function mist(y, sp, a, par, sd, col, sq = .2) { // a sheet of mist: seven wide flattened blobs that drift and swell on their own clocks
+  const c = ctx; c.save();
+  for (let k = 0; k < 7; k++) { const w = 620 + (k * 97 + sd * 53) % 380, x = (((k * 430 + sd * 211 + time * sp) % (W + 1400)) + W + 1400) % (W + 1400) - 700 + par, yy = y + Math.sin(time * .35 + k * 1.7 + sd) * 14;
+    const g = c.createRadialGradient(x, yy, 0, x, yy, w); g.addColorStop(0, `rgba(${col},${a * (.75 + .25 * Math.sin(time * .5 + k + sd))})`); g.addColorStop(1, `rgba(${col},0)`);
+    c.setTransform(1, 0, 0, sq, 0, yy * (1 - sq)); c.fillStyle = g; c.fillRect(x - w, yy - w, w * 2, w * 2); }
+  c.restore(); }
+const fHash = (i, j) => { const v = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return v - Math.floor(v); };
+const fNoise = (x, y) => { const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v); return lerp(lerp(fHash(i, j), fHash(i + 1, j), a), lerp(fHash(i, j + 1), fHash(i + 1, j + 1), a), b); };
+function flame(X, Y, wC, hC, seed, hot) { // a pixel flame stepped at 13 fps, cut into five colours from the white core out
+  const tq = Math.floor(time * 13), br = .84 + .16 * Math.sin(tq * 1.7 + seed);
+  for (let r = 0; r < hC; r++) { const v = r / (hC - 1), lean = Math.sin(tq * .9 + v * 4 + seed) * v * 1.2, hw = Math.max(.6, wC / 2 * (1 - Math.pow(v, 1.25)) * br);
+    for (let col = 0; col < wC; col++) { const u = (col + .5 - wC / 2 - lean) / hw; if (u < -1.3 || u > 1.3) continue;
+      const heat = ((1 - u * u) * (1 - v * .72) + (fNoise(col * .3 + seed, r * .26 - tq * .5) - .5) * (.16 + v * .8)) * hot, ci = heat > .9 ? 0 : heat > .68 ? 1 : heat > .46 ? 2 : heat > .28 ? 3 : heat > .16 ? 4 : -1;
+      if (ci >= 0) { ctx.fillStyle = FCFIRE[ci]; ctx.fillRect(X + Math.round(col - wC / 2) * S, Y - (r + 1) * S, S, S); } } } }
+function warmAt(x, y, Ls) { let w = 0; for (const L of Ls) { const dx = x - L[0], dy = (y - L[1]) * L[3], d2 = (dx * dx + dy * dy) / (L[2] * L[2]); if (d2 < 4) w += L[4] * Math.exp(-d2 * 2); } return w; }
+
+// ───────────────────────── 10. the frame, back to front
+let LIT = [];
+function draw() {
+  const c = ctx, bx = Math.round(BX0 - cam * ZB), sx = Math.round(SX0 - cam * ZS), gu = 1 + .6 * gust + T.kick * 4, f = T.lampF;
+  c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.imageSmoothingEnabled = false;
+  gctx.setTransform(1, 0, 0, 1, 0, 0); gctx.globalCompositeOperation = 'source-over'; gctx.fillStyle = '#000'; gctx.fillRect(0, 0, W / 4, H / 4); gctx.globalCompositeOperation = 'lighter';
+  const lampX = sx + 400.5 * S, lampY = 195 * S, lanA = Math.sin(time * 1.6 + .4) * .09 + gust * .07 + T.kick * Math.sin(time * 5), lanX = sx + 207 * S + Math.sin(lanA) * 66, lanY = 141 * S + Math.cos(lanA) * 66;
+  LIT = [[lampX, lampY + 60, 230, .75, 1.1 * f], [sx + 78 * S, 165 * S, 170, .9, .55], [lanX, lanY, 120, 1, .5], [sx + 643 * S, 270 * S, 130, 1, .35]];   // [x, y, radius, y-squash, strength]
+
+  // 1. the backdrop plate, then the sky that moves behind its architecture
+  c.drawImage(BACK.c, bx, 0, BW * S, BH * S);
+  if (ON.sky) drawSky(bx);
+  // 2. strips lifted off the backdrop, swaying from where they are fixed
+  if (ON.sway) for (const s of BACK.strips) drawStrip(s, bx, 1);
+  else for (const s of BACK.strips) c.drawImage(s.c, bx + s.x * S, s.y * S, s.w * S, s.h * S);
+  // 3. the backdrop's own lights: the clock, windows across the water, the moon's halo
+  if (ON.lights) {
+    glowDot((bx + 452 * S) / 4, 174 * S / 4, 6, 'rgba(255,200,120,1)', .55); glowAdd(bx + 452 * S, 174 * S, 40, 'rgba(255,190,110,.12)');
+    TWINKLE.forEach(([x, y, p], i) => { if (i % 3) return; const h = .5 + .5 * Math.sin(Math.floor(time * 2 + p) * 91.7 + p); if (h < .45) { c.fillStyle = '#0f152e'; c.fillRect(bx + x * S, y * S, S, S); } });   // someone puts out a light
+    glowDot((bx + MOONX * S) / 4, MOONY * S / 4, 26, 'rgba(170,190,245,1)', .3 * moonVis + LG * .6);
+  }
+  // 4. lightning lights the painting itself (an additive cool copy), not just the sky
+  if (LG > .01) { c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = Math.min(1, LG * .2); c.drawImage(BACK.flash, bx, 0, BW * S, BH * S); c.globalAlpha = Math.min(1, LG * .55); c.drawImage(BACK.rim, bx, 0, BW * S, BH * S); c.restore(); if (T.pts) for (const [px, py] of T.pts[0]) { const m = BACK.P.m[(py | 0) * BW + (px | 0)]; if (m === M.SKY || m === M.MOON) glowDot((bx + px * S) / 4, py * S / 4, 8, 'rgba(200,215,255,1)', LG * .5); } }   // no glow where the bolt runs behind the skyline
+  if (ON.shafts) skyShafts(bx + MOONX * S, MOONY * S, WATER_Y * S + 40, '140,170,240', (moonVis * .85 + .15) * (1 + LG * 3));   // moonlight through torn cloud, dimmed when the moon is covered
+  // 5. the canal reflects what stands above it, then takes the moon in broken bars
+  if (ON.reflect) reflect(WATER_Y * S, QUAY_Y - WATER_Y, BACK.water, bx, .95, 4.2);
+  if (ON.water) bars(bx + MOONX * S, 150, WATER_Y * S + 10, QUAY_Y * S - 8, 18, '150,175,235', (moonVis * .9 + .1) * (1 + LG * 2), 0);
+  // 6. far weather, drawn before the stage so the near buildings hide it
+  if (ON.rain) weather(0, bx, sx);
+  if (ON.mist) mist(WATER_Y * S + 4, 10, .08, -cam * .6, 1, '96,116,170', .1);
+  // 7. the stage plate, its swaying strips, its rims in a flash
+  c.drawImage(STAGE.c, sx, 0, SW * S, SH * S);
+  if (ON.sway) for (const s of STAGE.strips) drawStrip(s, sx, 1);
+  else for (const s of STAGE.strips) c.drawImage(s.c, sx + s.x * S, s.y * S, s.w * S, s.h * S);
+  if (LG > .01) { c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = Math.min(1, LG * .12); c.drawImage(STAGE.flash, sx, 0, SW * S, SH * S); c.globalAlpha = Math.min(1, LG * .5); c.drawImage(STAGE.rim, sx, 0, SW * S, SH * S); c.restore(); }
+  // 8. the stage's lights: candle, lamp and its cone, the swinging lantern, the doorway
+  if (ON.lights) {
+    const wf = .86 + .14 * Math.sin(time * 7.3) * Math.sin(time * 13.1 + 1);
+    candleHalo(sx, 70, 174, wf);   // first: the candle lights the chair behind it, in pixel steps (the lit surround is what makes a 3-cell flame read)
+    flame(sx + 70 * S, 178 * S, 3, 7, 1.7, 1.3);   // a candle flame must be at least 3x6 cells and sit on dark, or it vanishes into the light behind it
+    glowAdd(sx + 78 * S, 158 * S, 150, `rgba(255,165,90,${.15 * wf})`); glowDot((sx + 78 * S) / 4, 158 * S / 4, 15, 'rgba(255,170,90,1)', .34 * wf); glowDot((sx + 70 * S) / 4, 175 * S / 4, 5, 'rgba(255,214,140,1)', .9);
+    glowAdd(sx + 78 * S, 312 * S, 170, `rgba(255,150,80,${.07 * wf})`, .25);
+    beam(lampX - 12, lampX + 12, lampY + 20, lampX - 230, lampX + 230, QUAY_Y * S + 4, '255,190,120', .95 * f, 3.1);
+    glowAdd(lampX, lampY, 120, `rgba(255,190,110,${.26 * f})`); glowAdd(lampX, QUAY_Y * S + 8, 330, `rgba(255,165,90,${.24 * f})`, .22);
+    glowDot(lampX / 4, lampY / 4, 13, 'rgba(255,205,135,1)', .95 * f); glowDot(lampX / 4, lampY / 4, 36, 'rgba(255,160,80,1)', .18 * f);
+    // the lantern hangs from its bracket: a short chain, an upright body, translated (never rotated) so its pixels stay square
+    c.save(); const pvx = sx + 207 * S, pvy = 141 * S; for (let k2 = 1; k2 <= 4; k2++) cell(pvx + Math.sin(lanA) * k2 * 9, pvy + Math.cos(lanA) * k2 * 9, k2 % 2 ? '#2a2c3a' : '#141520');
+    const LB = ['.ccc.', 'ccccc', 'cgggc', 'cghgc', 'cgggc', 'ccccc', '..c..'], lf = .85 + .15 * Math.sin(Math.floor(time * 9 + 2) * 2.4);
+    LB.forEach((row, j) => [...row].forEach((ch, i) => { if (ch === '.') return; cell(lanX + (i - 2) * S, lanY + (j - 1) * S, ch === 'c' ? (i === 4 ? '#3d4258' : '#191a24') : ch === 'h' ? '#fff0c4' : lf > .9 ? '#ffc062' : '#f0a24c'); }));
+    c.restore(); glowAdd(lanX, lanY + 6, 110, `rgba(255,160,80,${.2 * lf})`); glowDot(lanX / 4, (lanY + 6) / 4, 7, 'rgba(255,190,110,1)', .8 * lf);
+    glowAdd(sx + 643 * S, 272 * S, 140, 'rgba(255,150,80,.1)'); glowDot((sx + 643 * S) / 4, 268 * S / 4, 9, 'rgba(255,170,90,1)', .35);
+    glowDot((sx + 132 * S) / 4, 295 * S / 4, 5, 'rgba(255,170,90,1)', .4);
+  }
+  // 9. the wet quay reflects the lamps, the window, the tower; puddles catch the lamp in bars; glints come and go
+  if (ON.reflect) reflect(QUAY_Y * S, SH - QUAY_Y, STAGE.floor, sx, 1, 6.6);
+  if (ON.water) { const pud = (x, y) => inPuddle((x - sx) / S, y / S) ? 1 : .3;
+    streak(lampX, QUAY_Y * S + 12, H - 6, '255,190,120', f, 3);                       // the lamp's streak straight down the wet stone
+    streak(sx + 78 * S, QUAY_Y * S + 18, H - 6, '255,170,100', .55, 9);                 // the window's, fainter
+    bars(lampX, 190, QUAY_Y * S + 12, H - 12, 18, '255,180,110', 1.2 * f, 5, pud);     // and its wider sheen
+    bars(sx + 78 * S, 70, QUAY_Y * S + 12, H - 12, 10, '255,170,100', 1, 7, pud);
+    c.save(); c.fillStyle = '#dfeaff'; for (let i = 0; i < 18; i++) { const gx = (((i * 613.7 - cam) % (W + 200)) + W + 200) % (W + 200) - 100, tw = Math.sin(time * 3.1 + i * 2.3); if (tw > .72) { c.globalAlpha = (tw - .72) * 1.6 * .6; c.fillRect(snap(gx), QUAY_Y * S + 9 + (i * 37 % 160), S * (1 + i % 3), S); } } c.restore(); }
+  // 10. near weather: the rain in front of the buildings, its splashes, the pours and drips
+  if (ON.rain) weather(1, bx, sx);
+  if (ON.mist) mist(H - 140, -18, .1, -cam * 1.2, 2, '110,126,172', .13);
+  // 11. motes that only show where light falls
+  if (ON.motes) { c.save(); for (const m of motes) { const X = wrapX(m.x - cam * m.z), w = warmAt(X, m.y, LIT); if (w < .05) continue; c.globalAlpha = Math.min(.9, w * 1.4) * (.6 + .4 * Math.sin(time * 2 + m.p)); c.fillStyle = '#ffd9a0'; c.fillRect(snap(X), snap(m.y), m.z > 1.35 ? S * 2 : S, m.z > 1.35 ? S * 2 : S); } c.restore(); }
+  // 12. nearest the eye: vines and chains hanging from above, reeds at the bottom corners, the last mist, spray
+  if (ON.fore) fore(gu);
+  if (ON.mist) mist(H + 20, 30, .17, -cam * 2, 3, '88,102,146', .18);
+  if (ON.motes) { c.save(); c.fillStyle = '#e8eef8'; for (const s of specks) { const X = wrapX(s.x - cam * (s.z - 1)); c.globalAlpha = (s.big ? .1 : .16) * (.6 + .4 * Math.sin(time * 1.6 + s.p)); c.fillRect(snap(X), snap(s.y), s.big ? S * 3 : S * 2, s.big ? S * 3 : S * 2); } c.restore(); }
+  // 13. the dark closes in at the edges
+  { const g = c.createRadialGradient(W / 2, H * .5, 420, W / 2, H * .5, 1300); g.addColorStop(0, 'rgba(3,4,9,0)'); g.addColorStop(1, 'rgba(3,4,9,.5)'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+    const g2 = c.createLinearGradient(0, 0, 0, H); g2.addColorStop(0, 'rgba(3,4,9,.34)'); g2.addColorStop(.24, 'rgba(3,4,9,0)'); g2.addColorStop(.8, 'rgba(3,4,9,0)'); g2.addColorStop(1, 'rgba(3,4,9,.28)'); c.fillStyle = g2; c.fillRect(0, 0, W, H); }
+  if (ON.debug) debugView(bx, sx);
+}
+// weather in one depth pass: pass 0 is everything behind the stage, pass 1 everything in front of it
+function weather(pass, bx, sx) {
+  const c = ctx, LGk = 1 + LG * 2, inPass = z => pass ? z >= .82 : z < .82, sl = slant();
+  c.save(); c.globalCompositeOperation = 'lighter';
+  const B = [new Path2D(), new Path2D(), new Path2D()], Lp = [new Path2D(), new Path2D(), new Path2D()], F = new Path2D();
+  for (const r of rain) { if (!inPass(r.z)) continue; const X = rainX(r), Y = r.y; if (Y < -60) continue;
+    if (r.fat) { F.rect(X - 1.5, Y - r.l, 3, r.l); continue; }
+    const w = pass ? warmAt(X, Y, LIT) : 0, P = w > .12 ? Lp[w > .55 ? 2 : w > .28 ? 1 : 0] : B[r.z < .82 ? 0 : r.z < 1.15 ? 1 : 2];
+    if (w > .12) { P.moveTo(X, Y); P.lineTo(X - sl * r.l, Y - r.l); } else { P.moveTo(X, Y); P.lineTo(X - sl * r.l, Y - r.l); } }
+  [[1, .15], [2, .17], [3, .19]].forEach(([lw, a], i) => { c.lineWidth = lw; c.strokeStyle = `rgba(170,200,255,${a * LGk})`; c.stroke(B[i]); });
+  [.22, .34, .5].forEach((a, i) => { c.lineWidth = 2; c.strokeStyle = `rgba(255,205,150,${a})`; c.stroke(Lp[i]); });   // rain only catches the lamp where the lamp's light is
+  for (const d of fall) { if (!inPass(d.z)) continue; const len = clamp(4 + d.vy * .018, 4, d.big ? 26 : 18) * (d.z < .82 ? .7 : 1); F.rect(Math.round(d.x - cam * d.z - d.w / 2), Math.round(d.y - len), d.w, len); }
+  c.fillStyle = `rgba(200,222,255,${Math.min(.8, .46 * (1 + LG))})`; c.fill(F);
+  for (const s of LEAKS) { if (!inPass(s.z)) continue; const u = clamp(s.t, 0, 1), sz = (2 + u * 2.6) * (s.z < .82 ? .75 : 1), X = (s.z === ZB ? X_B(s.x) : X_S(s.x)) - cam * s.z; c.fillStyle = `rgba(190,215,255,${.25 + .45 * u})`; c.fillRect(Math.round(X - sz / 2), Math.round(s.y * S + u * 3), Math.round(sz), Math.round(sz + u * 2)); }
+  // pours: a thin continuous sheet on the plate's own grid, 2 cells wide and see-through, leaving the lip sideways and dropping on a
+  // parabola, with brighter slugs of water sliding down it; it frays into the falling drops at the end of p.sheet. Drops alone read
+  // as dots; a 1-cell opaque line this long reads as a scratch across the frame
+  POURS.forEach((p, i) => { if (!inPass(p.z)) return; const X = (p.z === ZB ? X_B(p.x) : X_S(p.x)) - cam * p.z; c.fillStyle = `rgba(200,222,255,${.3 + .2 * Math.sin(time * 9 + p.x)})`; c.fillRect(Math.round(X - 3), p.y * S - 3, 6, 3);
+    const surge = Math.max(0, Math.sin(time * (.9 + i * .13) + i * 2.1) + .6 * Math.sin(time * 2.3 + i * 1.3) + .25 + .4 * Math.max(0, gust)), k = Math.min(1, surge * 1.4); if (k < .05) return;
+    const X0 = (p.z === ZB ? bx : sx) + p.x * S, dir = p.lip ? -p.lip : 0, n = p.land - p.y, sl = slant();
+    for (let j = 1; j < n; j++) { const u = j / n, Y = (p.y + j) * S, slug = hash2(Math.floor((Y - time * 420) / (S * 4)), i * 7 + 3);
+      if (u > p.sheet || (u > p.sheet * .8 && slug < .5)) continue;                           // the foot frays into drops
+      const off = dir * (1 + Math.round(3 * Math.sqrt(u))) + Math.round(sl * 8 * u), a = Math.min(.6, k * (.14 + .2 * slug) * (1 + .6 * LG) * (p.rate >= 1 ? 1.2 : 1));
+      c.fillStyle = `rgba(200,222,255,${a})`; c.fillRect(X0 + off * S, Y, S, S);                // the face of the sheet
+      c.fillStyle = `rgba(200,222,255,${a * .55})`; c.fillRect(X0 + (off + (dir || 1)) * S, Y, S, S); } });   // its thinner outer edge
+  for (const q of puffs) { if (!inPass(q.z)) continue; const x = q.x - cam * q.z, y = q.y - q.t * 10, rr = q.r * (.5 + q.t), g = c.createRadialGradient(x, y, 0, x, y, rr); g.addColorStop(0, `rgba(150,180,235,${.085 * (1 - q.t)})`); g.addColorStop(1, 'rgba(150,180,235,0)'); c.fillStyle = g; c.fillRect(x - rr, y - rr, rr * 2, rr * 2); }
+  for (const q of beads) { if (!inPass(q.z)) continue; c.fillStyle = `rgba(215,232,255,${.85 * (1 - q.t / q.life)})`; c.fillRect(Math.round(q.x - cam * q.z), Math.round(q.y), q.s, q.s); }
+  for (const q of rings) { if (!inPass(q.z)) continue; const rx = 4 + q.r * q.t, x = q.x - cam * q.z; c.lineWidth = q.z < .82 ? 1 : 2; c.strokeStyle = `rgba(180,208,255,${.6 * (1 - q.t) * (1 - q.t)})`;
+    c.beginPath(); c.ellipse(x, q.y, rx, rx * .24, 0, 0, 6.2832); c.stroke(); if (q.r > 30 && q.t > .25) { const r2 = rx * .55; c.beginPath(); c.ellipse(x, q.y, r2, r2 * .24, 0, 0, 6.2832); c.stroke(); } }
+  c.restore();
+}
+function fore(gu) {
+  const c = ctx, fx = -cam * ZF, fy = Math.round(ptr.y * -20);
+  // nearest things are silhouettes; what makes them read is one rim colour, taken from the moon or from a lamp they pass near
+  const rim = (x, y, moon) => warmAt(x, y, LIT) > .18 ? '#c07c46' : moon;
+  c.save();
+  for (const v of FVINE) { let x = v.x + fx, y = -9 + fy; const pts = [[x, y]];
+    for (let i = 0; i < v.n; i++) { const a = .1 * gu * Math.pow((i + 1) / v.n, 1.2) * (Math.sin(time * .75 + v.ph - i * .28) + .4 * Math.sin(time * 1.9 + v.ph * 2 - i * .5)) + Math.sin(i * 1.7 + v.ph) * .12; x += Math.sin(a) * 20; y += Math.cos(a) * 20; pts.push([x, y]); }
+    for (let i = 1; i < pts.length; i++) for (let s2 = 0; s2 < 7; s2++) { const X = snap(lerp(pts[i - 1][0], pts[i][0], s2 / 7)), Y = snap(lerp(pts[i - 1][1], pts[i][1], s2 / 7)); c.fillStyle = FV[1]; c.fillRect(X, Y, i < v.n * .5 ? S * 2 : S, S); }
+    for (let i = 1; i < pts.length; i++) { const [lx, ly] = pts[i], sd = i % 2 ? 1 : -1, ang = sd * (.9 + Math.sin(time * 1.3 + i + v.ph) * .25), cs = Math.cos(ang), sn = Math.sin(ang), edge = rim(lx, ly, '#73a374');
+      for (let j = 1; j <= 7; j++) { const hw = [0, 1, 1.5, 2, 2, 1.5, 1, .5][j]; for (let q = -Math.floor(hw); q <= Math.floor(hw); q++) { const ax = q * S, ay = j * S;
+        c.fillStyle = q * sd === Math.floor(hw) && j < 6 ? edge : q * sd > 0 ? FV[i % 3 ? 2 : 3] : FV[q === 0 ? 1 : 0]; c.fillRect(snap(lx + ax * cs - ay * sn), snap(ly + ax * sn + ay * cs), S, S); } } } }
+  FCHAIN.forEach(ch => { let x = ch.x + fx, y = -12 + fy;
+    for (let i = 0; i < ch.n; i++) { const a = chainA(ch, i, gu), nx = x + Math.sin(a) * LINK, ny = y + Math.cos(a) * LINK, mx = snap((x + nx) / 2), my = snap((y + ny) / 2), lit = rim(mx, my, FCH[2]);
+      for (const [cx, cy, role] of i % 2 ? LINK_EDGE : LINK_FACE) { c.fillStyle = role === 2 ? lit : FCH[role]; c.fillRect(mx + cx * S, my + cy * S, S, S); }   // upright sprite, translated only
+      x = nx; y = ny; }
+    const ex = snap(x), ey = snap(y);
+    for (const [i, j] of [[0, 1], [0, 2], [0, 3], [1, 4], [2, 4], [3, 3], [3, 2]]) { c.fillStyle = i === 0 ? FCH[2] : FCH[1]; c.fillRect(ex + (i - 2) * S, ey + j * S, S * 2, S); }   // the last link is a broken shackle
+    const u = clamp(ch.t, 0, 1), sz = 3 + u * 3; c.fillStyle = `rgba(190,215,255,${.3 + .45 * u})`; c.fillRect(Math.round(x - sz / 2), Math.round(y + 22 + u * 3), Math.round(sz), Math.round(sz + u * 2)); });
+  for (const r of REEDS) { const x0 = r.x + fx * .9; if (x0 < -80 || x0 > W + 80) continue;
+    r.hs.forEach((h, b) => { const bx = x0 + (b - 2.5) * S * 3, k = (Math.sin(time * 1.9 + r.p + b * 1.3) * .5 + gust * .7) * .09;
+      for (let j = 0; j < h; j++) { c.fillStyle = FV[j > h * .7 ? 2 : j > h * .3 ? 1 : 0]; c.fillRect(snap(bx + k * j * j * S * .5 * (b % 2 ? 1 : .7)), H + S - (j + 1) * S, j < h * .5 ? S * 2 : S, S); } }); }
+  c.restore();
+}
+function debugView(bx, sx) { // the alive table made visible: sky mask, lifted strips, surfaces, landing bands, sources
+  const c = ctx; c.save(); c.globalAlpha = .28; c.drawImage(tinted(BACK.sky, '#00e0ff'), bx, 0, BW * S, SKYH * S); c.globalAlpha = 1; c.lineWidth = 2; c.font = '12px system-ui';
+  c.strokeStyle = '#ff4fd8'; for (const s of BACK.strips) c.strokeRect(bx + s.x * S, s.y * S, s.w * S, s.h * S); for (const s of STAGE.strips) c.strokeRect(sx + s.x * S, s.y * S, s.w * S, s.h * S);
+  c.strokeStyle = '#ffe14f'; for (const [x0, x1, y] of CATCH) { c.beginPath(); c.moveTo(sx + x0 * S, y * S); c.lineTo(sx + x1 * S, y * S); c.stroke(); }
+  [[WATER_Y * S + 8, WATER_Y * S + 58, 'far rain lands', '#6fd0ff'], [WATER_Y * S + 62, WATER_Y * S + 158, 'mid rain lands', '#7fffb0'], [QUAY_Y * S + 12, QUAY_Y * S + 180, 'near rain lands', '#ffb36f']].forEach(([a, b, t, col]) => { c.fillStyle = col; c.globalAlpha = .12; c.fillRect(0, a, W, b - a); c.globalAlpha = 1; c.fillText(t, 12, a + 14); });
+  c.strokeStyle = '#ff9f4f'; c.beginPath(); RUIN.line.forEach(([x, y], i) => c[i ? 'lineTo' : 'moveTo'](bx + x * S, y * S)); c.stroke();   // the break line the collapse was cut from
+  c.fillStyle = '#ff6a6a'; for (const p of POURS) { const X = (p.z === ZB ? X_B(p.x) : X_S(p.x)) - cam * p.z; c.fillRect(X - 5, p.y * S - 5, 10, 10); }
+  c.fillStyle = '#ffffff'; for (const s of LEAKS) { const X = (s.z === ZB ? X_B(s.x) : X_S(s.x)) - cam * s.z; c.fillRect(X - 3, s.y * S - 3, 6, 6); }
+  c.restore(); }
+
+// ───────────────────────── 11. post: aberration, bloom, a cool grade, vignette, grain (the full chain lives in the pixel-game-shaders skill)
+function createPost(cv) {
+  const gl = cv.getContext('webgl2', { antialias: false, alpha: false, preserveDrawingBuffer: true }); if (!gl) return null;
+  const VS = `#version 300 es
+out vec2 uv; void main(){ vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2); uv=p; gl_Position=vec4(p*2.-1.,0,1); }`;
+  const BRIGHT = `#version 300 es
+precision highp float; in vec2 uv; out vec4 o; uniform sampler2D scene, glow; uniform float thr;
+void main(){ vec3 c=textureLod(scene,uv,0.).rgb; float l=max(c.r,max(c.g,c.b)); o=vec4(c*smoothstep(thr,thr+.18,l)*.55+texture(glow,uv).rgb,1.); }`;   // lod 0: point-sampled as before, the mips are for the aberration
+  const BLUR = `#version 300 es
+precision highp float; in vec2 uv; out vec4 o; uniform sampler2D t; uniform vec2 d;
+void main(){ vec3 c=texture(t,uv).rgb*.227; c+=(texture(t,uv+d*1.385).rgb+texture(t,uv-d*1.385).rgb)*.316; c+=(texture(t,uv+d*3.231).rgb+texture(t,uv-d*3.231).rgb)*.0703; o=vec4(c,1.); }`;
+  const FINAL = `#version 300 es
+precision highp float; in vec2 uv; out vec4 o; uniform sampler2D scene, bloom, bloom2; uniform float ab, clean, lod, bloomAmt, desat, vig, grain, time, curve; uniform vec2 res;
+float hsh(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
+void main(){
+  // aberration that never splits detail. A plain split (R at uv+off, B at uv-off) turns every 1-2 px bright thing (rain, a mullion,
+  // a lamp post's rim) into a red line and a cyan line. So: nothing inside a clean centre, r^2 growth to ab px at the corners,
+  // and only the LOW-PASS of the scene (a mip ~8 px across) and the bloom are split. Fine detail stays registered; big bright
+  // shapes and glows get a soft colour edge toward the frame's edges, which is all the lens character a still needs
+  vec2 d=(uv-.5)*vec2(res.x/res.y,1.); float rr=length(d)/length(vec2(.5*res.x/res.y,.5));
+  float k=max(0.,(rr-clean)/(1.-clean)); vec2 off=normalize(d+1e-6)*ab*k*k/res;
+  vec3 c=texture(scene,uv).rgb, lo=textureLod(scene,uv,lod).rgb;
+  c.r+=textureLod(scene,uv+off,lod).r-lo.r; c.b+=textureLod(scene,uv-off,lod).b-lo.b;
+  vec3 b=texture(bloom,uv).rgb*.6+texture(bloom2,uv).rgb*.7; c+=b*bloomAmt*.6;
+  vec3 bs=vec3(texture(bloom,uv+off*2.).r,0.,texture(bloom,uv-off*2.).b)*.6+vec3(texture(bloom2,uv+off*2.).r,0.,texture(bloom2,uv-off*2.).b)*.7;
+  c.rb+=(bs.rb-b.rb)*bloomAmt*.6;                                        // the glows fringe twice as far: halos at the edges, not lines
+  float l=dot(c,vec3(.3,.59,.11)); c=mix(c,vec3(l)*vec3(.82,.9,1.08),desat);   // a little colour drained toward a cool grey
+  c=clamp(c,0.,1.); c=mix(c,c*c*(3.-2.*c),curve);
+  float v=smoothstep(1.25,.35,length((uv-.5)*vec2(1.25,1.))*1.6); c*=mix(1.,v,vig);
+  c+=(hsh(floor(uv*vec2(960.,540.))+fract(time*7.31)*91.)-.5)*.03*grain;   // grain on 2x2 cells, new every frame
+  o=vec4(c,1.); }`;
+  const sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x)); return x; };
+  const prog = fs => { const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+    const u = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); for (let i = 0; i < n; i++) { const a = gl.getActiveUniform(p, i); u[a.name] = gl.getUniformLocation(p, a.name); } return { p, u }; };
+  const P = { bright: prog(BRIGHT), blur: prog(BLUR), final: prog(FINAL) };
+  const tex = (w, h, lin) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); const f = lin ? gl.LINEAR : gl.NEAREST;
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, f); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, f); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t; };
+  const fbo = (w, h) => { const t = tex(w, h, true), f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); return { f, t, w, h }; };
+  const sceneT = tex(W, H, false); gl.bindTexture(gl.TEXTURE_2D, sceneT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);   // NEAREST at 1:1, mips for the low-pass
+  const glowT = tex(W / 4, H / 4, true), A = fbo(W / 4, H / 4), B = fbo(W / 4, H / 4), C = fbo(W / 8, H / 8), D = fbo(W / 8, H / 8);
+  gl.bindVertexArray(gl.createVertexArray()); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+  const bind = (u, t) => { gl.activeTexture(gl.TEXTURE0 + u); gl.bindTexture(gl.TEXTURE_2D, t); };
+  const pass = target => { gl.bindFramebuffer(gl.FRAMEBUFFER, target ? target.f : null); gl.viewport(0, 0, target ? target.w : W, target ? target.h : H); gl.drawArrays(gl.TRIANGLES, 0, 3); };
+  const blur = (src, tmp, dst, r) => { gl.useProgram(P.blur.p); gl.uniform1i(P.blur.u.t, 0); bind(0, src.t); gl.uniform2f(P.blur.u.d, r / tmp.w, 0); pass(tmp); bind(0, tmp.t); gl.uniform2f(P.blur.u.d, 0, r / dst.h); pass(dst); };
+  return { render(u) {
+    bind(0, sceneT); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, scene); gl.generateMipmap(gl.TEXTURE_2D); bind(1, glowT); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, glowC);
+    gl.useProgram(P.bright.p); gl.uniform1i(P.bright.u.scene, 0); gl.uniform1i(P.bright.u.glow, 1); gl.uniform1f(P.bright.u.thr, u.thr); pass(A);
+    blur(A, B, A, 1); blur(A, D, C, 1); blur(C, D, C, 1.6);
+    const f = P.final; gl.useProgram(f.p); bind(0, sceneT); bind(1, A.t); bind(2, C.t); gl.uniform1i(f.u.scene, 0); gl.uniform1i(f.u.bloom, 1); gl.uniform1i(f.u.bloom2, 2);
+    for (const k of ['ab', 'bloomAmt', 'desat', 'vig', 'grain', 'time', 'curve']) gl.uniform1f(f.u[k], u[k]);
+    gl.uniform1f(f.u.clean, AB.clean); gl.uniform1f(f.u.lod, AB.lod); gl.uniform2f(f.u.res, W, H); pass(null); } };
+}
+
+// ───────────────────────── 12. loop, hooks, panel
+const view = document.getElementById('view'); let post = null; try { post = createPost(view); } catch (e) { console.error(e); }
+const flat = post ? null : view.getContext('2d');
+function frame() { draw(); if (post && ON.post) post.render({ thr: .9, ab: Math.min(AB.cap, AB.rest + ab), bloomAmt: .55, desat: .14, vig: .35, grain: 1, time, curve: .25 });
+  else if (post) post.render({ thr: 9, ab: 0, bloomAmt: 0, desat: 0, vig: 0, grain: 0, time, curve: 0 }); else flat.drawImage(scene, 0, 0); }
+let paused = Q.has('paused'), last = 0, acc = 0;
+function loop(now) { requestAnimationFrame(loop); if (paused) return; const dt = Math.min(.05, (now - last) / 1000 || 0); last = now; acc += dt; let n = 0; while (acc >= 1 / 60 && n < 4) { acc -= 1 / 60; n++; update(1 / 60); } if (n) frame(); }
+window.__step = (n = 1) => { paused = true; for (let i = 0; i < n; i++) update(1 / 60); frame(); return +time.toFixed(3); };
+window.__strike = () => strike();
+window.__play = () => { paused = false; last = performance.now(); };
+window.__info = () => ({ time: +time.toFixed(2), cam: +cam.toFixed(1), rain: rain.length, fall: fall.length, beads: beads.length, rings: rings.length, puffs: puffs.length, LG: +LG.toFixed(3), moonVis: +moonVis.toFixed(2) });
+window.__on = ON;
+addEventListener('pointermove', e => { const r = view.getBoundingClientRect(); ptr.tx = (e.clientX - r.left) / r.width - .5; ptr.ty = (e.clientY - r.top) / r.height - .5; });
+addEventListener('keydown', e => { if (e.key === 'l' || e.key === 'L') strike(); });
+if (Q.get('ui') === '0') document.getElementById('ui').remove();
+else { const tg = document.getElementById('tg'); for (const k of Object.keys(ON)) { const l = document.createElement('label'), i = document.createElement('input'); i.type = 'checkbox'; i.checked = !!ON[k]; i.onchange = () => { ON[k] = i.checked ? 1 : 0; if (paused) frame(); }; l.append(i, k); tg.append(l); }
+  document.getElementById('bolt').onclick = () => strike(); }
+build(); checkAnchors(); for (let i = 0; i < 30; i++) update(1 / 60); frame(); window.__ready = true; requestAnimationFrame(loop);
+</script>
+</body>
+</html>

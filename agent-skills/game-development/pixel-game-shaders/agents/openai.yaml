@@ -1,0 +1,4 @@
+interface:
+  display_name: "Pixel Game Shaders"
+  short_description: "Add ripples, bloom and lens bends to a canvas game"
+  default_prompt: "Use $pixel-game-shaders to send a ripple through the scene when I choose a character, with bloom and a light map on the pixel art."

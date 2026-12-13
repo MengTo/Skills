@@ -23,6 +23,14 @@ Explore [Room 07](https://mengto.com/) or [install all five skills together](ROO
 4. [Model retro consoles](agent-skills/3d/model-retro-consoles/SKILL.md) — Recreate worn plastic, curved controller cables and a beige Pentium PC with a CRT monitor.
 5. [Animate the sign above the bed](agent-skills/3d/animate-a-station-sign/SKILL.md) — Sweep between Japanese lettering, Tokyo weather and air quality on a glowing sign.
 
+## Halcyon pixel game skills
+
+Three skills from *Halcyon*, a 2D pixel art souls-like I built in the browser. Each one includes a starter you can open and play with no install. Its art is drawn in code.
+
+1. [Pixel game](agent-skills/game-development/pixel-game/SKILL.md) — Roll, parry and riposte an enemy that warns you before it swings, with hit pauses, stamina and damage numbers.
+2. [Pixel game shaders](agent-skills/game-development/pixel-game-shaders/SKILL.md) — Send a ripple through the wall when a player picks a class, then add bloom, lens bends and a light map.
+3. [Animated pixel backgrounds](agent-skills/game-development/animated-pixel-backgrounds/SKILL.md) — Bring a still scene to life with rain, reflections, swaying ivy and lightning.
+
 ## Tideworks game skills
 
 Three techniques from *Tideworks · Last Tram*, with a frame from the game and a working example in each skill.
@@ -271,6 +279,21 @@ agent-skills/
       scripts/
     test-playable-web-games/
       SKILL.md
+    pixel-game/
+      SKILL.md
+      agents/
+      references/
+      assets/
+    pixel-game-shaders/
+      SKILL.md
+      agents/
+      references/
+      assets/
+    animated-pixel-backgrounds/
+      SKILL.md
+      agents/
+      references/
+      assets/
   illustration/
     README.md
     illustration-flat/
@@ -424,7 +447,7 @@ Conventions:
 
 ## Current library
 
-This snapshot contains **298 skills** across twelve categories.
+This snapshot contains **301 skills** across twelve categories.
 
 Use `find agent-skills -name SKILL.md | sort` for the source of truth.
 
@@ -592,7 +615,7 @@ Combat animation and combat skills that read and look like Diablo IV, measured a
 - `lightning-energy-skill-vfx` - a skill's effects as one language in Three.js: lightning that reaches out as a stepped leader, flares, holds and fades, one discharge at a time, with forks of forks and hair-fine branchlets; a storm-cloud orb with plasma-globe arcs that churns in place and carries its own torn black shadow; ground strikes that crawl along the stone's cracks; refraction-only air fronts, sparks, fractured debris and ink-negative impact frames, with a reusable module, a five-beat demo on a scanned CC0 floor and a blind-judged scorecard.
 - `water-crystal-skill-vfx` - a water and crystal skill's effects as one language in Three.js: clear water that bends and mirrors instead of glowing teal; a sphere-traced water orb whose drop modes, capillary rings and drifting warp deform it in place, with a crisp inverted horizon and a silver rim; beaded streams wound up out of tide pools, a lash that whips into a torn, lopsided splash crown, and analytic ripple rings and rain; quartz traced against its own planes (total internal reflection, a clamped dispersion fringe, fracture discs, a white-hot root glow and a climbing resonance band) that grows out of the water and shatters into splinters resting on the rock with real contact; flat mirror pools with a moon-glitter column on a tidal rock flat laid out from target images, with a reusable module, a five-beat demo on a scanned CC0 floor and a target-image scorecard.
 
-### Game development (42)
+### Game development (46)
 
 Playable Three.js and browser-game workflows. See the [game-development guide](agent-skills/game-development/README.md) for the skill-selection table and system boundaries.
 
@@ -601,6 +624,8 @@ From Brackenmere, use [First-person spellblade](agent-skills/game-development/bu
 Build Bellwater’s food system with [Fishing](agent-skills/game-development/build-game-fishing/SKILL.md), [Cooking](agent-skills/game-development/build-game-cooking/SKILL.md) and [Farming](agent-skills/game-development/build-game-farming/SKILL.md). Each skill includes an implementation guide and a small JavaScript example with tests.
 
 From Bellwater Post Town: [3D structures](agent-skills/game-development/site-3d-game-structures/SKILL.md), [Glass game UI](agent-skills/game-development/design-glass-game-hud/SKILL.md), [Game sound effects](agent-skills/game-development/author-game-foley/SKILL.md), [3D landscape textures](agent-skills/game-development/texture-3d-game-landscapes/SKILL.md), [3D build animation](agent-skills/game-development/animate-3d-construction/SKILL.md).
+
+From Halcyon: [Pixel game](agent-skills/game-development/pixel-game/SKILL.md) for the loop, player and enemies, [Pixel game shaders](agent-skills/game-development/pixel-game-shaders/SKILL.md) for the WebGL2 effects over the canvas, and [Animated pixel backgrounds](agent-skills/game-development/animated-pixel-backgrounds/SKILL.md) for rain, reflections and light.
 
 From the Tideworks driving game: [Image to 3D Character](agent-skills/game-development/image-to-3d-character/SKILL.md), [Procedural 3D Cars](agent-skills/game-development/model-procedural-3d-cars/SKILL.md), [Retro 3D Worlds](agent-skills/game-development/build-retrofuturistic-3d-worlds/SKILL.md).
 

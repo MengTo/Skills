@@ -1,0 +1,617 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Character select: post chain starter</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #050405; overflow: hidden; }
+  /* fixed 1920x1080 backing store, letterboxed to 16:9, scaled without smoothing */
+  canvas#view { position: absolute; inset: 0; margin: auto; display: block; outline: none;
+    width: min(100vw, calc(100vh * 16 / 9)); height: min(100vh, calc(100vw * 9 / 16));
+    image-rendering: pixelated; cursor: default; }
+  details#panel { position: fixed; top: 12px; right: 12px; z-index: 2; color: #d8cdb9;
+    font: 12px/1.55 ui-monospace, SFMono-Regular, Menlo, monospace; background: rgba(12, 10, 10, .78);
+    border: 1px solid rgba(255, 232, 200, .12); border-radius: 6px; padding: 6px 10px; max-width: 240px; }
+  details#panel summary { cursor: pointer; list-style: none; letter-spacing: .08em; color: #b9ad98; }
+  details#panel summary::-webkit-details-marker { display: none; }
+  details#panel[open] summary { margin-bottom: 4px; }
+  details#panel b { color: #f0e2c4; font-weight: 600; display: inline-block; min-width: 54px; }
+</style>
+</head>
+<body>
+<canvas id="view" width="1920" height="1080" tabindex="0"></canvas>
+<details id="panel">
+  <summary>EFFECTS</summary>
+  <div><b>1-3 ←→</b> choose (ripple)</div>
+  <div><b>click</b> choose / begin</div>
+  <div><b>enter</b> begin (flash, fade)</div>
+  <div><b>Q</b> shockwave at cursor</div>
+  <div><b>W</b> lens orb at cursor</div>
+  <div><b>E</b> take a hit (flash, hitstop)</div>
+  <div><b>H F G</b> heat, fog, wet</div>
+  <div><b>P</b> post off / on</div>
+</details>
+<script src="post.js"></script>
+<script>
+'use strict';
+// ════════════════════════════════════════════════════════════════════════════════════════════
+// Character select over a WebGL2 post chain. Everything is drawn procedurally: no network, no files.
+// Layers: art (480x270 pixel grid) -> scene (1920x1080, 4x nearest) | glow | light | fx | hud.
+// Effects are driven by a few numbers that events kick and the fixed-step loop decays.
+// Test hooks: ?still starts paused; window.__step(n), window.__pause(bool), window.__fx.{pick, begin, hit, shockwave, lens, set, state}
+// ════════════════════════════════════════════════════════════════════════════════════════════
+
+const W = 1920, H = 1080, PX = 4, AW = W / PX, AH = H / PX;   // art grid: 480 x 270
+const STEP = 1 / 60;
+const FLOOR = 196;                                              // floor line, art px
+const AX = [120, 240, 360];                                     // alcove centres, art px (screen 480/960/1440)
+// THE ripple knob: the ring a menu move sends. select = strength in uv (.03 reads at a glance in motion;
+// .018 with width .05 is the subtle option), width = the ring band in screen heights (post default .05).
+const RIPPLE = { select: .03, width: .07 };
+// how the chosen niche wins: dim = how far the others sink (0..1), key = light on the chosen figure,
+// shaft = beam strength in the light map, haze = beams in the air (scene), pool = the warm floor pool.
+const SELECT_LIGHT = { dim: .7, key: .2, shaft: .5, haze: .075, pool: .55 };
+const CLS = [
+  { name: 'SENTINEL', line: 'SWORD AND SHIELD', tint: [140, 190, 255] },
+  { name: 'RANGER',   line: 'BOW AND CLOAK',    tint: [150, 222, 120] },
+  { name: 'MYSTIC',   line: 'STAFF AND SIGIL',  tint: [200, 136, 255] },
+];
+const Q = new URLSearchParams(location.search);
+
+// ── small utilities ─────────────────────────────────────────────────────────────────────────
+const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const lerp = (a, b, t) => a + (b - a) * t;
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+  t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const artR = rng(7), fxR = rng(11);                              // seeded: every capture is reproducible
+const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+const bay = (x, y) => (BAYER[(y & 3) * 4 + (x & 3)] + .5) / 16;
+
+// ── layers ──────────────────────────────────────────────────────────────────────────────────
+const view = document.getElementById('view');
+const art = mk(AW, AH), actx = art.getContext('2d');           // everything lit, on the pixel grid
+const scene = mk(W, H), sctx = scene.getContext('2d');          // art scaled 4x: the texture the post reads
+const glow = mk(AW, AH), gctx = glow.getContext('2d');          // emissive only, black, additive
+const light = mk(AW, AH), lctx = light.getContext('2d');        // light map: 128 grey = as painted
+const fx = mk(AW, AH), fctx = fx.getContext('2d');              // unlit effects on the art grid
+const hud = mk(W, H), hctx = hud.getContext('2d');              // unlit UI
+for (const c of [actx, sctx, fctx, hctx]) c.imageSmoothingEnabled = false;
+const post = createPost(view, { pixel: PX });
+const ctx2d = post ? null : view.getContext('2d');             // no WebGL2: show the raw layers
+
+// ════════════════════════════════════════════════════════════════════════════════════════════
+// static art, painted once at 480x270
+// ════════════════════════════════════════════════════════════════════════════════════════════
+const STONE = ['#151210', '#1f1a17', '#2a2420', '#362e28', '#433a32', '#52473d', '#635649', '#796a5a', '#93826e'];
+const bg = mk(AW, AH);
+(function paintBg() {
+  const g = bg.getContext('2d'), R = artR;
+  const px = (x, y, c) => { g.fillStyle = c; g.fillRect(x, y, 1, 1); };
+  // back wall: running-bond bricks, toned per brick, darker toward the ceiling (ordered dither)
+  g.fillStyle = STONE[1]; g.fillRect(0, 0, AW, AH);
+  for (let row = 0; row * 7 < FLOOR; row++) {
+    const y = row * 7, off = row % 2 ? 6 : 0;
+    const fall = y < 46 ? 2 : y < 64 || y > 176 ? 1 : 0;           // rows far from the light are darker stone
+    for (let x = -off; x < AW; x += 12) {
+      const t = Math.max(1, 3 + (R() * 2.2 | 0) - (R() < .12 ? 1 : 0) - fall);
+      g.fillStyle = STONE[t]; g.fillRect(x + 1, y + 1, 11, 6);
+      g.fillStyle = STONE[t + 1]; g.fillRect(x + 1, y + 1, 11, 1);            // lit top edge
+      g.fillStyle = STONE[t - 1]; g.fillRect(x + 1, y + 6, 11, 1);            // shadowed bottom edge
+      if (R() < .25) { g.fillStyle = STONE[t - 1]; g.fillRect(x + 2 + (R() * 8 | 0), y + 2 + (R() * 3 | 0), 2, 1); } // pits
+      if (R() < .05) { g.fillStyle = '#2f3a24'; g.fillRect(x + 1 + (R() * 9 | 0), y + 5, 3, 2); }          // moss in a joint
+    }
+  }
+  // cornice: a moulded band the crests hang under
+  const CY = 22;
+  g.fillStyle = STONE[2]; g.fillRect(0, CY, AW, 9);
+  g.fillStyle = STONE[5]; g.fillRect(0, CY, AW, 1); g.fillStyle = STONE[4]; g.fillRect(0, CY + 1, AW, 2);
+  g.fillStyle = STONE[3]; g.fillRect(0, CY + 3, AW, 3); g.fillStyle = STONE[0]; g.fillRect(0, CY + 8, AW, 1);
+  for (let x = 4; x < AW; x += 16) { g.fillStyle = STONE[1]; g.fillRect(x, CY + 6, 6, 2); g.fillStyle = STONE[4]; g.fillRect(x, CY + 6, 6, 1); }
+
+  // alcoves
+  AX.forEach((cx, i) => {
+    const ay = 96, RI = 24, RO = 34, top = 166;                 // arch centre, radii, niche floor
+    // niche interior: a darker, smaller-brick back wall in deep shadow
+    for (let y = ay - RI; y < top; y++) for (let x = cx - RI; x <= cx + RI; x++) {
+      const dx = x - cx, dy = y - ay; if (y < ay && dx * dx + dy * dy > RI * RI) continue;
+      const by = Math.floor((y - 60) / 5), bx = Math.floor((x - cx + 40 + (by % 2) * 4) / 8);
+      const joint = (y - 60) % 5 === 0 || (x - cx + 40 + (by % 2) * 4) % 8 === 0;
+      const deep = clamp((ay + 16 - y) / 60, 0, 1);              // darkest just under the arch
+      let t = joint ? 0 : 1 + ((bx * 7 + by * 13) % 3 === 0 ? 1 : 0);
+      if (deep > bay(x, y) + .15) t = Math.max(0, t - 1);
+      px(x, y, STONE[t]);
+    }
+    // the inner side walls: a 3px reveal lit on the left
+    for (let y = ay; y < top; y++) { px(cx - RI, y, STONE[3]); px(cx - RI + 1, y, STONE[2]); px(cx + RI, y, STONE[0]); }
+    // arch voussoirs: nine wedges, joints, a lit outer edge, a keystone that stands proud
+    for (let y = ay - RO - 3; y <= ay; y++) for (let x = cx - RO; x <= cx + RO; x++) {
+      const dx = x - cx + .5, dy = y - ay + .5, r = Math.hypot(dx, dy); if (r < RI || r > RO + 3) continue;
+      const a = Math.atan2(-dy, dx), seg = Math.floor(a / Math.PI * 9), f = a / Math.PI * 9 - seg;
+      const key = seg === 4;
+      if (r > RO && !(key && r < RO + 3)) continue;
+      let t = 4 + ((seg * 5 + i) % 3 === 0 ? 1 : 0) + (key ? 1 : 0);
+      if (f < .07 || f > .93) t = 1;                                     // joint
+      else if (r > (key ? RO + 2 : RO - 1)) t = Math.min(8, t + 2);      // lit outer lip
+      else if (r < RI + 1.2) t = 2;                                      // shadowed soffit
+      else if (dx > 0 && r > RO - 3) t = Math.max(2, t - 1);
+      px(x, y, STONE[t]);
+    }
+    // pilasters with capitals and bases
+    for (const s of [-1, 1]) {
+      const x0 = s < 0 ? cx - RO : cx + RI + 1, w = RO - RI;
+      g.fillStyle = STONE[4]; g.fillRect(x0, ay, w, top - ay);
+      g.fillStyle = STONE[6]; g.fillRect(x0, ay, 1, top - ay);           // lit left face
+      g.fillStyle = STONE[2]; g.fillRect(x0 + w - 1, ay, 1, top - ay);   // shadowed right face
+      for (let y = ay + 12; y < top; y += 12) { g.fillStyle = STONE[1]; g.fillRect(x0, y, w, 1); g.fillStyle = STONE[5]; g.fillRect(x0 + 1, y + 1, w - 2, 1); }
+      g.fillStyle = STONE[6]; g.fillRect(x0 - 2, ay, w + 4, 1); g.fillStyle = STONE[4]; g.fillRect(x0 - 2, ay + 1, w + 4, 2); g.fillStyle = STONE[1]; g.fillRect(x0 - 1, ay + 3, w + 2, 1);
+      g.fillStyle = STONE[5]; g.fillRect(x0 - 2, top - 4, w + 4, 1); g.fillStyle = STONE[3]; g.fillRect(x0 - 2, top - 3, w + 4, 3);
+    }
+    // niche floor and the base block it sits on
+    g.fillStyle = STONE[5]; g.fillRect(cx - RI, top - 3, RI * 2 + 1, 1); g.fillStyle = STONE[3]; g.fillRect(cx - RI, top - 2, RI * 2 + 1, 2);
+    g.fillStyle = STONE[3]; g.fillRect(cx - 40, top, 81, FLOOR - top);
+    g.fillStyle = STONE[6]; g.fillRect(cx - 40, top, 81, 1); g.fillStyle = STONE[5]; g.fillRect(cx - 40, top + 1, 81, 2);
+    g.fillStyle = STONE[1]; g.fillRect(cx - 40, top + 3, 81, 1);
+    g.fillStyle = STONE[2]; g.fillRect(cx - 30, top + 9, 61, 15); g.fillStyle = STONE[4]; g.fillRect(cx - 30, top + 23, 61, 1); // recessed panel
+    g.fillStyle = STONE[1]; g.fillRect(cx - 30, top + 9, 61, 1); g.fillStyle = STONE[1]; g.fillRect(cx - 30, top + 9, 1, 15);
+    g.fillStyle = STONE[0]; g.fillRect(cx - 40, FLOOR - 2, 81, 2);
+    // crest bracket under the cornice: the shield itself is drawn live (its gem glows)
+    g.fillStyle = STONE[0]; g.fillRect(cx - 1, 31, 3, 6); g.fillStyle = STONE[5]; g.fillRect(cx - 1, 31, 1, 6);
+  });
+
+  // candle sconces between the alcoves
+  for (const x of [180, 300]) {
+    g.fillStyle = '#17110d'; g.fillRect(x - 3, 108, 7, 9); g.fillStyle = '#3a2b20'; g.fillRect(x - 3, 108, 7, 1);      // wall plate
+    g.fillStyle = '#211812'; g.fillRect(x - 1, 103, 3, 6); g.fillRect(x - 5, 101, 11, 2);                           // arm + cup
+    g.fillStyle = '#4c3a2a'; g.fillRect(x - 5, 101, 11, 1);
+    g.fillStyle = '#a8977c'; g.fillRect(x - 2, 90, 5, 11); g.fillStyle = '#c9b796'; g.fillRect(x - 2, 90, 1, 11);    // wax
+    g.fillStyle = '#7d6d58'; g.fillRect(x + 2, 92, 1, 9); g.fillStyle = '#c4b292'; g.fillRect(x + 3, 92, 1, 3);      // drip
+    g.fillStyle = '#2a1d14'; g.fillRect(x, 88, 1, 2);                                                                  // wick
+  }
+  // braziers standing on the floor at each side
+  for (const x of [40, 440]) {
+    g.fillStyle = '#120d0a';
+    for (const [dx, lean] of [[-7, -1], [0, 0], [7, 1]]) for (let y = 178; y < FLOOR; y++) g.fillRect(x + dx + Math.round(lean * (y - 178) / 9), y, 2, 1);
+    g.fillStyle = '#1d1511'; g.fillRect(x - 11, 170, 23, 3); g.fillRect(x - 9, 173, 19, 3); g.fillRect(x - 6, 176, 13, 2);
+    g.fillStyle = '#4a3627'; g.fillRect(x - 11, 170, 23, 1); g.fillStyle = '#5c4430'; g.fillRect(x - 11, 170, 4, 1);
+    g.fillStyle = '#2a1a12'; g.fillRect(x - 9, 168, 19, 2);                                                            // coals bed
+  }
+  // floor: a lit lip, then flagstones in rows that grow toward the viewer
+  g.fillStyle = STONE[6]; g.fillRect(0, FLOOR, AW, 1); g.fillStyle = STONE[4]; g.fillRect(0, FLOOR + 1, AW, 2); g.fillStyle = STONE[0]; g.fillRect(0, FLOOR + 3, AW, 1);
+  let y = FLOOR + 4;
+  for (const hgt of [9, 12, 16, 21, 30]) {
+    const w = 26 + hgt * 2, off = (R() * w) | 0;
+    for (let x = -off; x < AW; x += w) {
+      const t = 2 + (R() * 2 | 0);
+      g.fillStyle = STONE[t]; g.fillRect(x + 1, y + 1, w - 1, hgt - 1);
+      g.fillStyle = STONE[t + 1]; g.fillRect(x + 1, y + 1, w - 1, 1);
+      if (R() < .3) { g.fillStyle = STONE[t - 1]; g.fillRect(x + 4 + (R() * (w - 12) | 0), y + 3 + (R() * (hgt - 5) | 0), 5, 1); }
+    }
+    g.fillStyle = STONE[0]; g.fillRect(0, y, AW, 1); y += hgt;
+  }
+})();
+
+// ════════════════════════════════════════════════════════════════════════════════════════════
+// characters: drawn from primitives on a tiny canvas, then auto-shaded and outlined
+// ════════════════════════════════════════════════════════════════════════════════════════════
+function sprite(w, h, paint) {
+  const c = mk(w, h), g = c.getContext('2d');
+  const P = {
+    r(x, y, ww, hh, col) { g.fillStyle = col; g.fillRect(Math.round(x), Math.round(y), Math.round(ww), Math.round(hh)); },
+    p(x, y, col) { g.fillStyle = col; g.fillRect(Math.round(x), Math.round(y), 1, 1); },
+    e(cx, cy, rx, ry, col) { g.fillStyle = col; for (let yy = -ry; yy <= ry; yy++) { const hw = Math.round(rx * Math.sqrt(Math.max(0, 1 - (yy / (ry + .5)) ** 2))); g.fillRect(Math.round(cx - hw), Math.round(cy + yy), hw * 2 + 1, 1); } },
+    poly(pts, col) {                                            // scanline fill, integer rows: no anti-aliasing
+      g.fillStyle = col; const ys = pts.map(p => p[1]), y0 = Math.floor(Math.min(...ys)), y1 = Math.ceil(Math.max(...ys));
+      for (let y = y0; y < y1; y++) { const yc = y + .5, xs = [];
+        for (let i = 0; i < pts.length; i++) { const [ax, ay] = pts[i], [bx, by] = pts[(i + 1) % pts.length];
+          if ((ay <= yc && by > yc) || (by <= yc && ay > yc)) xs.push(ax + (yc - ay) / (by - ay) * (bx - ax)); }
+        xs.sort((a, b) => a - b); for (let i = 0; i + 1 < xs.length; i += 2) { const a = Math.round(xs[i]), b = Math.round(xs[i + 1]); if (b > a) g.fillRect(a, y, b - a, 1); } }
+    },
+    line(x0, y0, x1, y1, col) { g.fillStyle = col; const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) | 0; for (let i = 0; i <= n; i++) g.fillRect(Math.round(lerp(x0, x1, i / (n || 1))), Math.round(lerp(y0, y1, i / (n || 1))), 1, 1); },
+  };
+  g.translate(2, 2); paint(P); g.setTransform(1, 0, 0, 1, 0, 0);
+  // light from above-left: top edges catch it, right edges fall away; then a 1px dark outline
+  const im = g.getImageData(0, 0, w, h), d = im.data, A = i => d[i * 4 + 3] > 0, sol = new Uint8Array(w * h);
+  for (let i = 0; i < w * h; i++) sol[i] = A(i) ? 1 : 0;
+  const at = (x, y) => x >= 0 && y >= 0 && x < w && y < h && sol[y * w + x];
+  const tone = (i, k) => { for (let j = 0; j < 3; j++) d[i * 4 + j] = clamp(k > 0 ? d[i * 4 + j] + (255 - d[i * 4 + j]) * k : d[i * 4 + j] * (1 + k), 0, 255); };
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x; if (!sol[i]) continue;
+    if (!at(x, y - 1)) tone(i, .24); else if (!at(x - 1, y)) tone(i, .1);
+    if (!at(x + 1, y)) tone(i, -.22); if (!at(x, y + 1)) tone(i, -.12); }
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x; if (sol[i]) continue;
+    if (at(x - 1, y) || at(x + 1, y) || at(x, y - 1) || at(x, y + 1)) { d[i * 4] = 11; d[i * 4 + 1] = 9; d[i * 4 + 2] = 13; d[i * 4 + 3] = 255; } }
+  g.putImageData(im, 0, 0); return c;
+}
+
+// each figure is a function of (bob, sway): 2 x 3 frames, built once
+const FIG = [
+  (b, s) => sprite(40, 64, P => {                              // sentinel: plumed helm, kite shield, sword point-down
+    P.poly([[13, 19 + b], [23, 19 + b], [27 + s, 50], [25 + s, 54], [11 + s, 54], [9 + s, 50]], '#1d2742');      // cape
+    P.line(15 + s * .5, 28 + b, 14 + s, 52, '#2c3c62'); P.line(21 + s * .5, 28 + b, 22 + s, 52, '#2c3c62');
+    P.r(14, 38, 5, 18, '#3a414f'); P.r(19, 38, 5, 18, '#5d6678');                                                  // legs
+    P.r(14, 44, 5, 2, '#6f7889'); P.r(19, 44, 5, 2, '#9aa3b4');
+    P.r(12, 55, 7, 3, '#2b303b'); P.r(19, 55, 8, 3, '#4a5262');                                                    // sabatons
+    P.poly([[13, 35 + b], [25, 35 + b], [26, 41], [12, 41]], '#4e5768');                                         // tassets
+    P.line(15, 37 + b, 15, 40, '#363d4a'); P.line(19, 37 + b, 19, 40, '#363d4a'); P.line(23, 37 + b, 23, 40, '#363d4a');
+    P.poly([[13, 20 + b], [25, 20 + b], [26, 30 + b], [24, 36 + b], [14, 36 + b], [12, 30 + b]], '#5f687b');     // breastplate
+    P.line(21, 21 + b, 21, 34 + b, '#a3acbd'); P.r(13, 34 + b, 12, 2, '#3b2a20'); P.p(19, 34 + b, '#d0a653');
+    P.e(13, 22 + b, 4, 3, '#6c7588'); P.e(25, 22 + b, 4, 3, '#8a94a7');                                          // pauldrons
+    P.line(8, 30 + b, 6, 54, '#c9d0dc'); P.line(9, 30 + b, 7, 54, '#8d96a8');                                    // sword blade
+    P.r(5, 28 + b, 7, 1, '#c9a14a'); P.r(8, 25 + b, 2, 3, '#3b2a20'); P.p(8, 24 + b, '#c9a14a');                 // guard, grip, pommel
+    P.e(10, 29 + b, 2, 2, '#6c7588');                                                                            // gauntlet
+    P.e(19, 14 + b, 5, 6, '#6a7386'); P.r(15, 10 + b, 9, 2, '#8f99ab');                                          // great helm
+    P.r(18, 13 + b, 7, 1, '#151821'); P.r(20, 16 + b, 5, 1, '#232733');                                          // visor
+    P.e(14, 7 + b, 4, 2, '#4f82cf'); P.r(10, 8 + b, 4, 2, '#365e9e'); P.r(8, 10 + b, 3, 2, '#2b4a7d');            // plume
+    P.poly([[22, 21 + b], [32, 21 + b], [32, 33 + b], [27, 42 + b], [22, 33 + b]], '#3d4352');                   // shield rim
+    P.poly([[23, 22 + b], [31, 22 + b], [31, 32 + b], [27, 40 + b], [23, 32 + b]], '#2f5490');                   // field
+    P.r(26, 23 + b, 2, 15, '#c8d2e4'); P.r(24, 27 + b, 6, 2, '#c8d2e4');                                         // device
+  }),
+  (b, s) => sprite(40, 64, P => {                              // ranger: hood, mantle, quiver, drawn bow
+    P.poly([[12, 16 + b], [22, 16 + b], [26 + s, 52], [10 + s, 55], [7 + s, 49]], '#1f2e1c');                    // cloak
+    P.line(13 + s * .5, 26 + b, 11 + s, 52, '#2d4528');
+    P.r(10, 17 + b, 4, 15, '#4a3424'); P.p(10, 15 + b, '#d8d2c0'); P.p(12, 14 + b, '#d8d2c0'); P.p(13, 15 + b, '#b9b29e'); // quiver
+    P.r(14, 40, 4, 16, '#3b2a1e'); P.r(19, 40, 4, 16, '#5a4030');                                                  // legs
+    P.r(13, 54, 6, 4, '#24190f'); P.r(19, 54, 7, 4, '#3b2a1e');
+    P.poly([[13, 22 + b], [23, 22 + b], [24, 41 + b], [12, 41 + b]], '#5a4030');                                 // tunic
+    P.r(12, 34 + b, 12, 2, '#24190f'); P.r(13, 36 + b, 3, 3, '#7a5a40');
+    P.poly([[11, 19 + b], [25, 19 + b], [26, 27 + b], [10, 27 + b]], '#35532f');                                 // mantle
+    P.r(15, 20 + b, 8, 2, '#86b866');                                                                            // scarf
+    P.r(21, 26 + b, 6, 3, '#35532f'); P.e(28, 28 + b, 1, 1, '#7a5a40');                                          // arm + hand
+    P.e(18, 13 + b, 6, 7, '#3f6236'); P.poly([[12, 8 + b], [16, 6 + b], [14, 13 + b]], '#3f6236');               // hood
+    P.e(21, 14 + b, 3, 4, '#120e0c'); P.p(22, 14 + b, '#c9e6a8');                                                // face in shadow, an eye glint
+    for (let t = -1; t <= 1.001; t += 1 / 16) P.p(28 + Math.round(5 * (1 - t * t)), 28 + b + Math.round(t * 17), '#8a5e36'); // bow
+    P.p(28, 11 + b, '#c09060'); P.p(28, 45 + b, '#c09060');
+    P.line(28, 12 + b, 28, 44 + b, '#d6cfbe');                                                                   // string
+  }),
+  (b, s) => sprite(40, 64, P => {                              // mystic: tall hood, robe, staff (its orb is drawn live)
+    P.line(29, 6 + b, 29, 58, '#4a3424'); P.line(30, 8 + b, 30, 58, '#2e2016'); P.r(27, 5 + b, 5, 1, '#6b4a2c'); P.p(27, 4 + b, '#6b4a2c'); P.p(31, 4 + b, '#6b4a2c');
+    P.poly([[14, 18 + b], [23, 18 + b], [27 + s, 56], [26 + s, 58], [9 + s, 58], [8 + s, 56]], '#3b2a5e');     // robe
+    P.line(16 + s * .3, 30 + b, 13 + s, 57, '#2a1d45'); P.line(20 + s * .3, 30 + b, 21 + s, 57, '#2a1d45');
+    P.r(9 + s, 56, 18, 2, '#9c7d3e');                                                                            // hem
+    P.r(15, 32 + b, 9, 2, '#8a6d34');                                                                            // sash
+    P.poly([[19, 22 + b], [25, 25 + b], [28, 32 + b], [22, 34 + b]], '#55407f');                                 // sleeve
+    P.e(28, 30 + b, 1, 1, '#c9b49e');                                                                            // hand
+    P.poly([[14, 19 + b], [16, 9 + b], [12, 1 + b], [21, 7 + b], [24, 14 + b], [23, 20 + b]], '#47336e');       // hood
+    P.e(20, 14 + b, 2, 3, '#0b0812'); P.p(21, 14 + b, '#e2b8ff');                                                // face, eye
+  }),
+];
+const FRAMES = FIG.map(f => [0, 1].map(b => [-1, 0, 1].map(s => f(b, s))));
+
+// ════════════════════════════════════════════════════════════════════════════════════════════
+// state: the effect numbers events kick and the loop decays
+// ════════════════════════════════════════════════════════════════════════════════════════════
+const S = {
+  t: 0, sel: 0, lit: [1, 0, 0],
+  ab: 0, flash: 0, fade: 1, fadeT: -1,
+  hitstop: 0, shake: 0, shakeOff: [0, 0],   // shake: amplitude in screen px; offset in art px, chosen per tick
+  rings: [],            // [{x, y, r, s}] screen 0..1 from top-left; newest last, at most 4 travel at once
+  lens: [],             // rebuilt every frame from whatever is on screen
+  orbs: [], parts: [],
+  heat: 1, fogA: .5, wet: .35, raw: false,
+  mouse: null, hudDirty: true, hudV: 0, hudUp: -1,   // HUD version drawn vs uploaded
+};
+
+// events -> uniforms. Numbers measured on a shipped game; see references/driving-effects.md
+function shockwave(x, y, s = .03) {                  // x, y in screen px
+  S.rings.push({ x: x / W, y: y / H, r: 0, s });
+  if (S.rings.length > 4) S.rings.shift();          // the oldest, weakest ring gives way
+}
+const kick = a => { S.ab = Math.max(S.ab, a); };
+const flashTo = a => { S.flash = Math.max(S.flash, a); };
+function pick(i) {                                   // choosing a character: ripple from its alcove + aberration kick
+  if (i === S.sel) return;
+  S.sel = i; S.hudDirty = true;
+  kick(.014);
+  shockwave(AX[i] * PX, H / 2, RIPPLE.select);
+}
+function begin() {                                   // confirming: the big hit, then a fade to black and back
+  const x = AX[S.sel] * PX;
+  flashTo(.25); kick(.03); shockwave(x, 120 * PX, .03);
+  for (let k = 0; k < 40; k++) { const a = -Math.PI / 2 + (fxR() - .5) * 2.2, v = 30 + fxR() * 90;
+    S.parts.push({ x: AX[S.sel] + (fxR() - .5) * 30, y: 160, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 60, life: .6 + fxR() * .7, t: 0, col: CLS[S.sel].tint, kind: 'spark' }); }
+  S.fadeT = 0;
+}
+function hit() {                                     // taking a hit: shock to the viewer, the world holds for 90 ms
+  flashTo(.12); kick(.012); S.hitstop = Math.max(S.hitstop, .09); S.shake = Math.max(S.shake, 14);
+}
+function orb(x, y) {                                 // a drifting orb that bends the room, then bursts
+  S.orbs.push({ x: x / PX, y: y / PX, vx: (fxR() - .5) * 14, vy: -6, t: 0, life: 2.4 });
+}
+
+// ════════════════════════════════════════════════════════════════════════════════════════════
+// fixed-step update: all decay lives here, so it is frame-rate independent and freezes with the loop
+// ════════════════════════════════════════════════════════════════════════════════════════════
+function tick(dt) {                                  // the ONE entry point for the loop and for __step
+  if (S.hitstop > 0) { S.hitstop -= dt; pickShake(); return; }   // hitstop freezes the world AND its effects at their peak; the camera still jolts
+  update(dt);
+}
+function pickShake() {                               // offset chosen per tick, not in draw: re-rendering a frame is exact
+  S.shakeOff = S.shake > .3 ? [Math.round((fxR() * 2 - 1) * S.shake / PX), Math.round((fxR() * 2 - 1) * S.shake * .6 / PX)] : [0, 0];
+}
+function update(dt) {
+  S.t += dt;
+  S.shake *= Math.exp(-9 * dt); pickShake();
+  for (let i = 0; i < 3; i++) { const was = S.lit[i]; S.lit[i] = lerp(S.lit[i], i === S.sel ? 1 : 0, 1 - Math.exp(-7 * dt)); if (Math.abs(S.lit[i] - was) > .002) S.hudDirty = true; }
+  // decay: aberration and flash fall off fast; rings travel 1.5 screen-heights a second and fade
+  S.ab *= Math.exp(-6 * dt);
+  S.flash *= Math.exp(-7 * dt);
+  for (const r of S.rings) { r.r += 1.5 * dt; r.s *= Math.exp(-3.2 * dt); }
+  S.rings = S.rings.filter(r => r.s > .0005);
+  // confirm fade: hold .35s, down to black by 1.0s, back up by 1.7s
+  if (S.fadeT >= 0) { S.fadeT += dt; const t = S.fadeT;
+    S.fade = t < .35 ? 1 : t < 1 ? 1 - (t - .35) / .65 : t < 1.7 ? (t - 1) / .7 : 1; if (t >= 1.7) S.fadeT = -1; }
+  // orbs: drift, then burst into a shockwave
+  for (const o of S.orbs) { o.t += dt; o.x += o.vx * dt; o.y += o.vy * dt + Math.sin(o.t * 3) * .2;
+    if (o.t >= o.life) { shockwave(o.x * PX, o.y * PX, .022); flashTo(.06); kick(.012);
+      for (let k = 0; k < 24; k++) { const a = fxR() * 6.283, v = 20 + fxR() * 60; S.parts.push({ x: o.x, y: o.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 20, life: .4 + fxR() * .5, t: 0, col: [226, 190, 255], kind: 'spark' }); } } }
+  S.orbs = S.orbs.filter(o => o.t < o.life);
+  // embers off the braziers
+  for (const x of [40, 440]) if (fxR() < .45) S.parts.push({ x: x + (fxR() - .5) * 14, y: 160, vx: (fxR() - .5) * 8, vy: -18 - fxR() * 22, g: -4, life: 1.2 + fxR() * 1.6, t: 0, col: fxR() < .5 ? [255, 170, 70] : [255, 214, 140], kind: 'ember', w: fxR() * 6 });
+  // dust motes inside the lit alcove: drawn into the LIT layer, so they only show where light falls
+  if (fxR() < .14) { const x = AX[S.sel] + (fxR() - .5) * 36; S.parts.push({ x, y: 70 + fxR() * 70, vx: (fxR() - .5) * 2, vy: 4 + fxR() * 5, g: 0, life: 4 + fxR() * 4, t: 0, kind: 'mote', w: fxR() * 6 }); }
+  for (const p of S.parts) { p.t += dt; p.vy += p.g * dt; p.x += (p.vx + (p.kind === 'ember' ? Math.sin(S.t * 2 + p.w) * 6 : 0)) * dt; p.y += p.vy * dt; }
+  S.parts = S.parts.filter(p => p.t < p.life);
+}
+
+// ════════════════════════════════════════════════════════════════════════════════════════════
+// draw: one pass per layer
+// ════════════════════════════════════════════════════════════════════════════════════════════
+// a light (on lctx) or a glow (on gctx): full colour at the centre, 32% at half radius, 0 at the edge.
+// sy < 1 flattens it into a floor pool. tint > 0 (light map only) first paints the colour OVER the
+// ambient, pulling the room toward it, then adds the rest: a fire turns the room orange, not just brighter.
+function radial(c, x, y, r, col, a, sy = 1, tint = 0) {
+  if (a <= 0) return; c.save(); c.translate(x, y); c.scale(1, sy);
+  const g = c.createRadialGradient(0, 0, 0, 0, 0, r); g.addColorStop(0, rgba(col, 1)); g.addColorStop(.5, rgba(col, .32)); g.addColorStop(1, rgba(col, 0));
+  c.fillStyle = g;
+  if (tint) { c.globalCompositeOperation = 'source-over'; c.globalAlpha = Math.min(1, a * tint); c.fillRect(-r, -r, r * 2, r * 2); c.globalCompositeOperation = 'lighter'; }
+  c.globalAlpha = Math.min(1, a) * (1 - tint * .6); c.fillRect(-r, -r, r * 2, r * 2); c.restore();
+}
+const flick = (k, sp = 1) => .82 + .1 * Math.sin(S.t * 11 * sp + k) + .08 * Math.sin(S.t * 23 * sp + k * 2.3);
+
+function drawCrest(i, lit) {                           // shield under the cornice; gem glows in fx + glow
+  const cx = AX[i], y = 37, c = actx;
+  c.fillStyle = '#0b090d'; c.fillRect(cx - 9, y - 1, 19, 1);
+  for (let r = 0; r < 19; r++) { const hw = r < 11 ? 9 : Math.round(9 * (1 - (r - 10) / 9)); if (hw < 0) continue;
+    c.fillStyle = '#0b090d'; c.fillRect(cx - hw - 1, y + r, hw * 2 + 3, 1);
+    c.fillStyle = r < 2 ? '#7c6a55' : '#3a2f27'; c.fillRect(cx - hw, y + r, hw * 2 + 1, 1);
+    if (hw > 2 && r > 1) { c.fillStyle = r === 2 ? '#2a2320' : '#231c18'; c.fillRect(cx - hw + 2, y + r, hw * 2 - 3, 1); c.fillStyle = '#6d5b48'; c.fillRect(cx - hw, y + r, 1, 1); } }
+  const T = CLS[i].tint, gx = cx, gy = y + 8;
+  fctx.fillStyle = rgba(T.map(v => v * (.35 + lit * .65) | 0), 1); fctx.fillRect(gx - 1, gy - 2, 3, 5); fctx.fillRect(gx - 2, gy - 1, 5, 3);
+  fctx.fillStyle = rgba([255, 255, 255], .55 + lit * .45); fctx.fillRect(gx - 1, gy - 1, 1, 1);
+  radial(gctx, gx, gy, 10 + lit * 6, T, .25 + lit * .55);
+  radial(lctx, gx, gy + 4, 22, T, .12 + lit * .25);
+}
+
+function flame(x, y, k, big) {                       // candle / brazier flame into fx: stacked, flickering columns
+  const h = big ? 18 : 7, w = big ? 9 : 1;
+  for (let dx = -w; dx <= w; dx++) {
+    const e = 1 - Math.abs(dx) / (w + 1), n = Math.sin(S.t * (big ? 9 : 13) + dx * 1.7 + k) * .5 + Math.sin(S.t * 17 + dx * .9 + k * 3) * .5;
+    const hh = Math.max(1, Math.round(h * e * (.75 + .25 * n)));
+    for (let j = 0; j < hh; j++) { const q = j / hh;
+      const col = q < .2 && e > .5 ? [255, 246, 214] : q < .45 ? [255, 206, 110] : q < .75 ? [246, 128, 44] : [170, 50, 24];
+      fctx.fillStyle = rgba(col, q > .75 ? .55 : 1); fctx.fillRect(x + dx, y - j, 1, 1); }
+  }
+}
+
+function shafts() {                                    // the visible beams: drawn into the scene so the light map lifts them further
+  const i = S.sel, lit = S.lit[i], T = CLS[i].tint, cx = AX[i] * PX, t = S.t; if (lit < .02) return;
+  sctx.save(); sctx.globalCompositeOperation = 'lighter'; sctx.translate(S.shakeOff[0] * PX, S.shakeOff[1] * PX);
+  for (let j = 0; j < 7; j++) {
+    const a = lit * (SELECT_LIGHT.haze + .03 * Math.sin(t * (.5 + j * .13) + j * 2.1) + .02 * Math.sin(t * 1.7 + j)); if (a <= 0) continue;
+    const sx = cx - 60 + j * 20 + Math.sin(t * .3 + j) * 6, wt = 8 + (j % 3) * 5, wb = 36 + (j % 4) * 12, lean = (j - 3) * 13, y0 = 66 * PX, y1 = 166 * PX;
+    const g = sctx.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, rgba(T, a * 1.4)); g.addColorStop(.25, rgba([255, 236, 200], a * 1.3)); g.addColorStop(1, rgba([255, 220, 170], 0));
+    sctx.fillStyle = g; sctx.beginPath(); sctx.moveTo(sx - wt / 2, y0); sctx.lineTo(sx + wt / 2, y0); sctx.lineTo(sx + lean + wb / 2, y1); sctx.lineTo(sx + lean - wb / 2, y1); sctx.fill();
+  }
+  sctx.restore();
+}
+
+function drawFrame() {
+  const t = S.t;
+  // ── clear: glow to black (additive), light to ambient (cool, about half-lit), fx transparent
+  gctx.globalCompositeOperation = 'source-over'; gctx.fillStyle = '#000'; gctx.fillRect(0, 0, AW, AH); gctx.globalCompositeOperation = 'lighter';
+  lctx.globalCompositeOperation = 'source-over'; lctx.fillStyle = 'rgb(50,52,70)'; lctx.fillRect(0, 0, AW, AH); lctx.globalCompositeOperation = 'lighter';
+  fctx.clearRect(0, 0, AW, AH);
+
+  // ── shake: every world layer moves by the same whole art pixel; the unshaken room fills the edges
+  const [ox, oy] = S.shakeOff;
+  actx.setTransform(1, 0, 0, 1, 0, 0); if (ox || oy) actx.drawImage(bg, 0, 0);
+  for (const c of [actx, gctx, lctx, fctx]) c.setTransform(1, 0, 0, 1, ox, oy);
+
+  // ── art (lit by the light map in the post pass)
+  actx.drawImage(bg, 0, 0);
+  for (let i = 0; i < 3; i++) {
+    const lit = S.lit[i], T = CLS[i].tint, cx = AX[i];
+    drawCrest(i, lit);
+    // the figure: 1px breathing, cloak/robe swaying; pinned to the niche floor
+    const bob = ((t * 1.25 + i * .37) % 2) < 1 ? 0 : 1, sw = clamp(Math.round(Math.sin(t * 1.1 + i * 2) * 1.3), -1, 1);
+    const fr = FRAMES[i][bob][sw + 1];
+    actx.fillStyle = 'rgba(0,0,0,.55)'; actx.fillRect(cx - 12, 164, 25, 2);
+    actx.drawImage(fr, cx - 20, 166 - 61);
+    // light: the chosen niche gets seven breathing shafts, a key on the figure and a warm pool; the others
+    // sink into shadow (see the multiply pass after the fires)
+    radial(lctx, cx, 120, 34, T, .04 + lit * SELECT_LIGHT.key);
+    if (lit > .02) {
+      for (let j = 0; j < 7; j++) {
+        const a = lit * (.2 + .12 * Math.sin(t * (.5 + j * .13) + j * 2.1) + .07 * Math.sin(t * 1.7 + j));
+        if (a <= 0) continue;
+        const sx = cx - 15 + j * 5 + Math.sin(t * .3 + j) * 1.5, wt = 2 + (j % 3), wb = 9 + (j % 4) * 3, lean = (j - 3) * 3.2;
+        for (const [c, k] of [[lctx, SELECT_LIGHT.shaft], [gctx, SELECT_LIGHT.shaft * .6]]) {
+          const g = c.createLinearGradient(0, 66, 0, 166); g.addColorStop(0, rgba(T, a * k)); g.addColorStop(.3, rgba([255, 236, 200], a * k * .9)); g.addColorStop(1, rgba([255, 214, 160], 0));
+          c.fillStyle = g; c.beginPath(); c.moveTo(sx - wt / 2, 66); c.lineTo(sx + wt / 2, 66); c.lineTo(sx + lean + wb / 2, 166); c.lineTo(sx + lean - wb / 2, 166); c.fill();
+        }
+      }
+      radial(lctx, cx, 167, 50, [255, 196, 128], lit * SELECT_LIGHT.pool, .35, .3);    // warm pool on the niche floor: the tint pulls it amber, not just brighter
+      radial(lctx, cx, 180, 40, [255, 186, 120], lit * SELECT_LIGHT.pool * .4, .5);    // and a little of it on the plinth face below
+      radial(lctx, cx, 206, 70, T, lit * .2, .3);                       // spill onto the floor
+      radial(gctx, cx, 90, 30, T, lit * .1);
+      radial(gctx, cx, 166, 22, [255, 170, 90], lit * .1, .3);          // a faint warm bloom where the beams land
+    }
+  }
+  // mystic's staff orb: emissive pixels + glow + a little coloured light
+  { const lit = S.lit[2], bob = ((t * 1.25 + 2 * .37) % 2) < 1 ? 0 : 1, ox = AX[2] + 9, oy = 166 - 61 + 2 + 4 + bob, p = .7 + .3 * Math.sin(t * 4);
+    fctx.fillStyle = rgba([196, 140, 255], 1); fctx.fillRect(ox - 1, oy - 1, 3, 3); fctx.fillStyle = rgba([250, 236, 255], 1); fctx.fillRect(ox, oy, 1, 1);
+    radial(gctx, ox, oy, 9, [200, 136, 255], (.35 + lit * .4) * p); radial(lctx, ox, oy, 26, [200, 136, 255], (.12 + lit * .2) * p); }
+
+  // candles: tiny flames, bloom, a warm light that flickers in radius and strength
+  [180, 300].forEach((x, k) => { const f = flick(k * 5); flame(x, 87, k * 5, false);
+    radial(gctx, x, 85, 9, [255, 190, 110], .55 * f); radial(lctx, x, 92, 66 * (.94 + .06 * f), [255, 168, 92], .46 * f);
+    radial(gctx, x, FLOOR + 24, 6, [255, 170, 90], .1 * f); });            // reflection of the flame in the wet floor
+  // braziers: a real fire, the heat source for the haze
+  [40, 440].forEach((x, k) => { const f = flick(k * 9 + 2, .8);
+    flame(x, 167, k * 9, true); radial(gctx, x, 154, 44, [255, 104, 28], .95 * f); radial(gctx, x, 160, 14, [255, 170, 80], .5 * f);   // a hot orange halo: the heat haze keys off it
+    radial(gctx, x, FLOOR + 26, 14, [255, 120, 40], .14 * f);                                                        // its reflection in the wet floor
+    radial(lctx, x, 160, 96 * (.95 + .05 * f), [255, 138, 58], .62 * f, 1, .3); });
+
+  // the niches that are NOT chosen sink: multiply the light map down inside them (fires and candles
+  // included: a recess is shaded from the wall lights too). Selection reads from contrast, not from
+  // brightness alone, so the chosen niche can stay well below white and still win at a glance.
+  for (let i = 0; i < 3; i++) { const dim = (1 - S.lit[i]) * SELECT_LIGHT.dim; if (dim < .01) continue;
+    lctx.save(); lctx.globalCompositeOperation = 'multiply'; lctx.translate(AX[i], 128); lctx.scale(1, 1.4);
+    const g = lctx.createRadialGradient(0, 0, 0, 0, 0, 40);
+    g.addColorStop(0, `rgba(40,42,62,${dim})`); g.addColorStop(.6, `rgba(40,42,62,${dim * .8})`); g.addColorStop(1, 'rgba(40,42,62,0)');
+    lctx.fillStyle = g; lctx.fillRect(-40, -40, 80, 80); lctx.restore(); }
+  lctx.globalCompositeOperation = 'lighter';
+
+  // orbs: lens + emissive core
+  S.lens = [];
+  for (const o of S.orbs) {
+    const env = Math.min(1, o.t / .25) * Math.min(1, (o.life - o.t) / .15), x = Math.round(o.x), y = Math.round(o.y);
+    if (S.lens.length < 4) S.lens.push({ x: o.x * PX / W, y: o.y * PX / H, r: .08, s: .42 * env });
+    fctx.fillStyle = '#e8d2ff'; fctx.fillRect(x - 2, y - 1, 5, 3); fctx.fillRect(x - 1, y - 2, 3, 5); fctx.fillStyle = '#ffffff'; fctx.fillRect(x - 1, y - 1, 2, 2);
+    fctx.fillStyle = 'rgba(170,110,255,.5)'; fctx.fillRect(x - 3, y - 1, 1, 3); fctx.fillRect(x + 3, y - 1, 1, 3); fctx.fillRect(x - 1, y - 3, 3, 1); fctx.fillRect(x - 1, y + 3, 3, 1);
+    radial(gctx, x, y, 18, [210, 150, 255], .7 * env); radial(lctx, x, y, 60, [210, 160, 255], .55 * env);
+  }
+  // particles: motes in the lit art (they only show where light falls), embers and sparks in fx (unlit)
+  for (const p of S.parts) {
+    const k = p.t / p.life, a = 1 - k, x = Math.round(p.x), y = Math.round(p.y);
+    if (p.kind === 'mote') { actx.fillStyle = `rgba(255,240,215,${Math.sin(k * Math.PI) * .55})`; actx.fillRect(x, y, 1, 1); continue; }
+    fctx.fillStyle = rgba(p.kind === 'ember' && k > .6 ? [200, 70, 30] : p.col, a);
+    fctx.fillRect(x, y, 1, 1);
+    if (p.kind === 'spark' && k < .5) fctx.fillRect(Math.round(p.x - p.vx * .02), Math.round(p.y - p.vy * .02), 1, 1);
+  }
+
+  for (const c of [gctx, lctx, fctx]) c.setTransform(1, 0, 0, 1, 0, 0);
+  // effects light their surroundings: a trace of the fx layer goes into the light map (it is additive there)
+  lctx.globalAlpha = .12; lctx.drawImage(fx, 0, 0); lctx.globalAlpha = 1;
+
+  // wet floor: the room again below the floor line, flipped, faded, a little cold
+  { const R = 74, src = FLOOR - R; reflC.getContext('2d').clearRect(0, 0, AW, R);
+    const r = reflC.getContext('2d'); r.globalCompositeOperation = 'source-over'; r.setTransform(1, 0, 0, -1, 0, R); r.drawImage(art, 0, src, AW, R, 0, 0, AW, R); r.setTransform(1, 0, 0, 1, 0, 0);
+    r.globalCompositeOperation = 'destination-in'; r.fillStyle = reflMask; r.fillRect(0, 0, AW, R);
+    if (S.wet) { actx.globalAlpha = .45 * Math.min(1, S.wet * 3); actx.drawImage(reflC, 0, FLOOR + 4); actx.globalAlpha = 1; } }
+
+  actx.setTransform(1, 0, 0, 1, 0, 0);
+  sctx.drawImage(art, 0, 0, W, H);                       // 4x nearest: the pixel grid stays exact
+  shafts();                                              // haze in the air: smooth, full res, additive
+  if (S.hudDirty) drawHud();
+}
+const reflC = mk(AW, 74), reflMask = (() => { const g = reflC.getContext('2d').createLinearGradient(0, 0, 0, 74); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)'); return g; })();
+
+// ── HUD: a 5x7 pixel font at the art pixel size, so UI and art share one grid
+const FONT = (() => { const F = {}, src = {
+  A: '01110 10001 10001 11111 10001 10001 10001', B: '11110 10001 10001 11110 10001 10001 11110', C: '01110 10001 10000 10000 10000 10001 01110',
+  D: '11110 10001 10001 10001 10001 10001 11110', E: '11111 10000 10000 11110 10000 10000 11111', F: '11111 10000 10000 11110 10000 10000 10000',
+  G: '01110 10001 10000 10111 10001 10001 01111', H: '10001 10001 10001 11111 10001 10001 10001', I: '01110 00100 00100 00100 00100 00100 01110',
+  J: '00111 00010 00010 00010 00010 10010 01100', K: '10001 10010 10100 11000 10100 10010 10001', L: '10000 10000 10000 10000 10000 10000 11111',
+  M: '10001 11011 10101 10101 10001 10001 10001', N: '10001 10001 11001 10101 10011 10001 10001', O: '01110 10001 10001 10001 10001 10001 01110',
+  P: '11110 10001 10001 11110 10000 10000 10000', Q: '01110 10001 10001 10001 10101 10010 01101', R: '11110 10001 10001 11110 10100 10010 10001',
+  S: '01111 10000 10000 01110 00001 00001 11110', T: '11111 00100 00100 00100 00100 00100 00100', U: '10001 10001 10001 10001 10001 10001 01110',
+  V: '10001 10001 10001 10001 10001 01010 00100', W: '10001 10001 10001 10101 10101 10101 01010', X: '10001 10001 01010 00100 01010 10001 10001',
+  Y: '10001 10001 10001 01010 00100 00100 00100', Z: '11111 00001 00010 00100 01000 10000 11111', '<': '00010 00100 01000 10000 01000 00100 00010',
+  '>': '01000 00100 00010 00001 00010 00100 01000', '-': '00000 00000 00000 01110 00000 00000 00000', '.': '00000 00000 00000 00000 00000 01100 01100',
+  '1': '00100 01100 00100 00100 00100 00100 01110', '2': '01110 10001 00001 00010 00100 01000 11111', '3': '11111 00010 00100 00010 00001 10001 01110' };
+  for (const k in src) F[k] = src[k].split(' '); return F; })();
+function text(c, str, x, y, col, opt = {}) {           // x, y in art px; drawn at PX scale; returns width
+  const tr = opt.track ?? 1, w = [...str].reduce((s, ch) => s + (ch === ' ' ? 3 : 5) + tr, -tr);
+  let cx = opt.align === 'center' ? Math.round(x - w / 2) : x;
+  for (const ch of str) {
+    const g = FONT[ch]; if (!g) { cx += 3 + tr; continue; }
+    for (let r = 0; r < 7; r++) for (let q = 0; q < 5; q++) if (g[r][q] === '1') {
+      if (opt.shadow !== false) { c.fillStyle = 'rgba(6,4,4,.9)'; c.fillRect((cx + q) * PX, (y + r + 1) * PX, PX, PX); }
+      c.fillStyle = col; c.fillRect((cx + q) * PX, (y + r) * PX, PX, PX); }
+    cx += 5 + tr;
+  }
+  return w;
+}
+function drawHud() {
+  S.hudDirty = false; S.hudV++; hctx.clearRect(0, 0, W, H);
+  text(hctx, 'CHOOSE YOUR PATH', AW / 2, 7, '#d9c7a2', { align: 'center', track: 3 });
+  for (let i = 0; i < 3; i++) {
+    const lit = S.lit[i], y = 212 - Math.round(lit * 2), c = Math.round(lerp(120, 246, lit));
+    text(hctx, CLS[i].name, AX[i], y, `rgb(${c},${Math.round(c * .92)},${Math.round(c * .78)})`, { align: 'center', track: 2 });
+    if (lit > .05) { hctx.fillStyle = `rgba(214,160,84,${lit})`; const w = Math.round(22 * lit); hctx.fillRect((AX[i] - w) * PX, (y + 10) * PX, w * 2 * PX, PX);
+      text(hctx, CLS[i].line, AX[i], y + 14, `rgba(170,156,132,${lit * lit})`, { align: 'center' }); }
+  }
+  text(hctx, '< >  CHOOSE      ENTER  BEGIN', AW / 2, 254, 'rgba(150,136,114,.85)', { align: 'center' });
+}
+
+// ── one frame through the post chain
+function present() {
+  drawFrame();
+  if (!post) { ctx2d.drawImage(scene, 0, 0); ctx2d.drawImage(hud, 0, 0); return; }
+  post.upload('scene', scene); post.upload('glow', glow); post.upload('light', light); post.upload('fx', fx);
+  if (S.hudUp !== S.hudV) { post.upload('hud', hud); S.hudUp = S.hudV; }   // the HUD only uploads when it changed
+  post.render({
+    time: S.t, thr: .88, bloom: .62, grain: 1, desat: .14, curve: .25, vig: .42, tint: [1.02, 1, 1.04],
+    ab: .006 + S.ab,                                 // a resting fringe, plus whatever events kicked in
+    flash: S.flash, fade: S.fade,
+    // a ring born on top of a figure pinches it for a frame or two (the band covers its own centre):
+    // ease each ring in over its first .08 screen heights (~3 frames at 1.5/s)
+    rings: S.rings.map(r => ({ x: r.x, y: r.y, r: r.r, s: r.s * Math.min(1, r.r / .08) })), ringW: RIPPLE.width, lens: S.lens,
+    heat: S.heat, fogA: S.fogA, fog: [.56, .62, .86], floorY: (FLOOR + 1) * PX / H, wet: S.wet,
+    bypass: S.raw,
+  });
+}
+
+// ════════════════════════════════════════════════════════════════════════════════════════════
+// input
+// ════════════════════════════════════════════════════════════════════════════════════════════
+function toScreen(e) { const r = view.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H }; }
+const cursor = () => S.mouse || { x: AX[S.sel] * PX, y: 300 };
+view.addEventListener('mousemove', e => { S.mouse = toScreen(e); });
+view.addEventListener('mousedown', e => {
+  const m = toScreen(e); S.mouse = m; view.focus();
+  for (let i = 0; i < 3; i++) if (Math.abs(m.x / PX - AX[i]) < 42 && m.y / PX > 30 && m.y / PX < 230) { if (i === S.sel) begin(); else pick(i); }
+});
+addEventListener('keydown', e => {
+  if (e.repeat) return; const k = e.key.toLowerCase(), c = cursor();
+  if (k === 'arrowleft') pick((S.sel + 2) % 3); else if (k === 'arrowright') pick((S.sel + 1) % 3);
+  else if (k >= '1' && k <= '3') pick(+k - 1);
+  else if (k === 'enter' || k === ' ') begin();
+  else if (k === 'q') shockwave(c.x, c.y, .03);
+  else if (k === 'w') orb(c.x, c.y);
+  else if (k === 'e') hit();
+  else if (k === 'h') S.heat = S.heat ? 0 : 1;
+  else if (k === 'f') S.fogA = S.fogA ? 0 : .5;
+  else if (k === 'g') S.wet = S.wet ? 0 : .35;
+  else if (k === 'p') S.raw = !S.raw;
+  else return;
+  e.preventDefault();
+});
+
+// ════════════════════════════════════════════════════════════════════════════════════════════
+// loop + test hooks: real time in the browser, virtual time under __step for captures
+// ════════════════════════════════════════════════════════════════════════════════════════════
+let paused = Q.has('still'), last = 0, acc = 0;
+function loop(now) {
+  requestAnimationFrame(loop);
+  if (paused) { last = now; return; }
+  acc += Math.min(.05, (now - last) / 1000 || 0); last = now;
+  let n = 0; while (acc >= STEP && n < 4) { acc -= STEP; n++; tick(STEP); }
+  present();
+}
+for (let i = 0; i < 90; i++) tick(STEP);             // settle the motes and embers before the first frame
+present(); requestAnimationFrame(loop);
+window.__pause = p => { paused = p !== false; };
+window.__step = (n = 1) => { paused = true; for (let i = 0; i < n; i++) tick(STEP); present(); return S.t; };
+window.__fx = {
+  pick, begin, hit,
+  shockwave: (x, y, s) => shockwave(x, y, s), lens: (x, y) => orb(x, y),
+  set(o) { Object.assign(S, o); S.hudDirty = true; },
+  get state() { return { t: S.t, sel: S.sel, ab: S.ab, flash: S.flash, fade: S.fade, hitstop: S.hitstop, shake: S.shake, rings: S.rings.map(r => ({ ...r })), lens: S.lens.slice() }; },
+};
+</script>
+</body>
+</html>

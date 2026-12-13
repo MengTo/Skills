@@ -1,0 +1,1447 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pixel action starter</title>
+<link rel="icon" href="data:,">
+<style>
+  html,body{margin:0;height:100%;background:#05070c;overflow:hidden;-webkit-user-select:none;user-select:none;touch-action:none}
+  body{display:grid;place-items:center}
+  /* the view keeps 16:9 and is scaled by CSS with nearest-neighbour, so art pixels stay square at any window size */
+  #view{width:min(100vw,calc(100vh*16/9));height:min(100vh,calc(100vw*9/16));display:block;image-rendering:pixelated;outline:none}
+  #help{position:fixed;top:12px;right:12px;font:12px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;color:#c3cede;background:rgba(7,10,17,.74);border:1px solid rgba(150,170,205,.16);border-radius:6px;padding:6px 10px;max-width:290px}
+  #help summary{cursor:pointer;color:#e6ecf6;list-style:none;outline:none}
+  #help summary::-webkit-details-marker{display:none}
+  #help[open] summary{margin-bottom:4px}
+  #help b{color:#f0e2bd;font-weight:600}
+</style>
+</head>
+<body>
+<canvas id="view" width="1920" height="1080" tabindex="0"></canvas>
+<details id="help"><summary>Controls  ·  H</summary>
+<b>A D</b> move · double-tap or <b>L</b> roll<br>
+<b>Space</b> jump (hold for height) · <b>S</b>+<b>Space</b> drop<br>
+<b>J</b> / click strike, again to chain<br>
+<b>K</b> / hold click heavy blow<br>
+<b>Shift</b> / right-click guard<br>
+raise the guard just before a blow lands to <b>parry</b><br>
+<b>Esc</b> pause · <b>`</b> hitboxes</details>
+<script>
+'use strict';
+// ════════════════════════════════════════════════════════════════════════════
+// 1. constants and helpers
+// ════════════════════════════════════════════════════════════════════════════
+const W = 1920, H = 1080;   // the scene: every world coordinate is a pixel of this canvas
+const PX = 3;               // one art pixel = 3×3 scene pixels, so the art grid is 640×360
+const STEP = 1 / 60;        // the simulation always advances in this step, whatever the display does
+const Q = new URLSearchParams(location.search);
+const FONT = 'Georgia,"Times New Roman",serif';
+
+// seeded RNG for the simulation, so a headless replay of the same inputs gives the same fight
+let seed = (+(Q.get('seed') || 7)) >>> 0;
+function rand() { seed = (seed + 0x6D2B79F5) >>> 0; let t = seed; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }
+const rnd = (a = 1, b) => b === undefined ? rand() * a : a + rand() * (b - a);
+const rndR = (a, b) => a + Math.random() * (b - a);   // render-only randomness (shake): kept off the simulation RNG
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const lerp = (a, b, t) => a + (b - a) * t;
+const damp = (rate, dt) => 1 - Math.exp(-rate * dt); // frame-rate independent easing factor
+const snap = v => Math.round(v / PX) * PX;           // onto the art grid
+
+// ════════════════════════════════════════════════════════════════════════════
+// 2. canvases: one per job, each at the resolution its content needs
+// ════════════════════════════════════════════════════════════════════════════
+const view = document.getElementById('view'), vctx = view.getContext('2d');
+function mk(w, h, cpu) { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d', cpu ? { willReadFrequently: true } : undefined); x.imageSmoothingEnabled = false; return [c, x]; }
+const [scene, sctx] = mk(W, H);              // world art: backdrop, level, sprites. Multiplied by the light map
+const [fxC, fctx] = mk(W / PX, H / PX, true); // effects at the art grid (640×360): unlit, alpha dithered to whole pixels
+const [lightC, lctx] = mk(W / 4, H / 4);     // light map: 128 grey leaves the art as drawn, brighter lights it
+const [glowC, gctx] = mk(W / 4, H / 4);      // emissive halo, added on top
+const [glow2C, g2ctx] = mk(W / 8, H / 8);    // a wider, softer copy of the halo
+const [hudC, hctx] = mk(W, H);               // HUD and world text: unlit, full resolution so text stays crisp
+const [litC, litx] = mk(W, H);               // scratch for the composite
+vctx.imageSmoothingEnabled = false;
+
+// ════════════════════════════════════════════════════════════════════════════
+// 3. input: held keys, timestamped presses (a buffer), double-tap roll, click / hold
+// ════════════════════════════════════════════════════════════════════════════
+const MAP = { KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right', KeyW: 'jump', ArrowUp: 'jump', Space: 'jump', KeyS: 'down', ArrowDown: 'down',
+  KeyJ: 'light', KeyK: 'heavy', KeyL: 'roll', ShiftLeft: 'guard', ShiftRight: 'guard', Escape: 'esc', Enter: 'start', KeyH: 'help', Backquote: 'debug' };
+const keys = {}, pressed = {}, lastTap = {};
+let clock = 0, rollDir = 0;     // clock: simulated seconds. Buffers are measured on it, so __step replays exactly
+function onPress(k) {
+  pressed[k] = clock;
+  if (k === 'left' || k === 'right') { // a second tap inside 260 ms is a roll that way
+    if (clock - (lastTap[k] ?? -9) < .26) { pressed.roll = clock; rollDir = k === 'left' ? -1 : 1; lastTap[k] = -9; } else lastTap[k] = clock; }
+  if (k === 'help') { const d = document.getElementById('help'); d.open = !d.open; }
+  if (k === 'debug') DEBUG = !DEBUG;
+}
+// tap: was k pressed within the last `buf` seconds? Consumes the press, so one press is one action
+function tap(k, buf = .14) { if (clock - (pressed[k] ?? -1e9) <= buf) { pressed[k] = -1e9; return true; } return false; }
+addEventListener('keydown', e => { const k = MAP[e.code]; if (!k) return; e.preventDefault(); audioInit(); if (!keys[k]) onPress(k); keys[k] = true; });
+addEventListener('keyup', e => { const k = MAP[e.code]; if (k) keys[k] = false; });
+let mouseDown = -1; const HOLD = .32;  // click = light, held past .32 s = heavy, right button = guard
+view.addEventListener('pointerdown', e => { audioInit(); view.focus(); if (e.button === 0) mouseDown = clock; if (e.button === 2) { onPress('guard'); keys.guard = true; } });
+addEventListener('pointerup', e => { if (e.button === 2) keys.guard = false; if (e.button === 0 && mouseDown >= 0) { pressed[clock - mouseDown >= HOLD ? 'heavy' : 'light'] = clock; mouseDown = -1; } });
+addEventListener('contextmenu', e => e.preventDefault());
+addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
+
+// ════════════════════════════════════════════════════════════════════════════
+// 4. sound: a tiny synth behind a limiter. Swap the bodies for sampled takes later; keep the names
+// ════════════════════════════════════════════════════════════════════════════
+let AC = null, master = null;
+function audioInit() {
+  if (AC || !OPT.sound) return;
+  try { AC = new (window.AudioContext || window.webkitAudioContext)(); const lim = AC.createDynamicsCompressor();
+    lim.threshold.value = -6; lim.ratio.value = 12; lim.attack.value = .003; lim.release.value = .2; lim.connect(AC.destination);
+    master = AC.createGain(); master.gain.value = .32; master.connect(lim); } catch (e) { AC = null; }
+}
+const jit = () => 1 + (Math.random() - .5) * .1; // ±5 % pitch on every play, so repeats never sound stamped
+function noise(dur, f0, f1, vol = .5, type = 'bandpass', q = 1) {
+  if (!AC || !OPT.sound) return; const n = AC.sampleRate * dur | 0, b = AC.createBuffer(1, n, AC.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+  const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(), t = AC.currentTime; s.buffer = b; f.type = type; f.Q.value = q;
+  f.frequency.setValueAtTime(f0 * jit(), t); f.frequency.exponentialRampToValueAtTime(Math.max(30, f1), t + dur);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur); s.connect(f); f.connect(g); g.connect(master); s.start();
+}
+function tone(f0, dur, vol = .2, type = 'sine', f1) {
+  if (!AC || !OPT.sound) return; const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime, j = jit(); o.type = type;
+  o.frequency.setValueAtTime(f0 * j, t); if (f1) o.frequency.exponentialRampToValueAtTime(f1 * j, t + dur);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur); o.connect(g); g.connect(master); o.start(); o.stop(t + dur + .02);
+}
+const SFX = {
+  swing: () => noise(.13, 2600, 700, .22), heavy: () => noise(.24, 1300, 260, .32),
+  hit: () => { noise(.09, 900, 200, .5, 'lowpass'); tone(170, .12, .22, 'triangle', 60); },
+  clang: () => { tone(1240, .22, .07, 'square', 1180); tone(1790, .3, .06, 'triangle'); noise(.06, 4000, 2000, .25, 'highpass'); },
+  parry: () => { tone(1560, .7, .12, 'triangle', 1500); tone(2340, .5, .07, 'sine'); tone(780, .45, .08, 'triangle'); noise(.12, 6000, 2400, .35, 'highpass'); },
+  hurt: () => { noise(.18, 600, 120, .5, 'lowpass'); tone(220, .2, .16, 'sawtooth', 70); },
+  step: () => noise(.04, 520, 200, .1, 'lowpass'), roll: () => noise(.24, 900, 240, .18, 'lowpass'),
+  tell: () => tone(1900, .32, .05, 'sine', 2150), grunt: () => tone(96, .3, .14, 'sawtooth', 70),
+  thud: () => { noise(.3, 300, 60, .45, 'lowpass'); tone(70, .3, .2, 'sine', 40); },
+  kill: () => { tone(420, .8, .1, 'triangle', 90); noise(.5, 1200, 150, .22, 'lowpass'); },
+  ui: () => tone(880, .06, .05, 'square'),
+};
+
+// ════════════════════════════════════════════════════════════════════════════
+// 5. options and save: one plain object each, JSON in localStorage
+// ════════════════════════════════════════════════════════════════════════════
+const KEY = 'pixel-starter';
+const load = (k, d) => { try { return Object.assign(d, JSON.parse(localStorage.getItem(KEY + k) || '{}')); } catch (e) { return d; } };
+const OPT = load('-opts', { shake: 2, sound: 1 });                   // shake: 0 off, 1 half, 2 full
+const SAVE = load('-save', { kills: 0, parries: 0, deaths: 0 });
+const store = () => { try { localStorage.setItem(KEY + '-opts', JSON.stringify(OPT)); localStorage.setItem(KEY + '-save', JSON.stringify(SAVE)); } catch (e) { } };
+
+// ════════════════════════════════════════════════════════════════════════════
+// 6. sprites: palette-indexed part sprites, composed on a skeleton, baked into strips
+//    Every pixel is an index into a material ramp [outline, shadow, mid, light, highlight]. Parts are
+//    hand-authored string maps; a pose stamps them on its bones (rotated on whole pixels, then shaded for
+//    one light direction, with a shadow line where a part overlaps what is behind it). The strip keeps
+//    the {fw, fh, n, ax, ay} contract the asset tools write, so painted sheets can replace it later.
+//    At draw time the frame is composed with its cloth (simulated every step), outlined once on the
+//    composite, rim-lit by the nearest torches and flashed on a hit (section 6b).
+// ════════════════════════════════════════════════════════════════════════════
+const IMG = {}, META = {}, WHITE = {}, RIM = {};
+function mkI(w, h) { return { w, h, d: new Uint8Array(w * h), m: new Uint8Array(w * h) }; }  // d: palette index (0 empty), m: 1 = front layer
+// ── the palette: 5 slots per material, hue-shifted (shadows lean violet, highlights lean warm) ──
+const PAL = new Uint32Array(256), MAT = {}, GLOWM = []; let nMat = 0;
+function material(name, ramp, glow = false) {
+  const m = nMat++; MAT[name] = m; GLOWM[m] = glow;
+  ramp.forEach((hex, t) => { const v = parseInt(hex.slice(1), 16); PAL[1 + m * 5 + t] = (0xff000000 | (v & 255) << 16 | (v >> 8 & 255) << 8 | v >> 16) >>> 0; });
+}
+const ix = (name, t) => 1 + MAT[name] * 5 + t, matOf = i => (i - 1) / 5 | 0, toneOf = i => (i - 1) % 5;
+const toTone = (i, t) => i - toneOf(i) + clamp(t, 0, 4), isGlow = i => i > 0 && GLOWM[matOf(i)];
+//                 outline    shadow     mid        light      highlight
+material('steel',   ['#0b0d1b', '#29324f', '#4a5a80', '#8095bb', '#d3e1f3']);   // the knight: cool blue steel
+material('mail',    ['#07080f', '#151a2a', '#232a42', '#37415f', '#55618a']);
+material('field',   ['#060914', '#121c3c', '#1d2d5c', '#2c4382', '#4a66aa']);
+material('cloth',   ['#16050d', '#3c0c1f', '#6c1a2d', '#a02e39', '#d25a4b']);   // crimson: cape, plume, skirt
+material('gold',    ['#1a0d05', '#5c3912', '#9a6924', '#d8a646', '#f7df92']);
+material('leather', ['#0d0705', '#2b1a12', '#4a301e', '#6e4c30', '#946c46']);
+material('blade',   ['#0b0d1b', '#4b597b', '#9aaccc', '#dce8f8', '#ffffff']);
+material('visor',   ['#071824', '#2f7aa6', '#7fd6ff', '#c4f3ff', '#ffffff'], true);   // glow: never shaded, never rim-lit
+material('iron',    ['#0b070d', '#261e2b', '#4f4351', '#84757f', '#c8b8bf']);   // the warden: warm black iron
+material('bronze',  ['#170a04', '#43230c', '#83511e', '#cc8a42', '#fbd388']);
+material('tabard',  ['#030e0c', '#0c2a25', '#18493f', '#27705c', '#4a9c80']);   // deep teal: sits with the bronze, apart from the knight's crimson
+material('hide',    ['#0c0605', '#2d1711', '#4d2b1b', '#744327', '#9a6038']);
+material('bone',    ['#150e08', '#5e4d39', '#927e61', '#c4b08c', '#ecdec0']);
+material('edge',    ['#0b0d14', '#5b6373', '#a3abb9', '#dfe4ec', '#ffffff']);
+material('ember',   ['#1c0a02', '#a2500f', '#ffa23e', '#ffd274', '#fff3c9'], true);
+
+// ── parts: string maps, one character per pixel, '.' empty; the legend maps a character to [material, tone] ──
+const PARTS = {};
+function scale2x(b) { // EPX: doubles a pixel map without inventing colours, so a rotated part keeps clean diagonal steps
+  const { w, h, d } = b, W2 = w * 2, o = new Uint8Array(W2 * h * 2), at = (x, y) => x < 0 || y < 0 || x >= w || y >= h ? 0 : d[y * w + x];
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const P = at(x, y), A = at(x, y - 1), B = at(x + 1, y), C = at(x - 1, y), D = at(x, y + 1), i = y * 2 * W2 + x * 2;
+    o[i] = C === A && C !== D && A !== B ? A : P; o[i + 1] = A === B && A !== C && B !== D ? B : P;
+    o[i + W2] = D === C && D !== B && C !== A ? C : P; o[i + W2 + 1] = B === D && B !== A && D !== C ? D : P; }
+  return { w: W2, h: h * 2, d: o };
+}
+// pivot: the joint the part turns on, in map pixels (0,0 is the map's top-left corner). len: pivot to the far joint, for limbs
+function part(name, legend, pivot, len, rows) {
+  const h = rows.length, w = Math.max(...rows.map(r => r.length)), d = new Uint8Array(w * h);
+  rows.forEach((r, y) => { for (let x = 0; x < r.length; x++) { const c = r[x]; if (c === '.' || c === ' ') continue; const L = legend[c]; if (!L) throw new Error(`${name}: no legend for '${c}'`); d[y * w + x] = ix(L[0], L[1]); } });
+  PARTS[name] = { w, h, d, px: pivot[0], py: pivot[1], len, up: scale2x(scale2x({ w, h, d })) };
+}
+// turn a part on whole pixels (RotSprite-style: sample the ×4 EPX copy), with an optional stretch along its length and a mirror
+function rotPart(P, x, y, th, o = {}) {
+  const c = Math.cos(th), s = Math.sin(th), k = o.len || 1, fx = o.flip ? -1 : 1, U = P.up;
+  const X0 = Math.round(x - P.px) + P.px, Y0 = Math.round(y - P.py) + P.py;   // the map's own grid lands on whole pixels when unrotated
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  for (const [u, v] of [[0, 0], [P.w, 0], [0, P.h], [P.w, P.h]]) { const a = (u - P.px) * fx, b = (v - P.py) * k, X = X0 + a * c - b * s, Y = Y0 + a * s + b * c; x0 = Math.min(x0, X); x1 = Math.max(x1, X); y0 = Math.min(y0, Y); y1 = Math.max(y1, Y); }
+  x0 = Math.floor(x0) - 1; y0 = Math.floor(y0) - 1; const w = Math.ceil(x1) + 2 - x0, h = Math.ceil(y1) + 2 - y0, out = mkI(w, h); out.x = x0; out.y = y0;
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+    const X = x0 + i + .5 - X0, Y = y0 + j + .5 - Y0, u = (X * c + Y * s) * fx + P.px, v = (-X * s + Y * c) / k + P.py;
+    const su = Math.floor(u * 4), sv = Math.floor(v * 4); if (su >= 0 && sv >= 0 && su < U.w && sv < U.h) out.d[j * w + i] = U.d[sv * U.w + su]; }
+  return out;
+}
+// form shading, after rotation, on the part's own silhouette: light from the upper front, so every part agrees whatever its angle.
+// Measures how far each pixel sits from the part's edges (front/back along the row, top/bottom along the column):
+// the lit band (top or front edge, or the upper-front third of a big part) goes up a tone, the far band down a tone.
+function shadeForm(b, shade = 0) {
+  const { w, h, d } = b, n = w * h, F = new Int16Array(n), Bk = new Int16Array(n), T = new Int16Array(n), Bt = new Int16Array(n), o = d.slice();
+  for (let y = 0; y < h; y++) { let r = -1; for (let x = w - 1; x >= 0; x--) { const i = y * w + x; r = d[i] ? r + 1 : -1; F[i] = r; } r = -1; for (let x = 0; x < w; x++) { const i = y * w + x; r = d[i] ? r + 1 : -1; Bk[i] = r; } }
+  for (let x = 0; x < w; x++) { let r = -1; for (let y = 0; y < h; y++) { const i = y * w + x; r = d[i] ? r + 1 : -1; T[i] = r; } r = -1; for (let y = h - 1; y >= 0; y--) { const i = y * w + x; r = d[i] ? r + 1 : -1; Bt[i] = r; } }
+  for (let i = 0; i < n; i++) { const v = d[i]; if (!v || isGlow(v)) continue;
+    const sx = (Bk[i] - F[i]) / (Bk[i] + F[i] + 1), sy = (Bt[i] - T[i]) / (Bt[i] + T[i] + 1), s = .5 * sx + .5 * sy, big = Bk[i] + F[i] > 8 && Bt[i] + T[i] > 8;
+    let t = 0;
+    if ((T[i] === 0 && sx > -.5) || (F[i] === 0 && sy > -.5) || (big && s > .55)) t = 1;         // lit edge, or the lit third of a big plate
+    else if ((Bt[i] === 0 && sx < .5) || (Bk[i] === 0 && sy < .5) || s < -.42) t = -1;          // the far edges and the shadow side
+    if (big && s < -.78) t = -2;                                                                 // the core shadow of a big plate
+    const tone = toneOf(v); if (tone === 0) continue;                                            // authored outline pixels stay put
+    o[i] = toTone(v, clamp(tone + t + shade, 1, 4)); }
+  b.d = o; return b;
+}
+// stamp a buffer into the frame. Where it overlaps something already drawn, the pixels just below and behind its edge
+// darken to a shadow line (an internal outline on the shadow side only), so a near limb reads against the body behind it.
+// mask: skip pixels flagged front (cloth slotted between the body and the near arm)
+function stampI(dst, src, o = {}) {
+  const { w, h, d } = src, X0 = src.x | 0, Y0 = src.y | 0, front = o.front ? 1 : 0, mask = o.mask;
+  if (o.line !== false) for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = y * w + x; if (d[i]) continue; const above = y > 0 && d[i - w], ahead = x + 1 < w && d[i + 1]; if (!above && !ahead) continue;
+    const X = X0 + x, Y = Y0 + y; if (X < 0 || Y < 0 || X >= dst.w || Y >= dst.h) continue; const j = Y * dst.w + X, v = dst.d[j];
+    if (!v || isGlow(v) || (mask && dst.m[j])) continue; dst.d[j] = toTone(v, toneOf(v) <= 1 ? 0 : 1); }
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const v = d[y * w + x]; if (!v) continue;
+    const X = X0 + x, Y = Y0 + y; if (X < 0 || Y < 0 || X >= dst.w || Y >= dst.h) continue; const j = Y * dst.w + X;
+    if (mask && dst.m[j]) continue; dst.d[j] = v; dst.m[j] = o.keep ? src.m[y * w + x] : front; }
+}
+// a straight bar of whole pixels (blade, haft): thickened across its minor axis, tones across it lit side first
+function barI(x0, y0, x1, y1, wd, mat, prof, o = {}) {
+  const steep = Math.abs(y1 - y0) > Math.abs(x1 - x0), L = Math.hypot(x1 - x0, y1 - y0), n = Math.max(1, Math.ceil(L * 2));
+  const bx = Math.floor(Math.min(x0, x1)) - wd - 1, by = Math.floor(Math.min(y0, y1)) - wd - 1, b = mkI(Math.ceil(Math.abs(x1 - x0)) + wd * 2 + 3, Math.ceil(Math.abs(y1 - y0)) + wd * 2 + 3); b.x = bx; b.y = by;
+  for (let i = 0; i <= n; i++) { const t = i / n, W = o.taper && t > 1 - o.taper[0] / L ? o.taper[1] : wd, px = Math.round(x0 + (x1 - x0) * t), py = Math.round(y0 + (y1 - y0) * t), lo = -((W - 1) >> 1);
+    for (let k = 0; k < W; k++) { const X = px - bx + (steep ? lo + k : 0), Y = py - by + (steep ? 0 : lo + k); if (X < 0 || Y < 0 || X >= b.w || Y >= b.h) continue;
+      let tone = prof[Math.min(prof.length - 1, steep ? W - 1 - k : k)]; if (o.bands && (Math.round(t * L) % o.bands[0]) === 0) tone = o.bands[1];
+      b.d[Y * b.w + X] = ix(mat, tone); } }
+  return b;
+}
+// a rig: what a pose's draw function stamps with. Frame coordinates: feet at (0,0), facing right, y down;
+// rot / rc turn the whole body (rolls, falls)
+function rig(buf, ax, ay) {
+  const R = { rot: 0, rc: [0, 0],
+    T(p) { if (!R.rot) return p; const x = p[0] - R.rc[0], y = p[1] - R.rc[1], c = Math.cos(R.rot), s = Math.sin(R.rot); return [R.rc[0] + x * c - y * s, R.rc[1] + x * s + y * c]; },
+    part(name, p, th, o = {}) { const P = PARTS[name], q = R.T(p), b = rotPart(P, q[0] + ax, q[1] + ay, th + R.rot, o); stampI(buf, shadeForm(b, o.shade || 0), o); },
+    limb(name, a, b, o = {}) { const P = PARTS[name], dx = b[0] - a[0], dy = b[1] - a[1], k = Math.hypot(dx, dy) / P.len; R.part(name, a, -Math.atan2(dx, dy), { ...o, len: clamp(k, .7, 1.3) }); },
+    bar(a, b, wd, mat, prof, o = {}) { const p = R.T(a), q = R.T(b); stampI(buf, barI(p[0] + ax, p[1] + ay, q[0] + ax, q[1] + ay, wd, mat, prof, o), o); },
+    on(name, p, th, local) { const P = PARTS[name], c = Math.cos(th), s = Math.sin(th), u = local[0] - P.px, v = local[1] - P.py; return [p[0] + u * c - v * s, p[1] + u * s + v * c]; },  // a pixel of a placed part, body space (to hang another part on)
+    at(name, p, th, local) { return R.T(R.on(name, p, th, local)); } };   // the same pixel after the whole-body rot: for points of interest
+  return R;
+}
+const add = (p, a, l) => [p[0] + Math.sin(a) * l, p[1] + Math.cos(a) * l]; // a = 0 points down, +a swings forward
+const PI = Math.PI;
+function ik(S, H, l1, l2, bend) { // two-bone reach: the elbow (or knee) for a hand at H, bent toward `bend` (+1 / -1)
+  const dx = H[0] - S[0], dy = H[1] - S[1], D = Math.hypot(dx, dy) || 1;
+  if (D >= l1 + l2) return [S[0] + dx / D * l1 * D / (l1 + l2), S[1] + dy / D * l1 * D / (l1 + l2)];
+  const a = (l1 * l1 - l2 * l2 + D * D) / (2 * D), h = Math.sqrt(Math.max(0, l1 * l1 - a * a));
+  return [S[0] + dx / D * a - dy / D * h * bend, S[1] + dy / D * a + dx / D * h * bend];
+}
+// outline once, on the composite: an empty pixel touching the sprite takes the darkest tone of the colour it touches
+// below or behind it, and one tone lighter above or in front of it, where the light falls (a selective outline)
+function outlineI(b, tmp) {
+  const { w, h, d } = b; tmp.set(d);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x; if (tmp[i]) continue;
+    const up = y > 0 ? tmp[i - w] : 0, dn = y < h - 1 ? tmp[i + w] : 0, bk = x > 0 ? tmp[i - 1] : 0, fr = x < w - 1 ? tmp[i + 1] : 0;
+    const sh = (up && !isGlow(up) && up) || (fr && !isGlow(fr) && fr), lit = (dn && !isGlow(dn) && dn) || (bk && !isGlow(bk) && bk);
+    if (sh) d[i] = toTone(sh, 0); else if (lit) d[i] = toTone(lit, 1); }
+}
+
+// ── the knight: blue steel, crimson cloth, gold trim. Maps face right; limbs hang down from their pivot ──
+const KL = { 0: ['steel', 0], 1: ['steel', 1], 2: ['steel', 2], 3: ['steel', 3], 4: ['steel', 4], m: ['mail', 1], n: ['mail', 2], b: ['mail', 3],
+  f: ['field', 2], F: ['field', 3], r: ['cloth', 1], R: ['cloth', 2], e: ['cloth', 3], g: ['gold', 1], G: ['gold', 2], y: ['gold', 3], Y: ['gold', 4],
+  l: ['leather', 1], L: ['leather', 2], k: ['leather', 3], v: ['visor', 2], V: ['visor', 3] };
+part('kHelm', KL, [4.5, 9], 0, [
+  '...2222...',
+  '.22222232.',
+  '.222222332',
+  '2222222233',
+  '222222VVv0',
+  '2222222222',
+  '1222222223',
+  '.12222220.',
+  '..GGGGGy..',
+  '..nnnnn...']);
+part('kTorso', KL, [6.5, 14], 0, [
+  '....gGyG.....',
+  '..12222233...',
+  '.1222222333..',
+  '.1rRRRRRRe3..',
+  '.1rRRRRyRRe3.',
+  '.rRRRRyyyRRe.',
+  '.rRRRRRyRRRe.',
+  '..rRRRRyRRRR.',
+  '..rRRRRRRRRR.',
+  '...rRRRRRRRR.',
+  '...rRRRRRRRR.',
+  '...gGGGGGyYG.',
+  '...lLLLLLLLl.',
+  '..rRRRRRRRRR.',
+  '..rRRRRRRRRe.',
+  '.rRRRRRRRRRR.',
+  '.rRRRRrRRRRe.',
+  '.rRRRRrRRRRR.',
+  '.rRRRRrRRRRe.',
+  '..rRRR.rRRR..',
+  '...rr...rr...']);
+part('kUarm', KL, [2.5, 1.5], 8, [
+  '.222.',
+  '22222',
+  '22223',
+  '12223',
+  '12223',
+  '12222',
+  '.1222',
+  '.122.',
+  '.234.',
+  '..2..']);
+part('kPaul', KL, [3.5, 2.5], 0, [
+  '..2222..',
+  '.222233.',
+  '22222333',
+  '22222223',
+  'g333333y',
+  '1222222.',
+  '.gGGGy..']);
+part('kFarm', KL, [2.5, 1], 8, [
+  '.222.',
+  '.2223',
+  '12223',
+  '12223',
+  '1222.',
+  'lLLk.',
+  '22233',
+  '22223',
+  '12223',
+  '.122.']);
+part('kThigh', KL, [3, 1.5], 11, [
+  '.nnnn.',
+  'nnnnnn',
+  'nn2222',
+  '122223',
+  '122223',
+  '122223',
+  '12222.',
+  '12222.',
+  '.1222.',
+  '.2333.',
+  '123343',
+  '.1222.']);
+part('kShin', KL, [2.5, 1], 11, [
+  '.222.',
+  '12223',
+  '12223',
+  '12223',
+  '12222',
+  '12222',
+  '1222.',
+  '1222.',
+  '.122.',
+  '.122.',
+  '.122.',
+  '.nnn.']);
+part('kFoot', KL, [2.5, .5], 0, [
+  '.2222....',
+  '12222233.',
+  '122222333',
+  'lllllllll']);
+part('kShield', KL, [5, 6], 0, [
+  '1333333331',
+  '3ffffGfff3',
+  '3ffffGfff3',
+  '3fGGGyGGf3',
+  '3ffffGfff3',
+  '3ffffGfff3',
+  '.3fffGff3.',
+  '.3fffGff3.',
+  '..3ffGf3..',
+  '..3fffF3..',
+  '...3ff3...',
+  '...3F3....',
+  '....3.....']);
+const KN = { thigh: 11, shin: 11, ank: 2, torso: 14, up: 8, fore: 8, blade: 24 };
+function drawKnight(R, P) {
+  const lean = P.lean || 0; R.rot = P.rot || 0; R.rc = P.rc || [0, -16];
+  const hip = [P.hx || 0, -(KN.thigh + KN.shin + KN.ank) + (P.hy || 0)], d = [Math.sin(lean), -Math.cos(lean)], n = [Math.cos(lean), Math.sin(lean)];
+  const neck = [hip[0] + d[0] * KN.torso, hip[1] + d[1] * KN.torso], sh = [neck[0] - d[0] * 3, neck[1] - d[1] * 3];
+  const shF = [sh[0] + n[0] * 1.5, sh[1] + n[1] * 1.5], shB = [sh[0] - n[0] * 2.5, sh[1] - n[1] * 2.5];
+  const leg = i => { const h0 = [hip[0] + (i ? -1.5 : 1.5), hip[1]], [ta, sa] = P.legs[i], k = add(h0, ta, KN.thigh), f = add(k, sa, KN.shin); return [h0, k, f, sa]; };
+  const lf = leg(0), lb = leg(1);
+  const elF = add(shF, P.arm[0], KN.up), haF = add(elF, P.arm[1], KN.fore), elB = add(shB, P.armB[0], KN.up), haB = add(elB, P.armB[1], KN.fore);
+  const sw = P.sword, pom = add(haF, sw, -3), grd = add(haF, sw, 1.5), tip = add(haF, sw, P.bl || KN.blade);
+  const drawLeg = ([h0, k, f, sa], shade) => { R.limb('kThigh', h0, k, { shade }); R.limb('kShin', k, f, { shade }); R.part('kFoot', f, P.air ? clamp(-sa * .45, -.7, .7) : 0, { shade }); };
+  const shield = (c, a, o) => R.part('kShield', c, a, o);
+  // back: far leg, far arm (and the shield when it hangs at the side), one tone darker
+  drawLeg(lb, -1);
+  R.limb('kUarm', shB, elB, { shade: -1 }); R.limb('kFarm', elB, haB, { shade: -1 }); R.part('kPaul', shB, lean * .6, { shade: -1 });
+  if (P.shield !== 'front') shield([haB[0] - 2, haB[1] + 2], lean * .5 + .1, { shade: -1 });
+  // mid: near leg, then the body over the thigh tops, then the helm
+  drawLeg(lf, 0);
+  R.part('kTorso', hip, lean);
+  const head = [neck[0] + d[0] * 1, neck[1] + d[1] * 1]; R.part('kHelm', head, lean * .7 + (P.nod || 0));
+  // front: the raised shield, the blade, then the near arm over the grip
+  if (P.shield === 'front') shield([haB[0] + 2, haB[1] - 1], P.shA || 0, { front: 1 });
+  const perp = sw + PI / 2;
+  R.bar(grd, tip, 2, 'blade', [4, 2], { front: 1, taper: [3, 1] });
+  R.bar(add(grd, perp, 3.2), add(grd, perp, -3.2), 2, 'gold', [3, 1], { front: 1 });
+  R.bar(pom, haF, 2, 'leather', [3, 1], { front: 1 }); R.bar(pom, add(pom, sw, -1), 2, 'gold', [4, 2], { front: 1 });
+  R.limb('kUarm', shF, elF, { front: 1 }); R.limb('kFarm', elF, haF, { front: 1 }); R.part('kPaul', shF, lean * .6 + (P.arm[0] - .5) * .25, { front: 1 });
+  return { tip: R.T(tip), hand: R.T(haF), head: R.T(head), pivot: R.T(shF), visor: R.at('kHelm', head, lean * .7 + (P.nod || 0), [10, 5.5]),
+    cape: R.at('kTorso', hip, lean, [2, 1]), plume: R.at('kHelm', head, lean * .7 + (P.nod || 0), [4, 0]), shield: R.T(haB) };
+}
+function knightPoses() {
+  const F = {}, list = [], put = (k, arr) => { F[k] = [list.length, arr.length]; list.push(...arr); };
+  const base = { lean: .06, legs: [[.28, .02], [-.22, -.05]], arm: [.5, 1.35], armB: [-.1, .35], sword: 2.45 };
+  put('idle', [0, 0, 1, 1].map(b => ({ ...base, hy: b, arm: [.5 + b * .05, 1.35 - b * .08], sword: 2.45 - b * .05, nod: b * .04 })));
+  put('run', Array.from({ length: 8 }, (_, i) => { const p = i / 8 * PI * 2, s = Math.sin(p), s2 = Math.sin(p + PI);
+    const leg = (q, c) => [.85 * q, .85 * q - (.15 + 1.2 * Math.max(0, c))];
+    return { lean: .28, hy: Math.round(1.6 - Math.abs(s) * 1.6) - 1, legs: [leg(s, Math.cos(p)), leg(s2, Math.cos(p + PI))], arm: [.4 - .55 * s, 1.1 - .4 * s], armB: [.2 + .6 * s, .7 + .5 * s], sword: 2.2 - .15 * s, air: 1 }; }));
+  put('air', [{ lean: .12, legs: [[.95, .1], [-.2, -.95]], arm: [1.2, 2.0], armB: [-.5, .2], sword: 2.6, air: 1 },
+    { lean: .08, legs: [[.55, -.25], [-.1, -.6]], arm: [1.0, 1.7], armB: [-.4, .3], sword: 2.4, air: 1 },
+    { lean: .02, legs: [[.3, .1], [-.18, .02]], arm: [.9, 1.5], armB: [-.6, .0], sword: 2.2, air: 1 }]);
+  put('roll', Array.from({ length: 6 }, (_, i) => ({ rot: i / 6 * PI * 2, rc: [10, -17], hy: 9, lean: 1.3, legs: [[2.3, .6], [2.0, .3]], arm: [1.6, 2.6], armB: [1.3, 2.3], sword: 4.2, bl: 10, ground: 1, air: 1 })));
+  put('light1', [{ lean: .04, legs: [[.45, .1], [-.35, -.1]], arm: [2.4, 3.0], armB: [-.3, .2], sword: 3.7 },
+    { lean: .25, legs: [[.6, .2], [-.45, -.15]], arm: [1.7, 1.95], armB: [-.5, .1], sword: 2.2 },
+    { lean: .36, hx: 1, legs: [[.75, .3], [-.55, -.2]], arm: [1.5, 1.57], armB: [-.6, .0], sword: 1.57 },
+    { lean: .3, hx: 1, legs: [[.7, .3], [-.5, -.2]], arm: [1.15, 1.0], armB: [-.5, .1], sword: .95 }]);
+  put('light2', [{ lean: .2, legs: [[.6, .2], [-.45, -.15]], arm: [.7, .5], armB: [-.4, .2], sword: .8 },
+    { lean: .28, legs: [[.65, .25], [-.5, -.2]], arm: [1.25, 1.45], armB: [-.5, .1], sword: 1.45 },
+    { lean: .18, legs: [[.7, .3], [-.5, -.2]], arm: [2.3, 2.7], armB: [-.6, .0], sword: 2.95 },
+    { lean: .12, legs: [[.6, .2], [-.45, -.15]], arm: [1.9, 2.3], armB: [-.4, .1], sword: 2.55 }]);
+  put('heavy', [{ lean: -.05, hy: 2, legs: [[.5, .0], [-.4, -.2]], arm: [2.6, 3.3], armB: [.2, .8], sword: 3.95 },
+    { lean: -.1, hy: 1, legs: [[.5, .0], [-.45, -.2]], arm: [2.95, 3.5], armB: [.3, 1.0], sword: 4.3 },
+    { lean: -.12, hy: 1, legs: [[.52, .0], [-.47, -.2]], arm: [3.0, 3.6], armB: [.3, 1.0], sword: 4.4 },
+    { lean: .4, hx: 1, legs: [[.8, .35], [-.55, -.25]], arm: [1.9, 2.0], armB: [-.6, -.1], sword: 1.95 },
+    { lean: .58, hy: 3, hx: 2, legs: [[1.0, .45], [-.65, -.3]], arm: [1.3, 1.05], armB: [-.8, -.2], sword: .78 },
+    { lean: .32, hy: 1, hx: 1, legs: [[.8, .3], [-.55, -.2]], arm: [1.0, .85], armB: [-.5, .0], sword: .85 }]);
+  put('guard', [{ lean: -.06, legs: [[.38, .05], [-.42, -.1]], arm: [1.9, 2.7], armB: [1.3, 1.95], shield: 'front', shA: 0, sword: 3.0 }]);
+  put('parry', [{ lean: .22, hx: 1, legs: [[.65, .3], [-.5, -.2]], arm: [2.4, 3.1], armB: [1.55, 1.62], shield: 'front', shA: -.15, sword: 3.5 }]);
+  put('hit', [{ lean: -.42, hx: -1, legs: [[.25, .05], [-.3, -.1]], arm: [.8, .4], armB: [-.7, -.4], sword: 1.15, nod: -.2 }]);   // sword angles keep the tip above the floor
+  put('stagger', [{ lean: -.55, hy: 2, legs: [[.55, .3], [-.5, -.45]], arm: [.4, .1], armB: [-.9, -.6], sword: 1.0, nod: -.25 }]);
+  put('dead', [{ lean: .55, hy: 8, legs: [[1.45, -.05], [.25, -1.45]], arm: [.5, .3], armB: [.2, .1], sword: 1.3 },
+    { rot: -1.52, rc: [0, -5], ground: 1, lean: .0, legs: [[.15, .0], [-.15, -.05]], arm: [.4, .2], armB: [-.2, -.1], sword: 1.2 }]);
+  return [F, list];
+}
+
+// ── the warden: a hunched brute in black iron and bronze, deep teal tabard, horned bucket helm, a bearded great axe ──
+const SL = { 0: ['iron', 0], 1: ['iron', 1], 2: ['iron', 2], 3: ['iron', 3], 4: ['iron', 4], b: ['bronze', 1], B: ['bronze', 2], o: ['bronze', 3], O: ['bronze', 4],
+  t: ['tabard', 1], T: ['tabard', 2], u: ['tabard', 3], h: ['hide', 1], H: ['hide', 2], j: ['hide', 3], w: ['bone', 1], W: ['bone', 2], x: ['bone', 3], X: ['bone', 4],
+  e: ['ember', 2], E: ['ember', 3], D: ['edge', 3], d: ['edge', 2] };
+part('wHelm', SL, [6, 13], 0, [
+  '..ooooooooO...',
+  '.122222222233.',
+  '12222222222333',
+  '12222222222333',
+  '1222222000eEE3',
+  '12222222222223',
+  'bBBBBBBBBBBBBo',
+  '12222222222223',
+  '1222222220202.',
+  '1222222220202.',
+  '12222222222222',
+  '.1222222222222',
+  '.1121212121...',
+  '..1212121.....']);
+part('wHorn', SL, [1.5, 9], 0, [
+  '..................xX',
+  '.................xXw',
+  '................xWw.',
+  '...............xWWw.',
+  '..............xWWw..',
+  '.............xWWw...',
+  'xx..........xWWWw...',
+  'WWxx.......xWWWw....',
+  'WWWWxx...xxWWWw.....',
+  'wWWWWWxxxWWWWww.....',
+  '.wWWWWWWWWWWww......',
+  '..wwWWWWWWwww.......',
+  '....wwwwww..........']);
+part('wTorso', SL, [11, 21], 0, [
+  '........11222222......',
+  '......1122222222o.....',
+  '....112222222222Bo....',
+  '...11222222222222B3...',
+  '..112222222222222Bo3..',
+  '..12222222222222BB233.',
+  '.112222222222222B22233',
+  '.122222222222222B22223',
+  '.122222222222222o22223',
+  '.122222222222222B22223',
+  '.12222222222222BB22223',
+  '.1222222222222B222223.',
+  '..122222222222o222223.',
+  '..12222222222B2222222.',
+  '..1122222222B2222222..',
+  '...11222222B2222222...',
+  '...hhhhhhhHHHHBOoBHH..',
+  '...hhhhhhhhhhhhbBBbh..',
+  '..121212121212121212..',
+  '..212121212121212121..',
+  '.12121212121212121212.',
+  '.21212121212121212121.',
+  '1212121212121212121212',
+  '2121212121212121212121',
+  '.21.212121.1212121.12.',
+  '..........2.......1...']);
+part('wPaul', SL, [7, 5], 0, [
+  '......oooo.....',
+  '...ooooOOOoo...',
+  '..oooooOOOOoo..',
+  '.BBoooooooooooO',
+  'bBBBBBoooooooBo',
+  'bBBBBBBBBBBBBBo',
+  '111211112111123',
+  'bBBBBBBBBBBBBBo',
+  '.bbBBBBBBBBBBb.',
+  '.1112222222211.',
+  '..11111111111..']);
+part('wUarm', SL, [3.5, 1.5], 10, [
+  '.12221.',
+  '1212122',
+  '2121212',
+  '1212123',
+  '2121212',
+  '1212123',
+  '2121212',
+  'bBBBBBo',
+  '1222223',
+  '1222223',
+  '.12223.',
+  '..122..']);
+part('wFarm', SL, [4, 1], 10, [
+  '.122223.',
+  '.122223.',
+  '1222223.',
+  '1222223.',
+  '1222222.',
+  'bBBBBBo.',
+  '12222233',
+  '12222233',
+  '12222223',
+  '12222223',
+  '.122222.',
+  '..1111..']);
+part('wThigh', SL, [4.5, 1.5], 13, [
+  '.1212121.',
+  '121212121',
+  '212122222',
+  '121222223',
+  '212222223',
+  '122222223',
+  '122222223',
+  '12222222.',
+  '12222222.',
+  '.1222222.',
+  '.bBBBBo..',
+  '.122223..',
+  '12233343.',
+  '.122222..',
+  '..1111...']);
+part('wShin', SL, [4, 1], 13, [
+  '.122223.',
+  '12222233',
+  '12222233',
+  '12222223',
+  '12222223',
+  '12222223',
+  '1222222.',
+  '1222222.',
+  '.122222.',
+  '.122222.',
+  '.bBBBo..',
+  '.12222..',
+  '.12222..',
+  '.11111..']);
+part('wFoot', SL, [3.5, .5], 0, [
+  '.12222......',
+  '1222222223..',
+  '122222222233',
+  '122222222223',
+  'hhhhhhhhhhhh']);
+part('wAxe', SL, [1, 9], 0, [
+  'bo...........',
+  'bB2D.........',
+  'bB.2D........',
+  'bB.22D.......',
+  'bB.222D......',
+  'bB..222D.....',
+  'bB..2222D....',
+  'bB..22222D...',
+  'bB.2222222D..',
+  'bB22222222D..',
+  'bB222222222D.',
+  'bB222222222D.',
+  'bB2222222223D',
+  'bB22222222D..',
+  'bB2222222D...',
+  'bB22222DD....',
+  'bB2DDD.......',
+  'bo...........']);
+const SN = { thigh: 14, shin: 13, ank: 3, torso: 21, up: 10, fore: 10, haft: 46 };
+function drawSentinel(R, P) {
+  const lean = P.lean || 0; R.rot = P.rot || 0; R.rc = P.rc || [0, -20];
+  const hip = [P.hx || 0, -(SN.thigh + SN.shin + SN.ank) + (P.hy || 0)], d = [Math.sin(lean), -Math.cos(lean)], n = [Math.cos(lean), Math.sin(lean)];
+  const neck = [hip[0] + d[0] * SN.torso + n[0] * 3, hip[1] + d[1] * SN.torso + n[1] * 3], sh = [hip[0] + d[0] * (SN.torso - 5), hip[1] + d[1] * (SN.torso - 5)];
+  const shF = [sh[0] - n[0] * 1, sh[1] - n[1] * 1], shB = [sh[0] - n[0] * 5, sh[1] - n[1] * 5];
+  const head = [neck[0] + n[0] * 2, neck[1] + n[1] * 2 + 2];
+  const leg = i => { const h0 = [hip[0] + n[0] * (i ? -4 : 4), hip[1] + n[1] * (i ? -4 : 4)], [ta, sa] = P.legs[i], k = add(h0, ta, SN.thigh), f = add(k, sa, SN.shin); return [h0, k, f, sa]; };
+  const lf = leg(0), lb = leg(1), A = P.A, h1 = [hip[0] + P.hand[0], hip[1] + P.hand[1]], h2 = add(h1, A, 10), butt = add(h1, A, -8), end = add(h1, A, SN.haft - 8);
+  const drawLeg = ([h0, k, f, sa], shade) => { R.limb('wThigh', h0, k, { shade }); R.limb('wShin', k, f, { shade }); R.part('wFoot', f, P.air ? clamp(-sa * .4, -.6, .6) : 0, { shade }); };
+  const arm = (s, hd, bend, o) => { const e = ik(s, hd, SN.up, SN.fore, bend); R.limb('wUarm', s, e, o); R.limb('wFarm', e, hd, o); };
+  // back: far leg, far arm on the haft, far pauldron, far horn
+  drawLeg(lb, -2); arm(shB, h2, 1, { shade: -1 }); R.part('wPaul', shB, lean * .5, { shade: -1 });   // the far leg two tones down: the inner leg reads as depth
+  const hth = lean * .4 + (P.nod || 0); R.part('wHorn', R.on('wHelm', head, hth, [3, 3]), hth - .1 + (P.hornB || 0), { shade: -1, flip: true });   // the far horn sweeps back
+  // mid: near leg, the body, the helm and its near horn
+  drawLeg(lf, 0); R.part('wTorso', hip, lean); R.part('wHelm', head, hth); R.part('wHorn', R.on('wHelm', head, hth, [8, 3]), hth + .15 + (P.hornF || 0));   // the near horn sweeps forward: a wide crescent over the helm
+  // front: the haft and head, then the near arm over the grip, then the near pauldron
+  const s = P.blade ?? 1, axeAt = add(h1, A, SN.haft - 17);
+  R.bar(butt, end, 2, 'hide', [3, 1], { front: 1, bands: [6, 0] });
+  R.part('wAxe', axeAt, -A, { front: 1, flip: s < 0 });
+  arm(shF, h1, -1, { front: 1 }); R.part('wPaul', shF, lean * .5 + .1, { front: 1 });
+  const nn = [Math.cos(A) * s, -Math.sin(A) * s], edge = [axeAt[0] + nn[0] * 10, axeAt[1] + nn[1] * 10];
+  return { eye: R.at('wHelm', head, hth, [11.5, 4.5]), tip: R.T(edge), head: R.T(head), pivot: R.T(shF), hand: R.T(h1), tabard: R.at('wTorso', hip, lean, [17, 18]) };
+}
+function sentinelPoses() {
+  const F = {}, list = [], put = (k, arr) => { F[k] = [list.length, arr.length]; list.push(...arr); };
+  const st = { lean: .14, legs: [[.3, .04], [-.3, -.06]], hand: [12, -9], A: 2.2, blade: -1 };
+  put('idle', [{ ...st }, { ...st, hy: 1, hand: [12, -8], nod: .03 }]);
+  put('walk', Array.from({ length: 4 }, (_, i) => { const p = i / 4 * PI * 2, s = Math.sin(p); return { ...st, lean: .2, hy: Math.round(Math.abs(Math.cos(p)) * 1.5), legs: [[.5 * s, .5 * s - .2 - .5 * Math.max(0, Math.cos(p))], [-.5 * s, -.5 * s - .2 - .5 * Math.max(0, -Math.cos(p))]], hand: [12, -9 + Math.round(s)], A: 2.2 + .06 * s, air: 1 }; }));
+  put('windSweep', [{ lean: -.1, legs: [[.42, .1], [-.45, -.15]], hand: [-8, -15], A: -1.95, blade: -1 }]);
+  put('strikeSweep', [{ lean: .36, hx: 2, legs: [[.75, .3], [-.6, -.25]], hand: [20, -13], A: 1.62, blade: -1 }]);
+  put('windCleave', [{ lean: -.08, legs: [[.35, .05], [-.4, -.1]], hand: [-1, -31], A: 3.55, blade: 1, nod: -.1 }, { lean: -.16, legs: [[.38, .05], [-.45, -.1]], hand: [-5, -35], A: 3.9, blade: 1, nod: -.14 }]);
+  put('strikeCleave', [{ lean: .5, hy: 3, hx: 2, legs: [[.85, .35], [-.7, -.3]], hand: [20, -7], A: 1.05, blade: 1, nod: .12 }]);
+  put('recover', [{ lean: .42, hy: 2, hx: 2, legs: [[.75, .3], [-.6, -.25]], hand: [17, -4], A: .78, blade: 1, nod: .08 }]);
+  put('stagger', [{ lean: -.4, hy: 1, hx: -1, legs: [[-.05, .2], [-.5, -.35]], hand: [-4, -19], A: 3.0, blade: 1, nod: -.3 }]);
+  // dying: knocked off its feet away from the blow. B: falls on its back, F: falls on its face.
+  // A is in body space and rot turns the whole body, so the axe points at A − rot on screen: keep that flat, never into the floor
+  put('fallB', [{ lean: -.5, hy: 5, hx: -2, legs: [[.5, .5], [-.2, .2]], hand: [-8, -16], A: 2.8, blade: 1, nod: -.4 },
+    { rot: -.85, rc: [-6, -14], lean: -.3, hy: 3, legs: [[.6, .2], [.2, .1]], hand: [-6, -18], A: 4.0, blade: 1, nod: -.3 },
+    { rot: -1.5, rc: [-6, -14], ground: 1, lean: -.1, legs: [[.35, .1], [.15, 0]], hand: [-4, -18], A: 3.06, blade: 1, nod: -.2, hornB: 1.1 }]);   // lying: the horns turn along the floor, not into it
+  put('fallF', [{ lean: .7, hy: 7, hx: 2, legs: [[1.2, .1], [-.2, -1.2]], hand: [18, -2], A: 1.2, blade: 1, nod: .3 },
+    { rot: .8, rc: [6, -14], lean: .4, hy: 4, legs: [[.5, -.3], [-.3, -.6]], hand: [16, -8], A: 2.2, blade: 1, nod: .2 },
+    { rot: 1.5, rc: [6, -14], ground: 1, lean: .1, legs: [[.1, -.1], [-.2, -.2]], hand: [14, -12], A: 3.22, blade: 1, nod: .1, hornF: -1.1 }]);
+  return [F, list];
+}
+const ANIM = {};
+function bakeSprites() {
+  let [F, poses] = knightPoses(); ANIM.knight = F; bakeSheet('knight', poses, 124, 96, 62, 90, drawKnight);
+  [F, poses] = sentinelPoses(); ANIM.sentinel = F; bakeSheet('sentinel', poses, 176, 136, 88, 130, drawSentinel);
+}
+
+function inkRows(b) { let top = -1, bot = -1; for (let y = 0; y < b.h; y++) { const r = b.d.subarray(y * b.w, y * b.w + b.w); if (r.some(v => v)) { if (top < 0) top = y; bot = y; } } return [top, bot]; }
+function silhouette(src, col) { const [c, x] = mk(src.width, src.height); x.drawImage(src, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = col; x.fillRect(0, 0, c.width, c.height); return c; }
+// bake: run the pose's draw on a rig, keep each frame as palette indices (+ a front-layer mask) and its points of interest
+function bakeSheet(name, poses, fw, fh, ax, ay, draw) {
+  const n = poses.length, PAD = 40, frames = [], pts = []; let base = 0;
+  poses.forEach((P, i) => {
+    const B = mkI(fw, fh + PAD), pt = draw(rig(B, ax, ay), P) || {}, bottom = inkRows(B)[1];
+    if (i === 0) base = bottom;                                  // frame 0 stands: its sole row is the floor line for the whole sheet
+    const dy = (ay - 1 - base) + (P.ground ? base - bottom : 0); // ground: rolls and falls rest on that line whatever their rotation
+    const Fr = mkI(fw, fh); for (let y = 0; y < fh; y++) { const sy = y - dy; if (sy < 0 || sy >= fh + PAD) continue; Fr.d.set(B.d.subarray(sy * fw, sy * fw + fw), y * fw); Fr.m.set(B.m.subarray(sy * fw, sy * fw + fw), y * fw); }
+    for (const k in pt) pt[k] = [pt[k][0], pt[k][1] + dy]; pts.push(pt); frames.push(Fr);
+  });
+  // a colour strip, each frame outlined, no cloth: the ?sheets view, the roll's after-images and the rise use it
+  const [strip, sx] = mk(fw * n, fh), img = sx.createImageData(fw * n, fh), u32 = new Uint32Array(img.data.buffer), tmp = new Uint8Array(fw * fh);
+  frames.forEach((Fr, i) => { const O = mkI(fw, fh); O.d.set(Fr.d); outlineI(O, tmp); for (let y = 0; y < fh; y++) for (let x = 0; x < fw; x++) { const v = O.d[y * fw + x]; if (v) u32[y * fw * n + i * fw + x] = PAL[v]; } });
+  sx.putImageData(img, 0, 0);
+  IMG[name] = strip; META[name] = { fw, fh, n, ax, ay, pts, frames, top: (ay - inkRows(frames[0])[0]) * PX,   // top: highest ink of the standing frame, in scene px
+    tops: frames.map(Fr => (ay - inkRows(Fr)[0]) * PX) };                                                       // tops: the same for every frame (a raised axe counts)
+  WHITE[name] = silhouette(strip, '#e8f6ff'); RIM[name] = silhouette(strip, '#7f9cd8');
+}
+
+// ── 6b. cloth and the draw-time composite ───────────────────────────────────
+// cloth: a chain hung from a baked point of the frame, stepped with the simulation (Verlet, then each link pulled back
+// to its length). It lags whatever the body does, so capes and tabards follow through after a turn, a lunge or a stop.
+const CLOTH = {   // per sheet. pt: the frame point it hangs from; seg: link length in scene px; w0 → w1: width in art px along it;
+                  // side -1 grows behind the body (a cape), 0 both ways (a plume, a tabard); lead: how far past the body line it may swing (art px);
+                  // rest + stiff: a springy piece (a plume) is pulled toward a rest direction (facing right) at this rate per second;
+                  // hem: how deep the torn hem cuts, as a share of the length (strands of uneven length that swing with the chain)
+  knight: [{ pt: 'cape', n: 7, seg: 11, w0: 3, w1: 7, mat: 'cloth', side: -1, lead: 2, g: 1500, drag: 5.4, back: 1, folds: [.55] },
+           { pt: 'plume', n: 4, seg: 7, w0: 3, w1: 1.5, mat: 'cloth', side: 0, lead: 9, g: 400, drag: 6, back: 1, rest: [-.6, -.8], stiff: 10 }],
+  sentinel: [{ pt: 'tabard', n: 6, seg: 10, w0: 7, w1: 10, mat: 'tabard', side: 0, lead: 6, g: 1800, drag: 4.5, back: 0, folds: [.36, .64], hem: .3, front: 1 }],
+};
+const clothsFor = sheet => (CLOTH[sheet] || []).map(c => ({ ...c, p: null, q: null, dir: 1 }));
+function clothStep(cl, ax, ay, dir, dt, floor) {
+  if (!cl.p) { cl.p = Array.from({ length: cl.n }, (_, i) => [ax - dir * i * cl.seg * .2, ay + i * cl.seg * .98]); cl.q = cl.p.map(v => v.slice()); cl.dir = dir; }
+  if (dir !== cl.dir) { for (const v of [...cl.p, ...cl.q]) v[0] = 2 * ax - v[0]; cl.dir = dir; }   // the sprite mirrors on a turn, so the cloth does too
+  const k = Math.exp(-cl.drag * dt), g = cl.g * dt * dt;          // drag against still air is what makes a cape stream when running
+  for (let i = 1; i < cl.n; i++) { const p = cl.p[i], q = cl.q[i], vx = (p[0] - q[0]) * k, vy = (p[1] - q[1]) * k; q[0] = p[0]; q[1] = p[1]; p[0] += vx; p[1] += vy + g; }
+  cl.p[0][0] = cl.q[0][0] = ax; cl.p[0][1] = cl.q[0][1] = ay;
+  if (cl.stiff) { const s = 1 - Math.exp(-cl.stiff * dt); for (let i = 1; i < cl.n; i++) { const p = cl.p[i]; p[0] += (ax + cl.rest[0] * dir * cl.seg * i - p[0]) * s; p[1] += (ay + cl.rest[1] * cl.seg * i - p[1]) * s; } }
+  for (let it = 0; it < 2; it++) for (let i = 1; i < cl.n; i++) {
+    const a = cl.p[i - 1], p = cl.p[i], dx = p[0] - a[0], dy = p[1] - a[1], e = cl.seg / (Math.hypot(dx, dy) || 1); p[0] = a[0] + dx * e; p[1] = a[1] + dy * e;
+    const lx = (p[0] - ax) * dir, lim = cl.lead * PX;            // a cape stays behind the body line, a tabard in front of the legs
+    if (cl.side < 0 && lx > lim) p[0] = ax + lim * dir; if (cl.front && lx < -lim) p[0] = ax - lim * dir;
+    if (p[1] > floor - PX) p[1] = floor - PX; }
+}
+// a ribbon of whole pixels along the smoothed chain, in the frame's art pixels, filled as quads at pixel centres (clean edges):
+// lining dark, folds dark, outer edge light; a tabard dark behind, light in front
+function smoothChain(P, k = 4) {   // Catmull-Rom through the links: a curve, not a polyline, so a streaming cape has no corners
+  const o = [];
+  for (let i = 0; i < P.length - 1; i++) { const a = P[Math.max(0, i - 1)], b = P[i], c = P[i + 1], d = P[Math.min(P.length - 1, i + 2)];
+    for (let j = 0; j < k; j++) { const t = j / k, t2 = t * t, t3 = t2 * t, f = (p0, p1, p2, p3) => .5 * (2 * p1 + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 + (-p0 + 3 * p1 - 3 * p2 + p3) * t3);
+      o.push([f(a[0], b[0], c[0], d[0]), f(a[1], b[1], c[1], d[1])]); } }
+  o.push(P[P.length - 1]); return o;
+}
+function ribbonI(pts, cl) {
+  pts = smoothChain(pts);
+  const N = pts.length, T = new Array(N), NR = new Array(N), A = [], B = []; let prev = null;
+  for (let i = 0; i < N; i++) {    // one normal per point, kept continuous along the chain (a per-segment flip twists the ribbon into a ball)
+    const p = pts[Math.max(0, i - 1)], q = pts[Math.min(N - 1, i + 1)], dx = q[0] - p[0], dy = q[1] - p[1], l = Math.hypot(dx, dy) || 1; let nx = -dy / l, ny = dx / l;
+    if (prev ? nx * prev[0] + ny * prev[1] < 0 : -nx + .4 * ny < 0) { nx = -nx; ny = -ny; }   // first: the side behind and down
+    NR[i] = prev = [nx, ny]; const t = T[i] = i / (N - 1), W = Math.round(lerp(cl.w0, cl.w1, t)), o0 = cl.side === 0 ? -W / 2 : 0, o1 = cl.side === 0 ? W / 2 : W;   // width in whole-pixel steps
+    A.push([pts[i][0] + nx * o0, pts[i][1] + ny * o0, o0]); B.push([pts[i][0] + nx * o1, pts[i][1] + ny * o1, o1]); }
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const [x, y] of [...A, ...B]) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
+  const b = mkI(Math.ceil(x1) - Math.floor(x0) + 3, Math.ceil(y1) - Math.floor(y0) + 3); b.x = Math.floor(x0) - 1; b.y = Math.floor(y0) - 1;
+  // fill each segment's quad at pixel centres (a union of quads: a tight curl leaves no even-odd holes), then read t and u back
+  for (let i = 0; i < N - 1; i++) {
+    const Q = [A[i], A[i + 1], B[i + 1], B[i]], qy0 = Math.floor(Math.min(...Q.map(v => v[1]))), qy1 = Math.ceil(Math.max(...Q.map(v => v[1])));
+    const [cx, cy] = pts[i], sx = pts[i + 1][0] - cx, sy = pts[i + 1][1] - cy, sl = sx * sx + sy * sy || 1;
+    for (let y = qy0; y <= qy1; y++) { const yc = y + .5, xs = [];
+      for (let k = 0; k < 4; k++) { const [ax, ay] = Q[k], [bx, by] = Q[(k + 1) % 4]; if ((ay <= yc) !== (by <= yc)) xs.push(ax + (yc - ay) / (by - ay) * (bx - ax)); }
+      xs.sort((m, n) => m - n);
+      for (let k = 0; k + 1 < xs.length; k += 2) for (let x = Math.ceil(xs[k] - .5); x + .5 <= xs[k + 1]; x++) {
+        const X = x - b.x, Y = y - b.y; if (X < 0 || Y < 0 || X >= b.w || Y >= b.h || b.d[Y * b.w + X]) continue;
+        const px = x + .5 - cx, py = yc - cy, s = clamp((px * sx + py * sy) / sl, 0, 1), t = lerp(T[i], T[i + 1], s), n = lerp(NR[i][0], NR[i + 1][0], s) * (px - sx * s) + lerp(NR[i][1], NR[i + 1][1], s) * (py - sy * s);
+        const o0 = lerp(A[i][2], A[i + 1][2], s), o1 = lerp(B[i][2], B[i + 1][2], s), u = clamp((n - o0) / ((o1 - o0) || 1), 0, 1);
+        if (cl.hem && t > 1 - cl.hem * (.15 + .85 * hash(u * 7 | 0, 3))) continue;   // a torn hem: strands of uneven length
+        let tone = 2; if (cl.side < 0 ? u < .2 : u > .78) tone = 1; else if (cl.folds && t > .3 && cl.folds.some(f => Math.abs(u - f) < .05 + t * .04)) tone = 1; else if (cl.side < 0 ? u > .84 : u < .22) tone = 3;   // three tones across: u runs from the front (lit) to behind
+        b.d[Y * b.w + X] = ix(cl.mat, tone); } } }
+  return b;
+}
+const CMP = {}, BAYER4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+const RIMC = 0xff5ab0ff;   // packed ABGR: warm torch rim #ffb05a
+// the hit flash is a warm gain, not a mix toward a light colour: every channel is scaled, so dark stays darker than light
+// (the form survives) and the material keeps its own hue, pushed warm. k .6 on the first frame: red ×1.3 +7, green ×1.15 +4, blue ×.97
+function warmC(c, k) { const r = c & 255, g = c >> 8 & 255, b = c >> 16 & 255;
+  return (0xff000000 | Math.round(b * (1 - .05 * k)) << 16 | Math.min(255, Math.round(g * (1 + .25 * k) + 6 * k)) << 8 | Math.min(255, Math.round(r * (1 + .5 * k) + 12 * k))) >>> 0; }
+function mixC(a, b, k) { const f = (s) => { const x = a >> s & 255; return (x + ((b >> s & 255) - x) * k) & 255; }; return (0xff000000 | f(16) << 16 | f(8) << 8 | f(0)) >>> 0; }
+// compose one frame for drawing: cloth behind → the body (a shadow line on the cloth) → cloth in front of the legs
+// (never over the near arm) → one selective outline on the whole → colours, then the light that is not material
+function composeChar(name, f, o) {
+  const m = META[name], C = CMP[name] ??= (() => { const [c, x] = mk(m.fw, m.fh), img = x.createImageData(m.fw, m.fh); return { c, x, img, u32: new Uint32Array(img.data.buffer), B: mkI(m.fw, m.fh), tmp: new Uint8Array(m.fw * m.fh) }; })();
+  const { B, u32 } = C, { w, h, d } = B; d.fill(0); B.m.fill(0);
+  const local = cl => cl.p.map(([X, Y]) => [m.ax + (X - o.x) / PX * o.dir, m.ay + (Y - o.y - SINK) / PX]);
+  for (const cl of o.cloth || []) if (cl.p && cl.back) stampI(B, shadeForm(ribbonI(local(cl), cl)));
+  stampI(B, m.frames[f], { keep: 1 });
+  for (const cl of o.cloth || []) if (cl.p && !cl.back) stampI(B, shadeForm(ribbonI(local(cl), cl)), { mask: 1 });
+  outlineI(B, C.tmp);
+  const rim = o.rim, wh = o.white || 0, tint = o.tint, fade = o.fade ?? 1;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = y * w + x, v = d[i]; if (!v || (fade < 1 && (BAYER4[(y & 3) * 4 + (x & 3)] + .5) / 16 >= fade)) { u32[i] = 0; continue; }   // a dissolve stays whole pixels
+    let c = PAL[v]; const t = toneOf(v);
+    if (rim && t > 0 && !isGlow(v)) { const at = k => { const X = x + rim.s * k; return X < 0 || X >= w ? 0 : d[i + rim.s * k]; }, n1 = at(1);   // the silhouette edge that faces the torch:
+      if (!n1 || (toneOf(n1) === 0 && !at(2))) c = mixC(c, RIMC, rim.k); }                                             // empty beyond, or only the outline (inner lines don't count)
+    if (tint && t > 0) c = mixC(c, tint[0], tint[1]);
+    if (wh > 0 && t > 0) c = warmC(c, wh);   // a warm gain: the ramp and the hue read through the hit                  // the outline stays dark through a hit flash, so the shape still reads
+    u32[i] = c; }
+  C.x.putImageData(C.img, 0, 0); return C.c;
+}
+const SINK = PX;   // soles sink one art pixel into the floor's lit lip: standing on it, not hovering over it
+function drawChar(name, f, x, y, dir, o = {}) {
+  const m = META[name], c = composeChar(name, f, { ...o, x, y, dir }), s = sctx;
+  s.save(); s.globalAlpha = o.alpha ?? 1; s.translate(Math.round(x), Math.round(y) + SINK); s.scale(dir < 0 ? -PX : PX, PX); s.drawImage(c, -m.ax, -m.ay); s.restore();
+}
+// the warm rim: the nearest brazier within 640 px lights the edge that faces it, stronger as you get close
+function torchRim(x, dir) {
+  let best = 1e9, side = 1; for (const bx of L.braziers) { const dd = Math.abs(bx - x); if (dd < best) { best = dd; side = Math.sign(bx - x) || 1; } }
+  if (best > 640) return null; return { s: side * dir, k: Math.min(.72, (1 - best / 640) ** 1.3) * (.9 + .1 * Math.sin(time * 9)) };
+}
+// a strip frame as a flat silhouette (the roll's after-images)
+function sprSil(name, sil, f, x, y, dir, alpha) { const m = META[name], c = sctx; c.save(); c.globalAlpha = alpha; c.translate(Math.round(x), Math.round(y) + SINK); c.scale(dir < 0 ? -PX : PX, PX); c.drawImage(sil[name], f * m.fw, 0, m.fw, m.fh, -m.ax, -m.ay, m.fw, m.fh); c.restore(); }
+// a swing's wake, measured from the strip's own points: centred on the shoulder (pivot), its outer edge on the blade's reach,
+// from the tip's angle on the last wind-up frame to its angle on the follow-through frame. Frame numbers in, scene px out
+function swingOf(sheet, wind, hits, follow) {
+  const pts = META[sheet].pts, all = [wind, ...hits, follow], piv = f => pts[f].pivot || pts[f].head;
+  const c = all.reduce((s, f) => [s[0] + piv(f)[0] / all.length, s[1] + piv(f)[1] / all.length], [0, 0]);
+  const ang = f => Math.atan2(pts[f].tip[1] - c[1], pts[f].tip[0] - c[0]);
+  const reach = Math.max(...hits.map(f => Math.hypot(pts[f].tip[0] - c[0], pts[f].tip[1] - c[1])));
+  return { x: c[0] * PX, y: c[1] * PX + SINK, r: (reach / .92 + 1) * PX, a0: ang(wind), a1: ang(follow) };   // the drawer starts at .9 r, so r = reach / .92
+}
+const SWING = {};   // the player's swings, measured once after baking
+const frameOf = (sheet, anim, i) => { const [a, n] = ANIM[sheet][anim]; return a + clamp(i | 0, 0, n - 1); };
+const ptOf = (sheet, f, key, x, y, dir) => { const p = META[sheet].pts[f][key]; return p ? [x + dir * p[0] * PX, y + SINK + p[1] * PX] : [x, y]; }; // a baked point of interest in world space
+
+// ════════════════════════════════════════════════════════════════════════════
+// 7. level data: everything a room is, as plain data
+// ════════════════════════════════════════════════════════════════════════════
+const LEVEL = {
+  name: 'THE LOWER HALL', w: 3600, floor: 870, ambient: 'rgb(72,80,108)', // ambient: the light map's base; 128 grey = as painted
+  lightScale: 1, dust: '92,102,124',   // lightScale: lower it (.5–.6) when the ambient is bright, or lights clip to white; dust: a dark tone of the floor
+  solids: [{ x: -200, y: 870, w: 4000, h: 400 }, { x: 2430, y: 690, w: 330, h: 18, ow: 1 }, { x: 2880, y: 540, w: 300, h: 18, ow: 1 }],  // ow: one-way, stand on it from above, drop through with S + Space
+  spawn: { x: 380 },
+  braziers: [760, 1880, 3330],
+  foes: [{ type: 'sentinel', x: 1560, x0: 1000, x1: 2350 }],
+};
+let L = null;
+
+// ════════════════════════════════════════════════════════════════════════════
+// 8. bodies: move x then y against axis-aligned solids, one-way platforms, ledge test
+// ════════════════════════════════════════════════════════════════════════════
+function moveBody(e, dt, grav = 3400) {
+  e.x += e.vx * dt;
+  for (const b of L.solids) if (!b.ow && e.x + e.hw > b.x && e.x - e.hw < b.x + b.w && e.y > b.y + 4 && e.y - e.h < b.y + b.h) {
+    if (e.vx > 0) e.x = b.x - e.hw; else if (e.vx < 0) e.x = b.x + b.w + e.hw; e.vx = 0; }
+  const py = e.y; e.vy = Math.min(e.vy + grav * dt, 2600); e.y += e.vy * dt; const was = e.ground; e.ground = false;
+  for (const b of L.solids) if (e.x + e.hw > b.x && e.x - e.hw < b.x + b.w) {
+    if (e.vy >= 0 && py <= b.y + 2 && e.y >= b.y && !(b.ow && e.drop > 0)) { e.y = b.y; e.vy = 0; e.ground = true; }
+    else if (!b.ow && e.vy < 0 && py - e.h >= b.y + b.h - 2 && e.y - e.h < b.y + b.h) { e.y = b.y + b.h + e.h; e.vy = 0; } }
+  e.x = clamp(e.x, 40, L.w - 40);
+  return !was && e.ground;          // true on the frame it lands
+}
+const groundAt = (x, y) => L.solids.some(b => x > b.x && x < b.x + b.w && Math.abs(b.y - y) < 8);
+
+// ════════════════════════════════════════════════════════════════════════════
+// 9. feel state and particles: one pool, snapped to the art grid, drawn on the unlit effects layer
+// ════════════════════════════════════════════════════════════════════════════
+let shake = 0, hitstop = 0, flash = 0, slowmo = 0, time = 0, frame = 0;
+const parts = [];
+let camX = 0, camY = 0;                                  // the render camera (with shake), set each frame
+const fxX = x => Math.round((x - camX) / PX), fxY = y => Math.round((y - camY) / PX); // world → effects pixel
+function P(o) { if (parts.length >= 1400) return; if (o.g && o.fy === undefined) o.fy = L.floor; parts.push(Object.assign({ t: 0, life: .5, vx: 0, vy: 0, g: 0, size: 1, col: '#fff', drag: 0, kind: 'px' }, o)); } // anything that falls lands on the floor
+function sparks(x, y, n, col = '#ffe9b0', sp = 600, dir = null) { for (let i = 0; i < n; i++) { const a = dir === null ? rnd(6.283) : dir + rnd(-.7, .7), v = rnd(sp * .3, sp); P({ kind: 'spark', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 80, g: 1400, life: rnd(.15, .45), col, drag: 3 }); } }
+function motes(x, y, n, col = '#9fd8ff', spread = 30, up = 120, home = null) { for (let i = 0; i < n; i++) P({ kind: 'mote', x: x + rnd(-spread, spread), y: y + rnd(-spread, spread), vx: rnd(-40, 40), vy: -rnd(up * .3, up), life: rnd(.5, 1.4), col, size: rand() < .3 ? 2 : 1, wob: rnd(6.28), home }); }
+function dust(x, y, n, vx = 0, col = (L && L.dust) || '92,102,124') { for (let i = 0; i < n; i++) P({ kind: 'puff', x: x + rnd(-14, 14), y: y + rnd(-6, 2), vx: vx + rnd(-90, 90), vy: -rnd(10, 90), life: rnd(.35, .8), col, size: rnd(9, 22), drag: 2.5 }); }
+function chips(x, y, n, col, dir, floorY) { for (let i = 0; i < n; i++) P({ kind: 'px', x, y, vx: dir * rnd(120, 520), vy: -rnd(160, 620), g: 2200, life: rnd(.5, .9), col, size: rand() < .3 ? 2 : 1, fy: floorY }); }
+function streaks(x, y, n, col = '#dff1ff', sp = 1400, a0 = -3.0, a1 = -.14, len = .09) { for (let i = 0; i < n; i++) { const a = rnd(a0, a1), v = rnd(sp * .4, sp); P({ kind: 'streak', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: rnd(.25, .55), col, drag: 4, len, w: rnd(4, 10) }); } }
+function ring(x, y, r1, col = '#bfe6ff', life = .35, w = 2, flat = 1) { P({ kind: 'ring', x, y, r0: 8, r1, life, col, w, flat }); }
+function flare(x, y, r, col = '#bfe6ff', life = .12, core = '#ffffff') { P({ kind: 'flare', x, y, r, life, col, core }); }
+function slashArc(x, y, dir, r, a0, a1, o = {}) { P(Object.assign({ kind: 'arc', x, y, dir, r, a0, a1, life: .2, col: '#8fd0ff', edge: '#2a6bff', deep: '#0f2a8c', hot: '#ffffff', th: .16 }, o)); }
+// world text has lanes, measured up from a body's top ink (scene px), so nothing stacks on anything else:
+// hp bar top+18, damage numbers from top+50 stacking up 32 a line, status words top+150, the crit banner top+240
+const LANE = { bar: 18, num: 50, numStep: 32, word: 150, pop: 240 };
+function text(x, y, str, col = '#fff', size = 26) { P({ kind: 'text', x, y, vy: -70, life: .8, col, str, size }); }
+// a status word in its lane: it drifts up 32 px at most (vy −40 over .8 s), so it never reaches the banner 90 px above
+const word = (tg, str, col, up = 0) => P({ kind: 'text', tg, x: tg.x, y: tg.y - tg.top - LANE.word - up, vy: -40, life: .8, col, str, size: 22 });
+// damage numbers: above the target's head, never on either body; nudged away from the attacker; outlined; and when a
+// new one lands while others still show, the older ones step up a line (a stack, three at most) instead of overlapping
+// the lane is measured from the top of the pose being shown (its baked bbox), so a raised weapon lifts the numbers over it;
+// clamped to 40..top+60 so a lying body keeps them low and an overhead swing can't push them into the banner
+function topNow(tg) { const m = META[tg === pl ? 'knight' : tg.T.sheet], f = tg === pl ? drawFrame() : tg.frame(); return clamp(m.tops[f] ?? m.top, 40, m.top + 60); }
+function dmgNum(tg, n, fromX, col, crit) {
+  for (const p of parts) if (p.kind === 'num' && p.tg === tg) { p.lane++; if (p.lane > 2) p.t = p.life; }
+  P({ kind: 'num', tg, x: tg.x, y: tg.y, lane: 0, ly: 0, top: topNow(tg), side: Math.sign(tg.x - fromX) || 1, life: .9, str: (crit ? '✦ ' : '') + n, col, size: crit ? 32 : 27 });
+}
+// the crit banner has ONE slot: a new one replaces the old at once (two crossfading read as doubled text), and it clears
+// the words still rising over the same target
+let pop = null;
+function critPop(tg, str, mult) { for (const p of parts) if (p.kind === 'text' && p.tg === tg) p.t = p.life;   // the banner supersedes that target's status words
+  pop = { x: tg.x, y: tg.y - tg.top - LANE.pop, str, sub: 'CRITICAL  ×' + mult, t: 0, life: 1.3 }; ring(tg.x, tg.y - tg.h * .5, 170, '#ffe9a8', .34, 2); flash = Math.max(flash, .1); hitstop = Math.max(hitstop, .14); shake = Math.max(shake, 13); }
+function crack(x, y, w = 60) { const seg = []; for (const b of [-1, 1]) for (let br = 0; br < 2; br++) { let X = br * PX * 2, Y = br * PX * 2; while (X < w * (br ? .6 : 1)) { const q = PX * (2 + (rnd(3) | 0)); seg.push([b > 0 ? X : -X - q, Y, q]); X += q; if (rnd() < .55) Y = clamp(Y + (rnd() < .6 ? PX : -PX), 0, PX * 5); } } P({ kind: 'crack', x, y: y + PX, seg, life: 4 }); }
+function lightP(x, y, r, col, life = .2, k = .6) { P({ kind: 'light', x, y, r, col, life, k }); }
+function groundBurst(x, y, w, dir = 1) { // where a heavy blow meets the floor
+  const n = w / 26 | 0; sparks(x, y - 10, n, '#ffb45a', 1100, -1.57); dust(x, y, 6, dir * 60); crack(x, y, 46);
+  for (let i = 0; i < n; i++) P({ kind: 'px', x: x + rnd(-.5, .5) * w, y: y - rnd(20), vx: rnd(-320, 520) * dir, vy: -rnd(260, 900), g: 2300, life: rnd(.7, 1.2), col: i % 3 ? '#8f9fb8' : '#dfe9f6', size: i % 4 ? 1 : 2, fy: y });
+  for (let i = 0; i < n; i++) P({ kind: 'mote', x: x + rnd(-.5, .5) * w, y: y - rnd(140), vx: rnd(-160, 260) * dir, vy: -rnd(60, 380), life: rnd(.6, 1.4), col: i % 3 ? '#ff9a3c' : '#ffd890', wob: rnd(6) });
+  lightP(x, y - 20, 300, 'rgba(255,170,90,1)', .3, .3);
+}
+function updParts(dt) {
+  for (let i = parts.length - 1; i >= 0; i--) {
+    const p = parts[i]; p.t += dt; if (p.t >= p.life) { parts[i] = parts[parts.length - 1]; parts.pop(); continue; } // swap-remove: order doesn't matter, speed does
+    p.vy += p.g * dt; if (p.drag) { const k = Math.exp(-p.drag * dt); p.vx *= k; p.vy *= k; }
+    if (p.kind === 'mote') p.vx += Math.sin(time * 3 + p.wob) * 60 * dt;
+    p.x += p.vx * dt; p.y += p.vy * dt;
+    if (p.fy !== undefined && p.y > p.fy && p.vy > 0) { p.y = p.fy; if (p.bounced) { p.vx = p.vy = p.g = 0; } else { p.bounced = 1; p.vy *= -.42; p.vx *= .55; } } // chips bounce once, then lie still
+    if (p.kind === 'num') { p.ly += (p.lane - p.ly) * Math.min(1, dt * 18); p.top += (topNow(p.tg) - p.top) * Math.min(1, dt * 12); }   // steps up its stack and follows the pose's top, smoothly
+    if (p.home && !p.home.dead) { const k = clamp(p.t / p.life, 0, 1); p.x = lerp(p.x, p.home.x, k * k * .25); p.y = lerp(p.y, p.home.y - 60, k * k * .25); }
+  }
+}
+function blob(c, x, y, r) { const n = Math.max(1, Math.round(r)); for (let i = -n; i < n; i++) { const hw = Math.max(1, Math.round(Math.sqrt(n * n - (i + .5) * (i + .5)))); c.fillRect(x - hw, y + i, hw * 2, 1); } }
+function cres(c, r, a0, a1, t) { // a crescent: outer arc, inner arc pulled in by a sine so the ends taper
+  const N = 22, T = r * t * 1.5; c.beginPath(); for (let i = 0; i <= N; i++) { const a = lerp(a0, a1, i / N); c.lineTo(Math.cos(a) * r, Math.sin(a) * r); }
+  for (let i = N; i >= 0; i--) { const u = i / N, a = lerp(a0, a1, u), w = T * Math.pow(Math.sin(PI * Math.pow(u, .7)), .8), q = r - w; c.lineTo(Math.cos(a) * q - w * .25, Math.sin(a) * q); } c.closePath(); c.fill(); }
+function drawParts(pass) { // pass 'hot': everything that may glow; pass 'cool': dust, drawn after the halo feed
+  const c = fctx;
+  for (const p of parts) {
+    if (p.t < 0 || (p.kind === 'puff') !== (pass === 'cool')) continue; const k = p.t / p.life, a = 1 - k, X = fxX(p.x), Y = fxY(p.y);
+    if (p.kind === 'px' || p.kind === 'mote') { c.globalAlpha = a; c.fillStyle = p.col; c.fillRect(X - (p.size >> 1), Y - (p.size >> 1), p.size, p.size); }
+    else if (p.kind === 'spark') { c.globalAlpha = a; c.fillStyle = p.col; for (let i = 0; i < 3; i++) c.fillRect(fxX(p.x - p.vx * i * .008), fxY(p.y - p.vy * i * .008), 1, 1); } // a three-pixel trail
+    else if (p.kind === 'puff') { // dust: a cluster of pixel discs that thins out through the dither
+      if (p.sd === undefined) p.sd = rnd(6.283); const R = p.size * (1 + k) * .5 / PX; c.globalAlpha = Math.min(1, a * 1.5) * .55; c.fillStyle = `rgb(${p.col})`;
+      blob(c, X, Y, R); for (let i = 0; i < 3; i++) { const an = p.sd + i * 2.1; blob(c, X + Math.round(Math.cos(an) * R * .75), Y + Math.round(Math.sin(an) * R * .5), R * (.62 - i * .1)); } }
+    else if (p.kind === 'ring') { // a stepped ring of pixels with gaps, turning as it grows
+      const r = lerp(p.r0, p.r1, 1 - (1 - k) * (1 - k)) / PX, n = Math.max(10, Math.round(r * 1.2)), ph = k * 6 | 0, q = a > .5 ? p.w : 1;
+      c.globalAlpha = Math.min(1, a * 1.6); c.fillStyle = p.col; for (let i = 0; i < n; i++) { if ((i + ph) % 3 === 2) continue; const an = i / n * 6.283; c.fillRect(Math.round(X + Math.cos(an) * r), Math.round(Y + Math.sin(an) * r * p.flat), q, q); } }
+    else if (p.kind === 'arc') { // a blade's wake: three tones, thinning to nothing in four steps
+      const kq = Math.floor(k * 4) / 4, th = p.th * (1 - kq * .8), r = p.r / PX * (.9 + kq * .12), a1 = p.a0 + (p.a1 - p.a0) * Math.min(1, kq * 2 + .5), a0 = p.a0 + (p.a1 - p.a0) * kq * .75;
+      c.save(); c.translate(X, Y); c.scale(p.dir, p.sy || 1);
+      c.globalAlpha = .42; c.fillStyle = p.deep; cres(c, r, a0, a1, th * 1.8);
+      c.globalAlpha = 1; c.fillStyle = p.edge; cres(c, r, lerp(a0, a1, .04), a1, th * 1.35);
+      c.fillStyle = p.col; cres(c, r, lerp(a0, a1, .16), a1, th);
+      if (kq < .5) { c.fillStyle = p.hot; cres(c, r, lerp(a0, a1, .45), a1, th * .3); } c.restore(); }
+    else if (p.kind === 'streak') { c.globalAlpha = a; c.fillStyle = p.col; const ex = (p.x - p.vx * p.len - camX) / PX, ey = (p.y - p.vy * p.len - camY) / PX, nx = -p.vy, ny = p.vx, l = Math.hypot(nx, ny) || 1, w = p.w * a * .5 / PX;
+      c.beginPath(); c.moveTo(X, Y); c.lineTo(ex + nx / l * w, ey + ny / l * w); c.lineTo(ex - nx / l * w, ey - ny / l * w); c.closePath(); c.fill(); }
+    else if (p.kind === 'flare') { // a contact star: four stepped arms, short diagonals, a hot core
+      const r = Math.max(3, Math.round(p.r * (.55 + a * .6) / PX)); c.globalAlpha = 1; c.fillStyle = p.col;
+      for (const [len, th] of [[.8, 0], [.5, 1], [.26, 2]]) { const l = Math.round(r * len); c.fillRect(X - l, Y - th, l * 2 + 1, th * 2 + 1); c.fillRect(X - th, Y - l, th * 2 + 1, l * 2 + 1); }
+      for (let i = 1; i <= Math.round(r * .4); i++) for (const [dx, dy] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) c.fillRect(X + dx * i, Y + dy * i, 1, 1);
+      c.fillStyle = p.core; c.fillRect(X - 1, Y - 1, 3, 3); }
+    else if (p.kind === 'fire') { // a pixel flame: white-hot, cooling through orange to smoke
+      const r = p.size * (k < .25 ? .6 + k * 1.6 : 1 - (k - .25) * .9) / PX, col = k < .12 ? '#fff6d8' : k < .3 ? '#ffd35a' : k < .5 ? '#ff9a2a' : k < .68 ? '#e0521a' : k < .84 ? '#7a2a1a' : '#2c2426';
+      c.globalAlpha = k > .8 ? (1 - k) * 5 : 1; c.fillStyle = col; blob(c, X, Y, r); }
+    else if (p.kind === 'crack') { sctx.globalAlpha = Math.min(.75, a * 2.5); sctx.fillStyle = '#05060a'; for (const [dx, dy, w] of p.seg) sctx.fillRect(snap(p.x + dx) - camX, snap(p.y + dy) - camY, w, PX); }
+    else if (p.kind === 'light') lightAdd(p.x, p.y, p.r * (.7 + .3 * a), p.col, a * a * p.k);
+    else if (p.kind === 'text' || p.kind === 'num') drawWorldText(p, k, a);
+  }
+  c.globalAlpha = 1; sctx.globalAlpha = 1;
+}
+function drawWorldText(p, k, a) { // world text goes on the HUD canvas: unlit and full resolution, so it reads in a dark room
+  const c = hctx; c.save(); c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
+  if (p.kind === 'num') { // follows its target, above the head, a little to the side away from the blow
+    const tg = p.tg, x = Math.round(tg.x + p.side * (22 + 12 * k) - camX), y = Math.round(tg.y - p.top - LANE.num - p.ly * LANE.numStep - 18 * k - camY);
+    c.globalAlpha = clamp(a * 3, 0, 1); c.font = `700 ${p.size}px ${FONT}`; c.lineWidth = 6; c.strokeStyle = '#090b12'; c.strokeText(p.str, x, y); c.fillStyle = p.col; c.fillText(p.str, x, y); c.restore(); return; }
+  const x = Math.round(p.x - camX), y = Math.round(p.y - camY);
+  { c.globalAlpha = clamp(a * 1.6, 0, 1); c.font = `600 ${p.size}px ${FONT}`; c.fillStyle = '#0b1420'; c.fillText(p.str, x + 2, y + 2); c.fillStyle = p.col; c.fillText(p.str, x, y); }
+  c.restore();
+}
+// lights: the light map is quarter resolution and multiplies the scene (×2), so 128 grey = as drawn
+function lightAdd(x, y, r, col, a = 1) {
+  const X = (x - camX) / 4, Y = (y - camY) / 4, R = r / 4, g = lctx.createRadialGradient(X, Y, 0, X, Y, R);
+  g.addColorStop(0, col); g.addColorStop(.5, col.replace(/[\d.]+\)$/, m => (parseFloat(m) * .32).toFixed(3) + ')')); g.addColorStop(1, col.replace(/[\d.]+\)$/, '0)'));
+  lctx.globalAlpha = Math.min(1, a * .8 * (L && L.lightScale || 1)); lctx.fillStyle = g; lctx.fillRect(X - R, Y - R, R * 2, R * 2); lctx.globalAlpha = 1;
+}
+function glowDot(x, y, r, col, a = 1) { // emissive halo only: never lights the art, only blooms over it
+  const X = (x - camX) / 4, Y = (y - camY) / 4, R = r / 4, g = gctx.createRadialGradient(X, Y, 0, X, Y, R); g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)');
+  gctx.globalAlpha = a; gctx.fillStyle = g; gctx.fillRect(X - R, Y - R, R * 2, R * 2); gctx.globalAlpha = 1;
+}
+
+// ════════════════════════════════════════════════════════════════════════════
+// 10. the player
+// ════════════════════════════════════════════════════════════════════════════
+const pl = { x: 0, y: 0, vx: 0, vy: 0, hw: 20, h: 150, bw: 30, top: 160, dir: 1, cloth: [], ground: false, st: 'idle', t: 0, hp: 100, max: 100, hpLag: 1, sta: 100, staMax: 100, staDelay: 0, staFlash: 0,
+  inv: 0, wt: -9, fx: {}, coyote: 0, drop: 0, dead: false, hitSet: new Set(), fired: false, stride: 0, deathT: 0 };
+const ATK = { // windows in seconds from the start of the swing: a0..a1 is when the blade can hit
+  light1: { dur: .46, a0: .13, a1: .27, dmg: 22, poise: 34, reach: 165, cost: 15, lunge: 240 },
+  light2: { dur: .5, a0: .15, a1: .31, dmg: 26, poise: 38, reach: 175, cost: 15, lunge: 280 },
+  heavy: { dur: .98, a0: .42, a1: .6, dmg: 54, poise: 90, reach: 215, cost: 30, lunge: 200 },
+};
+const ghosts = [];
+function setSt(s) { pl.st = s; pl.t = 0; pl.hitSet.clear(); pl.fired = false; }
+function useSta(n) { if (pl.sta <= 0) { pl.staFlash = .5; return false; } pl.sta -= n; pl.staDelay = .7; return true; } // anything left buys one more action: generous at the margin
+function hurtPlayer(dmg, fromX, o = {}) {
+  if (pl.dead || pl.inv > 0) return false;
+  const front = Math.sign(fromX - pl.x) === pl.dir || fromX === pl.x;
+  if (pl.st === 'guard' && front && !o.unblockable) {
+    if (pl.t < .2 && o.src && o.melee) { // a guard raised in the last .2 s is a parry: the blow is turned and the attacker's stance breaks
+      setSt('parry'); SFX.parry(); hitstop = .12; shake = 10; flash = .1; SAVE.parries++; store();
+      const cx = pl.x + pl.dir * 70, cy = pl.y - pl.top * .58;
+      slashArc(pl.x + pl.dir * 20, pl.y - 74, pl.dir, 115, -1.35, 1.35, { life: .45, col: '#ffd98a', edge: '#ff9a3c', deep: '#7a3a10', th: .035 });
+      for (let i = 0; i < 12; i++) { const an = i / 12 * 6.283 + rnd(.2); P({ kind: 'streak', x: cx + Math.cos(an) * 70, y: cy + Math.sin(an) * 70, vx: Math.cos(an) * 500, vy: Math.sin(an) * 500, life: .22, col: i % 2 ? '#fff6dc' : '#ffd98a', drag: 6, len: .12, w: 6 }); }
+      for (let i = 0; i < 90; i++) { const an = rnd(6.283), v = rnd(300, 1500); P({ kind: 'streak', x: cx, y: cy, vx: Math.cos(an) * v, vy: Math.sin(an) * v - 250, g: 2200, life: rnd(.5, 1.4), col: i % 3 ? '#ffb347' : i % 2 ? '#ff7a1a' : '#ffe2a8', drag: 1.2, len: .03, w: 5 }); }
+      flare(cx, cy, 60, '#ffd98a', .22); sparks(cx, cy, 26, '#fff0b8', 900); lightP(cx, cy, 520, 'rgba(255,200,120,1)', .4, .75);
+      o.src.stagger(1.9); word(o.src, 'STANCE BROKEN', '#ffe9a8'); return 'parry';
+    }
+    pl.sta -= dmg * .9; pl.staDelay = 1; SFX.clang(); sparks(pl.x + pl.dir * 40, pl.y - 90, 12, '#ffe7a8', 600, pl.dir > 0 ? 3.14 : 0); pl.vx = -pl.dir * 260; shake = 6; hitstop = .05; // blocked: stamina pays instead of life
+    word(pl, 'BLOCKED', '#cfd8e2');
+    if (pl.sta <= 0) { pl.sta = 0; setSt('stagger'); pl.staDelay = 1.4; word(pl, 'GUARD BROKEN', '#ff9a8a', 34); }
+    return 'block';
+  }
+  pl.hp -= dmg; pl.inv = .55; pl.wt = clock; shake = 14; hitstop = .09; flash = .12; SFX.hurt();
+  sparks(pl.x, pl.y - 70, 10, '#ff9d8a', 500); dmgNum(pl, '-' + Math.round(dmg), fromX, '#ff8c7a');
+  pl.vx = Math.sign(pl.x - fromX || 1) * 420; pl.vy = -380;
+  if (pl.hp <= 0) die(); else { setSt(o.heavy ? 'stagger' : 'hit'); if (o.status) applyStatus(o.status); }
+  return 'hit';
+}
+const STATUS = { // what a landed blow can leave behind: a timer, an effect, a word, a colour, particles
+  burn:  { dur: 3.2, dps: 5, word: 'BURNING', col: '#ffb070', tint: '#ff7a2a' },     // 5 hp a second, never the last point
+  chill: { dur: 3.5, slow: .58, sta: 30, word: 'CHILLED', col: '#cfeeff', tint: '#9fd8ff' }, // ground speed ×.58 and 30 stamina on apply
+};
+function applyStatus(kind) {
+  const S = STATUS[kind], had = pl.fx[kind]; if (!S || pl.dead) return;
+  pl.fx[kind] = { t: S.dur, tick: had ? had.tick : 1 };   // re-applying refreshes the time; it never restarts or stacks the tick
+  if (!had) { word(pl, S.word, S.col, 34); ring(pl.x, pl.y - 70, 110, S.col, .3, 2); }
+  if (S.sta) { pl.sta -= S.sta; pl.staDelay = 1; }
+}
+function updStatus(dt) {
+  for (const k in pl.fx) { const S = STATUS[k], s = pl.fx[k];
+    if ((s.t -= dt) <= 0 || pl.dead) { delete pl.fx[k]; continue; }
+    if (S.dps && (s.tick -= dt) <= 0) { s.tick += 1; const d = Math.min(S.dps, pl.hp - 1); if (d > 0) { pl.hp -= d; dmgNum(pl, '-' + d, pl.x - pl.dir, '#ffa070'); } }
+    if (k === 'burn' && rand() < .45) P({ kind: 'fire', x: pl.x + rnd(-16, 16), y: pl.y - rnd(20, 100), vx: rnd(-20, 20), vy: -rnd(60, 130), life: rnd(.25, .45), size: rnd(5, 10) });
+    if (k === 'chill' && rand() < .25) P({ kind: 'mote', x: pl.x + rnd(-24, 24), y: pl.y - rnd(10, 110), vx: rnd(-20, 20), vy: rnd(10, 40), life: rnd(.5, .9), col: '#e6f6ff', wob: rnd(6) }); }
+}
+const packC = hex => { const v = parseInt(hex.slice(1), 16); return (0xff000000 | (v & 255) << 16 | (v >> 8 & 255) << 8 | v >> 16) >>> 0; };   // #rrggbb → the composite's packed colour
+function die() { pl.hp = 0; pl.dead = true; setSt('dead'); banner = null; pl.deathT = 0; SFX.thud(); shake = 20; SAVE.deaths++; store(); motes(pl.x, pl.y - 60, 50, '#9fd8ff', 40, 220); }
+function updPlayer(dt) {
+  const p = pl; p.t += dt; p.inv -= dt; p.drop -= dt; updStatus(dt); p.staFlash = Math.max(0, p.staFlash - dt);
+  p.hpLag = Math.max(p.hp / p.max, p.hpLag - dt * .35);   // the drained part of the bar lingers, then catches up
+  const mx = (keys.right ? 1 : 0) - (keys.left ? 1 : 0), busy = !['idle', 'run', 'air'].includes(p.st), fr = 9;
+  p.staDelay -= dt; if (p.staDelay <= 0 && p.st !== 'roll') p.sta = Math.min(p.staMax, p.sta + (p.st === 'guard' ? 18 : 52) * dt);
+  if (p.ground) p.coyote = .1; else p.coyote -= dt;
+  const A = ATK[p.st];
+  if (p.dead) { p.vx *= Math.exp(-6 * dt); p.deathT += dt; if (p.deathT > 3.2) respawn(); }
+  else if (!busy) {
+    if (mx) p.dir = mx;
+    const tv = mx * 330 * (p.fx.chill ? STATUS.chill.slow : 1), turn = mx && p.vx * mx < 0, rate = !p.ground ? 7 : turn ? 20 : mx ? 10 : 14; // weight: a beat to get going, a shorter one to stop, a hard plant to turn
+    if (turn && p.ground && Math.abs(p.vx) > 230 && !p.skid) { p.skid = 1; dust(p.x - mx * 14, p.y, 4, -mx * 140); } if (!turn) p.skid = 0;
+    p.vx = lerp(p.vx, tv, damp(rate, dt));
+    if (p.ground) { const ph0 = p.stride, ph = ph0 + Math.abs(p.vx) * dt / 200; p.stride = ph; if (mx && (ph0 * 2 | 0) !== (ph * 2 | 0)) { SFX.step(); if (Math.abs(p.vx) > 220) dust(p.x - p.dir * 10, p.y, 1); } if (!mx && Math.abs(p.vx) < 40) p.stride = 0; } // stride follows distance, so feet never skate
+    if (tap('jump') && p.coyote > 0) { if (keys.down) p.drop = .22; else { p.vy = -1350; SFX.step(); dust(p.x, p.y, 4); } p.coyote = 0; }
+    if (!keys.jump && p.vy < -400) p.vy = lerp(p.vy, -400, damp(12, dt)); // let go early, land early
+    p.st = p.ground ? (Math.abs(p.vx) > 40 ? 'run' : 'idle') : 'air';
+    if (p.ground) {
+      if (tap('roll') && useSta(22)) { setSt('roll'); p.dir = rollDir || mx || p.dir; rollDir = 0; SFX.roll(); dust(p.x, p.y, 6, -p.dir * 120); }
+      else if (tap('light') && useSta(15)) { setSt('light1'); SFX.swing(); }
+      else if (tap('heavy') && useSta(30)) { setSt('heavy'); SFX.heavy(); }
+      else if (keys.guard && p.sta > 0) setSt('guard');
+    } else if (tap('light') && useSta(15)) { setSt('light1'); SFX.swing(); }
+  } else if (p.st === 'roll') {
+    const k = p.t / .46; p.vx = p.dir * 780 * (1 - k * k * .6); if (p.t > .04 && p.t < .34) p.inv = Math.max(p.inv, .03); // i-frames in the middle of the roll, not at its ends
+    if (rand() < .5) dust(p.x - p.dir * 20, p.y, 1); if (frame % 2 === 0) ghosts.push({ f: drawFrame(), x: p.x, y: p.y, dir: p.dir, t: 0 });
+    if (p.t >= .46) setSt('idle');
+  } else if (A) {
+    if (p.st === 'heavy' && p.t < A.a0) { if (p.t <= dt * 1.5) ring(p.x, p.y, 110, '#bfe6ff', .35, 1, .2); // the heavy gathers: grit pulled in to the blade
+      const bx = p.x - p.dir * 20, by = p.y - 170; for (let i = 0; i < 2; i++) { const an = rnd(6.283), d = rnd(80, 170), T = rnd(.14, .26); P({ kind: 'px', x: bx + Math.cos(an) * d, y: by + Math.sin(an) * d, vx: -Math.cos(an) * d / T, vy: -Math.sin(an) * d / T, life: T, col: i ? '#e8e6de' : '#a8acb8', size: 2 }); } }
+    if (p.ground) p.vx = p.t < A.a1 ? p.dir * A.lunge * (p.t > A.a0 * .5 ? 1 : .2) : p.vx * Math.exp(-fr * dt);
+    if (p.t >= A.a0 && !p.fired) { p.fired = true; const hy = p.y - 70;
+      const sw = SWING[p.st], heavy = p.st === 'heavy';   // the wake follows the blade's real reach, not a guess
+      slashArc(p.x + p.dir * sw.x, p.y + sw.y, p.dir, sw.r, sw.a0, sw.a1, { life: heavy ? .26 : .18, th: heavy ? .12 : .09 });
+      if (heavy) { shake = Math.max(shake, 7);
+        if (p.ground) { const ix = p.x + p.dir * 150; groundBurst(ix, p.y, 150, p.dir); SFX.thud(); } } }
+    if (p.t >= A.a0 && p.t <= A.a1) attackHits(A);
+    if (p.t > A.a1 && p.st === 'light1' && tap('light', .26) && useSta(15)) { setSt('light2'); SFX.swing(); if (mx) p.dir = mx; }     // chain: a press in the last 260 ms is kept
+    else if (p.t > A.a1 + .04 && tap('roll') && useSta(22)) { setSt('roll'); p.dir = rollDir || mx || p.dir; rollDir = 0; SFX.roll(); } // recovery can be cancelled into a roll
+    else if (p.t >= A.dur) setSt('idle');
+  } else if (p.st === 'guard') {
+    p.vx = lerp(p.vx, mx * 135, damp(14, dt)); if (mx) p.dir = mx;
+    if (!keys.guard && p.t > .12) setSt('idle');
+    if (tap('roll') && useSta(22)) { setSt('roll'); p.dir = rollDir || p.dir; rollDir = 0; SFX.roll(); }
+    else if (tap('light') && useSta(15)) { setSt('light1'); SFX.swing(); }
+  } else if (p.st === 'parry') { p.vx *= Math.exp(-fr * dt); if (p.t > .3) setSt('idle'); if (p.t > .12 && tap('light', .3) && useSta(15)) { setSt('light1'); SFX.swing(); } }
+  else if (p.st === 'hit') { if (p.ground) p.vx *= Math.exp(-5 * dt); if (p.t > .32) setSt('idle'); }
+  else if (p.st === 'stagger') { p.vx *= Math.exp(-5 * dt); if (p.t > .8) setSt('idle'); }
+  const landed = moveBody(p, dt); if (landed && p.st !== 'roll') { dust(p.x, p.y, 5); SFX.step(); }
+}
+// bodies never interpenetrate. bw is a body's half-width as drawn (the torso and stance, wider than the hit box): the player is
+// pushed out of a foe's body box on whichever side its centre is (80 %, the foe gives 20 %) and a lunge into it stops there.
+// A roll slips through, which is how you get behind; the dead and the rising don't block. Runs after every body has moved.
+function separateBodies() {
+  if (pl.dead || pl.st === 'roll') return;
+  for (const e of foes) { if (e.dead || e.rise > 0 || Math.abs(pl.y - e.y) > 100) continue;
+    const dx = pl.x - e.x, gap = pl.bw + e.T.bw - Math.abs(dx); if (gap <= 0) continue;
+    const s = Math.sign(dx) || -e.dir; pl.x += s * gap * .8; e.x -= s * gap * .2; if (s * pl.vx < 0) pl.vx = 0; }
+  pl.x = clamp(pl.x, 40, L.w - 40);
+}
+function updCloth(dt) { // after everything has moved: each chain hangs from its point on the frame being shown
+  const f = drawFrame(); for (const c of pl.cloth) { const [x, y] = ptOf('knight', f, c.pt, pl.x, pl.y, pl.dir); clothStep(c, x, y, pl.dir, dt, L.floor); }
+  for (const e of foes) { if (e.rise > 0 || (e.dead && e.fade <= 0)) { for (const c of e.cloth) c.p = null; continue; }
+    const g = e.frame(); for (const c of e.cloth) { const [x, y] = ptOf(e.T.sheet, g, c.pt, e.x, e.y, e.dir); clothStep(c, x, y, e.dir, dt, L.floor); } }
+}
+function attackHits(A) {
+  const p = pl, x0 = p.dir > 0 ? p.x - 10 : p.x - A.reach, x1 = p.dir > 0 ? p.x + A.reach : p.x + 10;
+  for (const e of foes) {
+    if (e.dead || e.rise > 0 || p.hitSet.has(e)) continue;
+    if (e.x + e.hw > x0 && e.x - e.hw < x1 && e.y - e.h < p.y + 20 && e.y > p.y - 190) {
+      p.hitSet.add(e); const heavy = p.st === 'heavy';
+      e.hurt(A.dmg * rnd(.9, 1.1), A.poise, p.x, heavy);
+      hitstop = Math.max(hitstop, heavy ? .14 : .08); shake = Math.max(shake, heavy ? 14 : 7);   // the two numbers that sell a hit
+      const cx = e.x + p.dir * e.hw * .15, cy = e.y - e.h * .55;   // the star sits on the struck body and sparks fly away from the attacker, so the attacker stays readable
+      flare(cx, cy, heavy ? 54 : 38, '#cfeaff', .1); sparks(cx, cy, heavy ? 8 : 4, '#ffe2a8', 700, p.dir > 0 ? 0 : 3.14); chips(cx, cy, heavy ? 10 : 6, e.T.col, p.dir, e.y);
+      lightP(cx, cy, 280, 'rgba(255,214,170,1)', .14, .22); // transient lights stay small: they stack, and the ×2 light map clips to white
+      if (heavy) streaks(e.x, e.y - e.h * .5, 4, '#c8d4e6', 1000, -3.6, .5);
+    }
+  }
+}
+function respawn() { Object.assign(pl, { x: L.spawn.x, y: L.floor, vx: 0, vy: 0, hp: pl.max, hpLag: 1, sta: pl.staMax, dead: false, dir: 1, inv: 1, fx: {} }); for (const c of pl.cloth) c.p = null; setSt('idle'); banner = { t: 0, str: L.name, sub: '', life: 2.6 }; for (const e of foes) e.reset(); }
+function drawFrame() { // which knight frame the current state shows
+  const p = pl, F = (a, i) => frameOf('knight', a, i);
+  switch (p.st) {
+    case 'idle': return F('idle', time * 4 % 4);
+    case 'run': return F('run', p.stride * 8 % 8);
+    case 'air': return F('air', p.vy < -250 ? 0 : p.vy < 250 ? 1 : 2);
+    case 'roll': return F('roll', Math.min(5, p.t / .46 * 6));
+    case 'light1': return F('light1', Math.min(3, p.t < .1 ? 0 : p.t < .16 ? 1 : p.t < .3 ? 2 : 3));
+    case 'light2': return F('light2', p.t < .1 ? 0 : p.t < .18 ? 1 : p.t < .34 ? 2 : 3);
+    case 'heavy': { const t = p.t; return F('heavy', t < .16 ? 0 : t < .3 ? 1 : t < .42 ? 2 : t < .5 ? 3 : t < .7 ? 4 : 5); }
+    case 'dead': return F('dead', p.t < .5 ? 0 : 1);
+    default: return F(p.st, 0);
+  }
+}
+function drawPlayer() {
+  const p = pl, f = drawFrame();
+  const a = p.dead ? 1 : (p.inv > 0 && p.st !== 'roll' && (time * 30 | 0) % 2 ? .55 : 1);   // i-frames after a hit: flicker
+  for (const g of ghosts) sprSil('knight', RIM, g.f, g.x, g.y, g.dir, .3 * (1 - g.t / .22)); // after-images on the roll: flat cold silhouettes
+  if (p.ground) shadow(p.x, p.y, 84, 1);
+  const st = Object.keys(p.fx)[0], tint = st && !p.dead ? [packC(STATUS[st].tint), .2 + .08 * Math.sin(time * 12)] : null;
+  drawChar('knight', f, p.x, p.y, p.dir, { cloth: p.cloth, white: hitFlash(clock - p.wt), rim: torchRim(p.x, p.dir), tint, fade: a < 1 ? .6 : 1 }); // i-frame flicker: a dither, still whole pixels
+  if (!p.dead) { const [vx, vy] = ptOf('knight', f, 'visor', p.x, p.y, p.dir); glowDot(vx, vy, 22, 'rgba(140,220,255,.9)', .7); } // the visor glows
+  if (A_ACTIVE()) { const [tx, ty] = ptOf('knight', f, 'tip', p.x, p.y, p.dir); const sunk = hitstop > 0; lightAdd(tx, ty, sunk ? 140 : 240, 'rgba(110,190,255,.8)', sunk ? .18 : .35); glowDot(tx, ty, sunk ? 30 : 60, 'rgba(120,200,255,.9)', sunk ? .4 : .8); } // the blade lights the room as it cuts; buried in a body (hitstop) its halo shrinks so the struck sprite still reads
+}
+// the hit flash: two frames on the step clock, a warm gain of .6 then .28 (warmC). Never mixed toward white or lifted a tone:
+// a struck iron body stays iron, only warmer and a little brighter, on the step clock so hitstop can't stretch it into a white silhouette
+const hitFlash = since => since < 1.5 / 60 ? .6 : since < 2.5 / 60 ? .28 : 0;   // two frames on the step clock (not sim time, so hitstop can't stretch it)
+const A_ACTIVE = () => { const A = ATK[pl.st]; return A && pl.t > A.a0 * .5 && pl.t < A.a1 + .1; };
+function shadow(x, y, w, a = 1) { sctx.fillStyle = `rgba(4,8,16,${.42 * a})`; const X = Math.round(x), Y = snap(y); for (const [dy, k] of [[-PX, .72], [0, 1], [PX, .55]]) { const hw = snap(w * .5 * k); sctx.fillRect(X - hw, Y + dy, hw * 2, PX); } } // a stepped ellipse, so even the shadow is on the grid
+
+// ════════════════════════════════════════════════════════════════════════════
+// 11. the enemy: a state machine with a readable wind-up, a strike, a recovery and a stagger
+// ════════════════════════════════════════════════════════════════════════════
+// One entry per enemy type. Required: sheet (a strip with the animations idle, walk, recover, stagger and each attack's wind and hit,
+// and per-frame points 'eye', 'tip' and 'pivot' (the shoulder)), hp, poise, speed, hw (torso half-width), h (hitbox height), turn, range, spot,
+// bw (body half-width as drawn: no one may stand inside it), col (the colour of its chips), combo (most swings in a row), atks.
+// The sheet also needs fallF / fallB (dying, struck from behind / in front) and a cloth entry in CLOTH if it wears any.
+// The text lanes start at the sheet's measured top ink (META[sheet].top).
+// An attack: wind and hit (animation names), tw / th / tr, reach, dmg, lunge. Optional: w (pick weight, default 1), heavy,
+// arc (false: no wake; [a0, a1]: override the measured angles), arcY / arcR (override where the wake sits; by default swingOf measures it
+// from the frames' 'pivot' and 'tip' points), status ('burn' | 'chill', applied only if the blow lands on the body).
+const ET = {
+  sentinel: { sheet: 'sentinel', hp: 180, poise: 80, speed: 96, hw: 40, bw: 62, h: 195, turn: .7, range: 210, spot: 820, col: '#d29a52', combo: 2,
+    atks: [ // tw: wind-up (the tell), th: strike, tr: recovery (the opening). Slower tell, heavier blow
+      { wind: 'windSweep', hit: 'strikeSweep', tw: .72, th: .22, tr: .66, reach: 230, dmg: 18, lunge: 300, w: .6 },
+      { wind: 'windCleave', hit: 'strikeCleave', tw: 1.0, th: .24, tr: .9, reach: 190, dmg: 28, lunge: 120, w: .4, heavy: true }] },
+};
+const pickAtk = T => { let r = rand() * T.atks.reduce((s, a) => s + (a.w ?? 1), 0); for (const a of T.atks) if ((r -= a.w ?? 1) <= 0) return a; return T.atks[0]; }; // weighted; one attack is fine
+let token = null; // the attack token: only one foe winds up, strikes or recovers at a time, so a crowd takes turns instead of syncing
+function holdsToken(e) { if (token && (token.dead || !['wind', 'strike', 'recover'].includes(token.st))) token = null; if (token && token !== e) return false; token = e; return true; }
+function separateFoes() { // foes keep a little apart instead of stacking into one sprite
+  for (let i = 0; i < foes.length; i++) for (let j = i + 1; j < foes.length; j++) { const a = foes[i], b = foes[j];
+    if (a.dead || b.dead || a.rise > 0 || b.rise > 0 || Math.abs(a.y - b.y) > 100) continue;
+    const dx = b.x - a.x, gap = a.hw + b.hw + 12 - Math.abs(dx); if (gap > 0) { const s = Math.sign(dx) || 1; a.x -= s * gap / 2; b.x += s * gap / 2; } } }
+class Enemy {
+  constructor(type, o) { this.T = ET[type]; this.type = type; this.o = o; this.reset(); }
+  reset() { const o = this.o; Object.assign(this, { x: o.x, y: L.floor, x0: o.x0, x1: o.x1, vx: 0, vy: 0, kb: 0, fallF: false, cloth: clothsFor(this.T.sheet), dir: -1, ground: true, st: 'idle', t: 0, wt: -9, dead: false, fade: 1, cd: rnd(.6, 1.2),
+    hp: this.T.hp, max: this.T.hp, poise: this.T.poise, atk: null, did: false, glint: false, alert: 0, walkT: 0, turnT: 0, chain: 0, rise: 0, respawnT: 0, seen: false }); }
+  get hw() { return this.T.hw; } get h() { return this.T.h; } get top() { return META[this.T.sheet].top; }
+  stagger(d) { if (this.dead) return; this.st = 'stagger'; this.t = 0; this.stT = d; this.poise = this.T.poise; this.atk = null; this.chain = 9; this.popped = false; }
+  hurt(dmg, poise, fromX, heavy) {
+    const front = Math.sign(fromX - this.x) === this.dir, back = !front && this.st !== 'stagger', crit = this.st === 'stagger' || back;
+    // text has lanes above the sprite's top ink so nothing stacks: hp bar top+18, words top+64, the big pop top+190, numbers at the wound
+    if (!(this.alert > 0)) { dmg *= 1.5; word(this, 'UNAWARE', '#bfe6ff'); } this.alert = 5;
+    if (this.st === 'stagger') { dmg *= 1.6; if (!this.popped) { this.popped = true; critPop(this, 'RIPOSTE', 1.6); } } // one pop per opening, the rest are ✦ numbers
+    else if (back) { dmg *= 2.2; poise = 999; critPop(this, 'BACKSTAB', 2.2); }
+    this.hp -= dmg; this.wt = clock; this.poise -= poise; SFX.hit();
+    dmgNum(this, Math.round(dmg), fromX, crit ? '#ffe08a' : '#eef6ff', crit);
+    this.kb = Math.sign(this.x - fromX) * (heavy ? 520 : 280);   // knockback: its own impulse, so no state's own movement can cancel it; a chain drives the foe back
+    if (this.hp <= 0) { this.kill(fromX); return true; }
+    if (this.poise <= 0 && !crit) { this.stagger(1.2); word(this, 'STAGGERED', '#ffe9a8'); }
+    else if (this.st === 'idle' || this.st === 'chase') this.cd = Math.max(this.cd, .25);
+    return true;
+  }
+  kill(fromX) { // the dying body is thrown away from the blow and falls that way: on its face if struck from behind, on its back if from the front
+    const away = Math.sign(this.x - fromX) || -this.dir; this.kb = away * 640; this.fallF = away === this.dir;
+    this.dead = true; this.st = 'dead'; this.t = 0; this.respawnT = 3.4; this.landed = false; SFX.kill(); SAVE.kills++; store();
+    hitstop = Math.max(hitstop, .12); shake = Math.max(shake, 12); flash = Math.max(flash, .12); slowmo = Math.max(slowmo, .35);
+    for (let i = 0; i < 46; i++) P({ kind: 'mote', x: this.x + rnd(-this.hw * 1.6, this.hw * 1.6), y: this.y - rnd(this.h), vx: rnd(-60, 60), vy: -rnd(60, 260), life: rnd(.7, 1.6), col: i % 3 ? '#bfe6ff' : this.T.col, size: rand() < .3 ? 2 : 1, wob: rnd(6.28), home: i % 2 ? pl : null });
+    ring(this.x, this.y - this.h * .5, 160, '#bfe6ff', .5, 2);
+  }
+  upd(dt) {
+    const T = this.T; this.t += dt;
+    this.knock(dt);
+    if (this.dead) { this.vx = 0; moveBody(this, dt);
+      if (!this.landed && this.t > .26) { this.landed = true; dust(this.x + this.kb * .05, this.y, 10, this.kb * .2); shake = Math.max(shake, 6); SFX.thud(); }   // the body hits the floor
+      this.fade = clamp(1 - (this.t - 1.2) / .7, 0, 1);                       // it lies still, then dissolves (dithered, whole pixels)
+      if (this.t > 1.2 && this.fade > 0 && rand() < .5) P({ kind: 'mote', x: this.x + rnd(-60, 60), y: this.y - rnd(10, 60), vx: rnd(-20, 20), vy: -rnd(40, 120), life: rnd(.6, 1.2), col: rand() < .5 ? '#bfe6ff' : this.T.col, wob: rnd(6) }); if ((this.respawnT -= dt) <= 0) { this.reset(); this.rise = this.rise0 = .9; this.dir = pl.x < this.x ? -1 : 1; this.alert = 4; shake = Math.max(shake, 7); crack(this.x, this.y, 30); dust(this.x, this.y, 14); SFX.thud(); } return; }
+    if (this.rise > 0) { this.rise -= dt; if (rand() < .5) P({ kind: 'px', x: this.x + rnd(-this.hw, this.hw), y: this.y, vx: rnd(-160, 160), vy: -rnd(200, 520), g: 2200, life: rnd(.4, .8), col: rand() < .5 ? '#6a6f7c' : '#3c404c', size: 1 + (rnd(2) | 0), fy: this.y }); return; } // it climbs out of the floor
+    const dx = pl.x - this.x, ad = Math.abs(dx), dy = Math.abs(pl.y - this.y);
+    const spot = !pl.dead && ad < T.spot && dy < 260;
+    if (spot) { if (!(this.alert > 0) && time > (this.bangT || 0)) { this.bangT = time + 3; text(this.x, this.y - this.top - 58, '!', '#ff8c7a', 34); SFX.grunt(); } this.alert = 3.5; }
+    else if (this.alert > 0) { this.alert -= dt; if (this.alert <= 0) text(this.x, this.y - this.top - 58, '?', '#cfd8e2', 30); }
+    const see = spot || (!pl.dead && this.alert > 0 && ad < 1000); this.cd -= dt;
+    if (this.st === 'idle' || this.st === 'chase') {
+      if (see) {
+        this.st = 'chase'; const face = Math.sign(dx) || this.dir, behind = face !== this.dir;
+        if (behind) { this.turnT += dt; if (this.turnT >= T.turn) { this.dir = face; this.turnT = 0; this.cd = Math.max(this.cd, .25); } } else this.turnT = 0; // turning takes time: get behind it
+        let v = behind ? 0 : (ad > T.range * .8 ? 1 : 0) * this.dir * T.speed; const ahead = this.x + Math.sign(v) * (this.hw + 16);
+        if (v && (!groundAt(ahead, this.y) || ahead < this.x0 || ahead > this.x1)) v = 0;   // never walks off a ledge or out of its post
+        this.vx = lerp(this.vx, v, damp(10, dt)); if (v) this.walkT += dt * 5.5;
+        if (this.cd <= 0 && this.ground && !behind && ad < T.range && dy < 120 && holdsToken(this)) { this.atk = pickAtk(T); this.st = 'wind'; this.t = 0; this.did = false; this.glint = false; this.chain = 0; this.wk = 1; }
+      } else { this.st = 'idle'; this.vx *= Math.exp(-8 * dt); this.lookT = (this.lookT ?? rnd(2, 5)) - dt; if (this.lookT <= 0) { this.dir = -this.dir; this.lookT = rnd(2.6, 5.2); } }
+    } else if (this.st === 'wind') {                    // the tell: weapon drawn back, held, a glint at 60 % so the eye knows when
+      this.vx *= Math.exp(-10 * dt); const a = this.atk, tw = a.tw * this.wk;
+      if (this.t > tw * .6 && !this.glint) { this.glint = true; const f = this.frame(), [gx, gy] = ptOf(T.sheet, f, 'tip', this.x, this.y, this.dir); flare(gx, gy, 46, '#ffe2a8', .16); sparks(gx, gy, 4, '#fff', 260); SFX.tell(); }
+      if (this.t >= tw) { this.st = 'strike'; this.t = 0; this.did = false; this.vx = this.dir * a.lunge; SFX.heavy(); dust(this.x - this.dir * 20, this.y, 4, -this.dir * 120);
+        const sw = a.sw ??= swingOf(T.sheet, frameOf(T.sheet, a.wind, 99), Array.from({ length: ANIM[T.sheet][a.hit][1] }, (_, i) => frameOf(T.sheet, a.hit, i)), frameOf(T.sheet, 'recover', 0));
+        if (a.arc !== false) slashArc(this.x + this.dir * sw.x, this.y + (a.arcY ?? sw.y), this.dir, a.arcR ?? sw.r, ...(Array.isArray(a.arc) ? a.arc : [sw.a0, sw.a1]), { life: .24, col: '#ffd0a0', edge: '#e0521a', deep: '#5a1a08', hot: '#fff4dc', th: a.heavy ? .14 : .1 }); }
+    } else if (this.st === 'strike') {
+      const a = this.atk; this.vx *= Math.exp(-6 * dt);
+      if (!this.did && Math.abs(pl.x - (this.x + this.dir * a.reach * .5)) < a.reach * .5 + pl.hw && Math.abs(pl.y - this.y) < 130) { this.did = true; hurtPlayer(a.dmg, this.x, { src: this, melee: true, heavy: a.heavy, status: a.status }); }
+      if (a.heavy && !this.thud && this.t > .1 && this.st === 'strike') { this.thud = true; const gx = this.x + this.dir * a.reach * .78; shake = Math.max(shake, 6); crack(gx, this.y, 40); dust(gx, this.y, 6, this.dir * 80); SFX.thud(); }
+      if (this.t >= a.th && this.st === 'strike') { this.st = 'recover'; this.t = 0; this.thud = false; this.again = this.chain < T.combo - 1 && rand() < .35; }
+    } else if (this.st === 'recover') {                 // the opening: punish here
+      this.vx *= Math.exp(-8 * dt);
+      if (this.again && ad < T.range * 1.5 && this.t >= this.atk.tr * .3) { this.again = false; this.chain++; this.dir = Math.sign(dx) || this.dir; this.atk = T.atks[0]; this.wk = .7; this.st = 'wind'; this.t = 0; this.did = false; this.glint = false; } // sometimes a second, quicker swing
+      else if (this.t >= this.atk.tr) { this.st = 'chase'; this.cd = rnd(.5, 1.3); }
+    } else if (this.st === 'stagger') {
+      this.vx *= Math.exp(-6 * dt); if (rand() < .3) P({ kind: 'mote', x: this.x + rnd(-30, 30), y: this.y - this.h, vy: -40, life: .4, col: '#ffe9a8', wob: 0 });
+      if (this.t >= this.stT) { this.st = 'chase'; this.cd = .5; }
+    }
+    moveBody(this, dt);
+  }
+  knock(dt) { // knockback slides the body over the floor, but never off a ledge or out of the level
+    if (!this.kb) return; const nx = this.x + this.kb * dt; if (!this.ground || groundAt(nx, this.y)) this.x = clamp(nx, 40, L.w - 40);
+    this.kb *= Math.exp(-9 * dt); if (Math.abs(this.kb) < 4) this.kb = 0; }
+  frame() { const F = (n, i) => frameOf(this.T.sheet, n, i), a = this.atk;
+    if (this.dead) return F(this.fallF ? 'fallF' : 'fallB', this.t < .1 ? 0 : this.t < .26 ? 1 : 2);
+    if (this.st === 'chase' && Math.abs(this.vx) > 20) return F('walk', this.walkT % 4);
+    if (this.st === 'wind') { const n = ANIM[this.T.sheet][a.wind][1]; return F(a.wind, n > 1 ? this.t / (a.tw * this.wk * .45) * (n - 1) : 0); } // wind frames play over the first 45 %, then hold
+    if (this.st === 'strike' || (this.st === 'recover' && this.t < .18)) return F(a.hit, 0);
+    if (this.st === 'recover') return F('recover', 0);
+    if (this.st === 'stagger') return F('stagger', 0);
+    return F('idle', time * 1.6 % 2); }
+  draw() {
+    const f = this.frame(), T = this.T;
+    const sh = this.st === 'stagger' ? Math.round(Math.sin(this.t * 40) * 3) : this.st === 'wind' && this.t > this.atk.tw * this.wk * .6 ? Math.round(Math.sin(this.t * 90)) * PX * .34 : 0; // a held wind-up trembles
+    if (this.rise > 0) { const rk = this.rise / this.rise0; sctx.save(); sctx.beginPath(); sctx.rect(this.x - 300, this.y - 600, 600, 600 + SINK); sctx.clip(); drawChar(T.sheet, frameOf(T.sheet, 'stagger', 0), this.x + Math.sin(this.rise * 40) * 2, this.y + rk * rk * this.h, this.dir, { white: .3 * rk }); sctx.restore(); return; } // climbing out of the floor: clipped at the floor line
+    if (this.dead && this.fade <= 0) return;
+    shadow(this.x, this.y, this.dead ? T.bw * 3.4 : T.bw * 2.4, this.fade);
+    drawChar(T.sheet, f, this.x + sh, this.y, this.dir, { cloth: this.cloth, white: hitFlash(clock - this.wt), rim: torchRim(this.x, this.dir), fade: this.fade });
+    if (!this.dead) { const [ex, ey] = ptOf(T.sheet, f, 'eye', this.x + sh, this.y, this.dir), hot = this.st === 'wind'; glowDot(ex, ey, hot ? 46 : 14, 'rgba(255,170,70,.95)', hot ? .95 : .5); lightAdd(ex, ey, hot ? 260 : 120, 'rgba(255,150,70,.7)', hot ? .7 : .25); }
+  }
+}
+let foes = [];
+
+// ════════════════════════════════════════════════════════════════════════════
+// 12. the room: baked pixel layers drawn ×3 with nearest neighbour; braziers that light it
+//     (a living backdrop — rain, vines, fog, reflections — is the animated-pixel-backgrounds skill)
+// ════════════════════════════════════════════════════════════════════════════
+const BG = {};
+function rampPick(ramp, v) { return ramp[clamp(Math.floor(v * ramp.length), 0, ramp.length - 1)]; }
+function hash(x, y) { let h = Math.imul(x | 0, 374761393) + Math.imul(y | 0, 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }
+function bakeRoom() {
+  const AH = L.floor / PX | 0, AW = Math.ceil(L.w / PX);
+  // far: tall moonlit windows, seen through the arcade (parallax .22)
+  { const w = Math.ceil(((L.w - W) * .22 + W) / PX) + 4, [c, g] = mk(w, AH), grd = g.createLinearGradient(0, 0, 0, AH);
+    grd.addColorStop(0, '#0a0f1f'); grd.addColorStop(.6, '#121a31'); grd.addColorStop(1, '#161f38'); g.fillStyle = grd; g.fillRect(0, 0, w, AH);
+    for (let x0 = 14; x0 < w; x0 += 58) { const ww = 20, top = 46, bot = 196, r = ww / 2;
+      for (let y = top - r; y < bot; y++) for (let x = 0; x < ww; x++) { const dy = y - top, dx = x - r + .5; if (dy < 0 && dx * dx + dy * dy > r * r) continue; const u = (y - (top - r)) / (bot - top + r);
+        let col = rampPick(['#3e5a90', '#33497a', '#283c66', '#203152'], u); if (x === r - 1 || x === r || (y - top) % 26 === 0 && y > top) col = '#0c1426'; if (x === 0 || x === ww - 1) col = '#1a2440'; if (hash(x0 + x, y >> 3) > .93 && x !== r) col = '#5a78b0'; g.fillStyle = col; g.fillRect(x0 + x, y, 1, 1); }
+      g.fillStyle = '#0d1428'; g.fillRect(x0 - 3, bot, ww + 6, 4); }
+    BG.far = c; }
+  // mid: the arcade, dark stone in silhouette (parallax .5)
+  { const w = Math.ceil(((L.w - W) * .5 + W) / PX) + 4, [c, g] = mk(w, AH), pitch = 96, pw = 18, top = 70;
+    g.fillStyle = '#0b101d'; g.fillRect(0, 0, w, top);
+    for (let x0 = -pw; x0 < w + pitch; x0 += pitch) { const ax = x0 + pw, span = pitch - pw, r = span / 2;
+      for (let y = top; y < top + r; y++) for (let x = 0; x < span; x++) { const dx = x - r + .5, dy = top + r - y; if (dx * dx + dy * dy > r * r) { g.fillStyle = dx * dx + dy * dy < (r + 2) * (r + 2) ? '#172038' : '#0b101d'; g.fillRect(ax + x, y, 1, 1); } }
+      for (let y = top - 6; y < AH; y++) for (let x = 0; x < pw; x++) { const u = x / pw; g.fillStyle = u < .15 ? '#1d2840' : u < .6 ? '#121a2e' : '#0d1322'; if ((y + (x0 / pitch | 0) * 3) % 14 === 0) g.fillStyle = '#090d18'; g.fillRect(x0 + x, y, 1, 1); }
+      g.fillStyle = '#1f2a44'; g.fillRect(x0 - 2, top - 8, pw + 4, 3); g.fillStyle = '#0a0e1a'; g.fillRect(x0 - 2, top - 5, pw + 4, 2); }
+    const fade = g.createLinearGradient(0, AH * .55, 0, AH); fade.addColorStop(0, 'rgba(6,9,18,0)'); fade.addColorStop(1, 'rgba(6,9,18,.85)'); g.fillStyle = fade; g.fillRect(0, 0, w, AH);
+    BG.mid = c; }
+  // near: the hall's own back wall with arched openings, at the speed of play
+  { const [c, g] = mk(AW, AH), pitch = 200, open = 128, top = 56;
+    for (let y = 0; y < AH; y++) for (let x = 0; x < AW; x++) {
+      const px0 = ((x % pitch) + pitch) % pitch, inOpen = px0 > (pitch - open) / 2 && px0 < (pitch + open) / 2, ox = px0 - pitch / 2, r = open / 2;
+      if (inOpen && (y > top + r || ox * ox + (y - top - r) * (y - top - r) < r * r)) continue;   // the opening: transparent, the arcade shows through
+      const row = y >> 3, bx = (x + (row % 2) * 8) >> 4, v = hash(bx, row), mort = y % 8 === 7 || (x + (row % 2) * 8) % 16 === 15;
+      let col = mort ? '#0c111c' : v < .25 ? '#1a2134' : v < .7 ? '#1d253a' : v < .92 ? '#212a42' : '#262f4a';
+      const edge = inOpen ? 0 : Math.abs(ox) - r; if (!mort && edge >= 0 && edge < 3 && y > top - 2) col = edge < 1 ? '#323d5c' : '#28314c'; // a lit lip round each opening
+      const pil = Math.abs(((x + pitch / 2) % pitch) - pitch / 2) < 3 && !inOpen; if (pil) col = '#141a2a';
+      g.fillStyle = col; g.fillRect(x, y, 1, 1); }
+    for (let x0 = pitch / 2; x0 < AW; x0 += pitch * 2) { // banners on every other pier
+      for (let y = 30; y < 92; y++) for (let x = -7; x <= 7; x++) { const bot = 92 - Math.abs(x) * 1.6; if (y > bot) continue; g.fillStyle = Math.abs(x) === 7 || y === 30 ? '#a8823c' : x < -3 ? '#4c1420' : x < 2 ? '#64192a' : '#56162a'; if (y === 34 && Math.abs(x) < 6) g.fillStyle = '#a8823c'; g.fillRect(x0 + x, y, 1, 1); }
+      g.fillStyle = '#6a5228'; g.fillRect(x0 - 10, 28, 21, 2); }
+    BG.wall = c; }
+  // floor: a lit lip, then courses of flagstones going dark
+  { const fh = Math.ceil((H - L.floor) / PX) + 2, [c, g] = mk(AW, fh);
+    for (let y = 0; y < fh; y++) for (let x = 0; x < AW; x++) {
+      let col; if (y === 0) col = '#6a7a9c'; else if (y === 1) col = '#45526e'; else { const row = (y - 2) / 9 | 0, off = row * 11, bx = Math.floor((x + off) / 26), v = hash(bx, row + 50), mort = (y - 2) % 9 === 8 || (x + off) % 26 === 25;
+        const k = 1 - Math.min(1, y / fh) * .7; col = mort ? '#0b0f18' : `rgb(${(26 + v * 10) * k | 0},${(32 + v * 12) * k | 0},${(48 + v * 14) * k | 0})`; if (!mort && (y - 2) % 9 === 0) col = `rgb(${46 * k | 0},${55 * k | 0},${76 * k | 0})`; }
+      g.fillStyle = col; g.fillRect(x, y, 1, 1); }
+    BG.floor = c; }
+  // ledges and braziers
+  BG.ledge = (() => { const [c, g] = mk(112, 9); for (let y = 0; y < 9; y++) for (let x = 0; x < 112; x++) { let col = y === 0 ? '#7484a6' : y === 1 ? '#4a5878' : y < 6 ? (x % 28 === 27 ? '#0c111c' : hash(x / 28 | 0, y) > .5 ? '#283250' : '#232c46') : y === 6 ? '#151b2c' : (x % 28 > 10 && x % 28 < 18 ? '#1a2134' : null); if (!col) continue; g.fillStyle = col; g.fillRect(x, y, 1, 1); } return c; })();
+  BG.brazier = (() => { const [c, g] = mk(18, 26), I = ['#0c0e14', '#22262f', '#3c4250', '#5e6676'];
+    for (let y = 0; y < 6; y++) { const bw = [18, 16, 14, 12, 10, 6][y], x0 = (18 - bw) >> 1; for (let x = 0; x < bw; x++) { const u = x / (bw - 1); g.fillStyle = y === 0 ? (x % 3 === 1 ? '#ffb347' : '#c2481c') : I[u < .1 || u > .9 ? 0 : y === 1 ? 3 : u < .5 ? 2 : 1]; g.fillRect(x0 + x, y, 1, 1); } }
+    g.fillStyle = I[2]; g.fillRect(8, 6, 2, 16); for (let j = 0; j < 5; j++) { g.fillStyle = I[1]; g.fillRect(7 - j, 21 + j, 2, 1); g.fillStyle = I[2]; g.fillRect(9 + j, 21 + j, 2, 1); } g.fillStyle = I[3]; g.fillRect(6, 12, 6, 2); return c; })();
+}
+function drawRoom() {
+  const c = sctx, AH = L.floor;
+  c.drawImage(BG.far, -Math.round(camX * .22 / PX) * PX - PX * 2, 0 - camY, BG.far.width * PX, AH);
+  c.drawImage(BG.mid, -Math.round(camX * .5 / PX) * PX - PX * 2, 0 - camY, BG.mid.width * PX, AH);
+  c.drawImage(BG.wall, -camX, -camY, BG.wall.width * PX, BG.wall.height * PX);
+  c.drawImage(BG.floor, -camX, L.floor - camY, BG.floor.width * PX, BG.floor.height * PX);
+  for (const b of L.solids) if (b.ow) for (let x = 0; x < b.w; x += 112 * PX) { const w = Math.min(112, Math.ceil((b.w - x) / PX)); c.drawImage(BG.ledge, 0, 0, w, 9, b.x + x - camX, b.y - camY, w * PX, 27); } // tiles to any width
+  for (const bx of L.braziers) { c.drawImage(BG.brazier, bx - 27 - camX, L.floor - 78 - camY, 54, 78); }
+}
+function updRoom(dt) { for (const bx of L.braziers) { if (rand() < dt * 34) P({ kind: 'fire', x: bx + rnd(-14, 14), y: L.floor - 80, vx: rnd(-14, 14), vy: -rnd(70, 150), life: rnd(.35, .7), size: rnd(10, 20) }); if (rand() < dt * 4) P({ kind: 'mote', x: bx + rnd(-10, 10), y: L.floor - 100, vx: rnd(-20, 20), vy: -rnd(60, 160), life: rnd(1, 2.2), col: rand() < .5 ? '#ffb347' : '#ffd890', wob: rnd(6) }); } }
+function lightRoom() { for (const bx of L.braziers) { const fl = .85 + .1 * Math.sin(time * 9 + bx) + .06 * Math.sin(time * 23 + bx * .3); lightAdd(bx, L.floor - 110, 620 * fl, 'rgba(255,150,70,.95)', fl); glowDot(bx, L.floor - 96, 110 * fl, 'rgba(255,140,60,.75)', .8); } }
+
+// ════════════════════════════════════════════════════════════════════════════
+// 13. camera: look ahead, frame the fight, ease with damp(), a little hand-held sway
+// ════════════════════════════════════════════════════════════════════════════
+const cam = { x: 0 };
+function updCam(dt) {
+  let tx = pl.x - 900 + pl.dir * 110;                                                   // a little more room ahead than behind
+  const e = foes.find(f => !f.dead && f.alert > 0 && Math.abs(f.x - pl.x) < 900); if (e) tx = lerp(tx, (pl.x + e.x) / 2 - W / 2, .45); // a fight in view: frame both
+  cam.x = lerp(cam.x, clamp(tx, 0, L.w - W), damp(5, dt));
+}
+
+// ════════════════════════════════════════════════════════════════════════════
+// 14. HUD and menus: their own canvas, unlit, drawn last
+// ════════════════════════════════════════════════════════════════════════════
+let banner = null, menu = null, menuI = 0, DEBUG = Q.has('debug');
+function rail(x, y, w, h, v, lag, col, hi) {
+  const c = hctx; c.fillStyle = 'rgba(4,6,12,.78)'; c.fillRect(x - 6, y - 6, w + 12, h + 12); c.fillStyle = '#2e3650'; c.fillRect(x - 3, y - 3, w + 6, 3); c.fillRect(x - 3, y + h, w + 6, 3); c.fillRect(x - 3, y, 3, h); c.fillRect(x + w, y, 3, h);
+  c.fillStyle = '#0d1019'; c.fillRect(x, y, w, h);
+  if (lag > v) { c.fillStyle = '#ead9a2'; c.fillRect(x, y, Math.round(w * clamp(lag, 0, 1)), h); }  // what was just lost, lingering
+  const fw = Math.round(w * clamp(v, 0, 1)); c.fillStyle = col; c.fillRect(x, y, fw, h); c.fillStyle = hi; c.fillRect(x, y, fw, Math.max(3, h * .3 | 0));
+}
+function drawHUD() {
+  const c = hctx, p = pl; c.textBaseline = 'middle';
+  // low life: the edges close in red on a double heartbeat
+  const low = clamp((.34 - p.hp / p.max) / .2, 0, 1) * (p.dead ? 0 : 1);
+  if (low > 0) { const ph = (time * 1.3) % 1, beat = Math.max(Math.exp(-((ph - .08) ** 2) / .0022), .65 * Math.exp(-((ph - .3) ** 2) / .004)), g = c.createRadialGradient(W / 2, H / 2, H * (.34 - .05 * beat), W / 2, H / 2, W * .62);
+    g.addColorStop(0, 'rgba(120,6,10,0)'); g.addColorStop(.55, `rgba(120,6,10,${low * (.2 + .2 * beat)})`); g.addColorStop(1, `rgba(90,0,6,${low * (.6 + .35 * beat)})`); c.fillStyle = g; c.fillRect(0, 0, W, H); }
+  rail(54, 48, 420, 15, p.hp / p.max, p.hpLag, '#a3262e', '#e2666a');
+  rail(54, 81, 300, 9, p.sta / p.staMax, 0, p.staFlash > 0 && (time * 12 | 0) % 2 ? '#c84a3a' : '#3e8f3a', '#8fd86a');
+  for (const e of foes) if (!e.dead && e.rise <= 0 && (e.hp < e.max || e.alert > 0)) { const w = 96, x = Math.round(e.x - camX - w / 2), y = Math.round(e.y - camY - e.top - 18);
+    c.fillStyle = 'rgba(8,12,22,.8)'; c.fillRect(x - 3, y - 3, w + 6, 15); c.fillStyle = '#4a1216'; c.fillRect(x, y, w, 6); c.fillStyle = '#d9483a'; c.fillRect(x, y, Math.round(w * e.hp / e.max), 6);
+    c.fillStyle = '#e8d6a0'; c.fillRect(x, y + 8, Math.round(w * clamp(e.poise / e.T.poise, 0, 1)), 2); }   // the thin line: poise left before it staggers
+  if (banner) { const k = banner.t / banner.life, a = clamp(Math.min(banner.t * 1.5, (banner.life - banner.t) * 1.2), 0, 1);
+    if (k < 1) { const y = 380, g = c.createLinearGradient(0, 0, W, 0); g.addColorStop(0, 'rgba(4,8,16,0)'); g.addColorStop(.5, 'rgba(4,8,16,1)'); g.addColorStop(1, 'rgba(4,8,16,0)');
+      c.globalAlpha = a * .55; c.fillStyle = g; c.fillRect(0, y - 70, W, 130); c.globalAlpha = a; c.textAlign = 'center'; c.font = `500 64px ${FONT}`; c.fillStyle = '#efe6c6';
+      c.save(); c.translate(W / 2, y); c.scale(1 + banner.t * .012, 1); c.fillText(banner.str.split('').join(' '), 0, 0); c.restore(); c.fillStyle = '#efe6c6'; c.fillRect(W / 2 - 240 * a, y - 50, 480 * a, 2); c.globalAlpha = 1; } }
+  if (p.dead) { const a = clamp((p.deathT - .8) / 1.2, 0, 1); c.globalAlpha = a * .7; c.fillStyle = '#04070d'; c.fillRect(0, 450, W, 170); c.globalAlpha = a; c.textAlign = 'center'; c.font = `500 76px ${FONT}`; c.fillStyle = '#b8342e'; c.fillText('Y O U   F E L L', W / 2, 536); c.globalAlpha = 1; }
+  if (pop) { const k = pop.t / pop.life, s = 1 + .7 * Math.pow(1 - clamp(pop.t / .16, 0, 1), 2), x = Math.round(pop.x - camX), y = Math.round(pop.y - 26 * k - camY);
+    c.save(); c.translate(x, y); c.scale(s, s); c.globalAlpha = clamp((1 - k) * 2.2, 0, 1); c.textAlign = 'center'; c.lineJoin = 'round';
+    c.font = `700 50px ${FONT}`; c.lineWidth = 8; c.strokeStyle = '#1a0d06'; c.strokeText(pop.str, 0, 0); c.fillStyle = '#7a4a14'; c.fillText(pop.str, 0, 3); c.fillStyle = '#ffdc7a'; c.fillText(pop.str, 0, 0);
+    c.font = `700 19px ${FONT}`; c.lineWidth = 5; c.strokeText(pop.sub, 0, 38); c.fillStyle = '#fff3d0'; c.fillText(pop.sub, 0, 38); c.restore(); }
+  if (menu === 'pause') drawPause();
+  if (DEBUG) drawDebug();
+}
+const PROWS = [['Resume'], ['Screen shake', 'shake', ['Off', 'Half', 'Full']], ['Sound', 'sound', ['Off', 'On']], ['Restart']];
+function updMenu() {
+  if (tap('esc')) { menu = null; SFX.ui(); return; }
+  if (tap('jump')) { menuI = (menuI + PROWS.length - 1) % PROWS.length; SFX.ui(); } if (tap('down')) { menuI = (menuI + 1) % PROWS.length; SFX.ui(); }
+  const row = PROWS[menuI], step = d => { const [, k, v] = row; OPT[k] = (OPT[k] + d + v.length) % v.length; store(); SFX.ui(); if (k === 'shake') shake = 10; if (k === 'sound' && OPT.sound) audioInit(); };
+  if (row[1] && (tap('left') || tap('light'))) step(-1); if (row[1] && (tap('right') || tap('start'))) step(1);
+  if (!row[1] && (tap('start') || tap('light'))) { if (menuI === 0) menu = null; else { menu = null; respawn(); pl.inv = 0; } SFX.ui(); }
+}
+function drawPause() {
+  const c = hctx; c.fillStyle = 'rgba(3,5,10,.66)'; c.fillRect(0, 0, W, H);
+  const x = W / 2 - 260, y = 330; c.fillStyle = 'rgba(10,14,24,.94)'; c.fillRect(x, y, 520, 120 + PROWS.length * 64); c.fillStyle = '#2e3650'; c.fillRect(x, y, 520, 3); c.fillRect(x, y + 117 + PROWS.length * 64, 520, 3);
+  c.textAlign = 'center'; c.font = `500 40px ${FONT}`; c.fillStyle = '#efe6c6'; c.fillText('P A U S E D', W / 2, y + 58);
+  PROWS.forEach((r, i) => { const yy = y + 130 + i * 64, on = i === menuI; if (on) { c.fillStyle = 'rgba(217,154,74,.14)'; c.fillRect(x + 24, yy - 26, 472, 52); c.fillStyle = '#d99a4a'; c.fillRect(x + 24, yy - 26, 3, 52); }
+    c.font = `500 26px ${FONT}`; c.textAlign = 'left'; c.fillStyle = on ? '#fff0d0' : '#a9b3c4'; c.fillText(r[0], x + 52, yy);
+    if (r[1]) { c.textAlign = 'right'; c.fillStyle = on ? '#f0c878' : '#7d8799'; c.fillText('‹  ' + r[2][OPT[r[1]]] + '  ›', x + 470, yy); } });
+  c.textAlign = 'center'; c.font = `500 16px ${FONT}`; c.fillStyle = '#7d8799'; c.fillText(`W S choose · A D change · Enter select · Esc back      fallen ${SAVE.deaths} · felled ${SAVE.kills} · parries ${SAVE.parries}`, W / 2, y + 160 + PROWS.length * 64);
+}
+function drawDebug() { // hitboxes and states, so a test or a person can see what the code believes
+  const c = hctx, box = (x, y, w, h, col) => { c.strokeStyle = col; c.lineWidth = 2; c.strokeRect(Math.round(x - camX) + .5, Math.round(y - camY) + .5, w, h); };
+  box(pl.x - pl.hw, pl.y - pl.h, pl.hw * 2, pl.h, '#5fd0ff'); const A = ATK[pl.st]; if (A && pl.t >= A.a0 && pl.t <= A.a1) { const x0 = pl.dir > 0 ? pl.x - 10 : pl.x - A.reach; box(x0, pl.y - 190, A.reach + 10, 210, '#ffe066'); }
+  for (const e of foes) { if (e.dead) continue; box(e.x - e.hw, e.y - e.h, e.hw * 2, e.h, '#ff6a5a'); if (e.st === 'strike') { const a = e.atk, cx = e.x + e.dir * a.reach * .5; box(cx - a.reach * .5, e.y - 130, a.reach, 130, '#ff9a3c'); } }
+  for (const b of L.solids) if (b.ow) box(b.x, b.y, b.w, b.h, '#7cff9a');
+  c.font = '600 14px ui-monospace,Menlo,monospace'; c.textAlign = 'left'; c.fillStyle = '#dfe9f6';
+  c.fillText(`player ${pl.st} t=${pl.t.toFixed(2)} hp=${pl.hp | 0} sta=${pl.sta | 0} inv=${Math.max(0, pl.inv).toFixed(2)}   ` + foes.map(e => `foe ${e.st} t=${e.t.toFixed(2)} hp=${e.hp | 0} poise=${e.poise | 0}`).join('  ') + `   parts=${parts.length}  fps=${fps | 0}`, 20, H - 24);
+}
+
+// ════════════════════════════════════════════════════════════════════════════
+// 15. the loop: a fixed step, hitstop that freezes the world, slow motion, decays per step
+// ════════════════════════════════════════════════════════════════════════════
+let state = 'play';
+function enterLevel() {
+  L = LEVEL; bakeRoom(); foes = L.foes.map(o => new Enemy(o.type, o)); parts.length = 0;
+  Object.assign(pl, { x: L.spawn.x, y: L.floor, vx: 0, vy: 0, dir: 1, dead: false, hp: pl.max, hpLag: 1, sta: pl.staMax }); setSt('idle'); pl.ground = true;
+  cam.x = clamp(pl.x - 900, 0, L.w - W); banner = { t: 0, str: L.name, life: 4 };
+}
+function tick() {
+  clock += STEP;                                   // input buffers count real (simulated) time, even through hitstop
+  if (menu) { updMenu(); return; }
+  if (tap('esc')) { menu = 'pause'; menuI = 0; SFX.ui(); return; }
+  if (hitstop > 0) { hitstop = Math.max(0, hitstop - STEP); return; }    // the world holds still for a few frames; the render keeps shaking
+  const dt = STEP * (slowmo > 0 ? .3 : 1); slowmo = Math.max(0, slowmo - STEP);
+  time += dt; frame++;
+  updPlayer(dt); for (const e of foes) e.upd(dt); separateFoes(); separateBodies(); updCloth(dt); updRoom(dt); updParts(dt);
+  if (pop && (pop.t += dt) >= pop.life) pop = null;
+  for (let i = ghosts.length - 1; i >= 0; i--) if ((ghosts[i].t += dt) > .22) ghosts.splice(i, 1);
+  updCam(dt); if (banner) banner.t += STEP;
+  shake *= Math.exp(-9 * STEP); flash *= Math.exp(-7 * STEP);
+}
+function render() {
+  // clear every layer; the light map starts at the room's ambient
+  sctx.setTransform(1, 0, 0, 1, 0, 0); sctx.fillStyle = '#05070c'; sctx.fillRect(0, 0, W, H);
+  fctx.clearRect(0, 0, fxC.width, fxC.height); hctx.clearRect(0, 0, W, H);
+  gctx.globalCompositeOperation = 'source-over'; gctx.fillStyle = '#000'; gctx.fillRect(0, 0, W / 4, H / 4); gctx.globalCompositeOperation = 'lighter';
+  lctx.globalCompositeOperation = 'source-over'; lctx.fillStyle = L.ambient; lctx.fillRect(0, 0, W / 4, H / 4); lctx.globalCompositeOperation = 'lighter';
+  if (state === 'sheets') return drawSheets();
+  // camera: integer pixels, shake snapped to the art grid, a slow two-sine sway
+  const SK = [0, .5, 1][OPT.shake], sx = shake > .3 ? snap(rndR(-shake, shake) * SK) : 0, sy = shake > .3 ? snap(rndR(-shake, shake) * .6 * SK) : 0;
+  const sway = Math.round(Math.sin(time * .43) * 3 + Math.sin(time * .19 + 1) * 2);
+  camX = clamp(Math.round(cam.x) + sway, 0, L.w - W) - sx; camY = -sy;
+  drawRoom(); lightRoom();
+  sctx.save(); sctx.translate(-camX, -camY); for (const e of foes) e.draw(); drawPlayer(); sctx.restore();
+  drawParts('hot');
+  gctx.globalCompositeOperation = 'lighter'; gctx.imageSmoothingEnabled = true; gctx.globalAlpha = .22; gctx.drawImage(fxC, 0, 0, W / 4, H / 4); gctx.globalAlpha = 1; // hot effects feed the halo (a stand-in for a bloom threshold)
+  drawParts('cool'); drawHUD();
+}
+// the composite: a Canvas 2D stand-in for the WebGL2 post chain (see the pixel-game-shaders skill)
+const VIG = (() => { const [c, x] = mk(W, H), g = x.createRadialGradient(W / 2, H * .46, H * .3, W / 2, H / 2, W * .64); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(2,3,8,.6)'); x.fillStyle = g; x.fillRect(0, 0, W, H); return c; })();
+const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (.1 + .8 * (v + .5) / 16) * 255);
+function ditherFx() { // soft alpha → whole pixels through a 4×4 ordered dither, so fading effects stay pixel art
+  const w = fxC.width, im = fctx.getImageData(0, 0, w, fxC.height), d = im.data;
+  for (let i = 3, p = 0; i < d.length; i += 4, p++) { const a = d[i]; if (a === 0 || a === 255) continue; d[i] = a > 229 || a > BAYER[((p / w | 0) & 3) * 4 + ((p % w) & 3)] ? 255 : 0; }
+  fctx.putImageData(im, 0, 0);
+}
+const LIGHT_MAX = 'rgb(214,214,214)';   // the light map's ceiling: ×2 composite → at most ×1.68, so stacked impact lights can't white out an area
+const FLASH_MAX = .05;                    // the screen flash adds at most ~12/255: more lifts every outline and the fighters dissolve into the impact
+function composite() {
+  if (state === 'sheets') { vctx.globalCompositeOperation = 'copy'; vctx.drawImage(scene, 0, 0); vctx.globalCompositeOperation = 'source-over'; vctx.drawImage(hudC, 0, 0); return; }
+  lctx.globalCompositeOperation = 'darken'; lctx.fillStyle = LIGHT_MAX; lctx.fillRect(0, 0, W / 4, H / 4); // min(light, ceiling) per channel
+  litx.globalCompositeOperation = 'copy'; litx.drawImage(scene, 0, 0);
+  litx.globalCompositeOperation = 'multiply'; litx.imageSmoothingEnabled = true; litx.drawImage(lightC, 0, 0, W, H);       // scene × light
+  vctx.globalCompositeOperation = 'copy'; vctx.drawImage(litC, 0, 0); vctx.globalCompositeOperation = 'lighter'; vctx.drawImage(litC, 0, 0); // × 2
+  ditherFx(); vctx.globalCompositeOperation = 'source-over'; vctx.imageSmoothingEnabled = false; vctx.drawImage(fxC, 0, 0, W, H); // effects: unlit, ×3 nearest
+  g2ctx.globalCompositeOperation = 'copy'; g2ctx.imageSmoothingEnabled = true; g2ctx.drawImage(glowC, 0, 0, W / 8, H / 8);
+  vctx.globalCompositeOperation = 'lighter'; vctx.imageSmoothingEnabled = true; vctx.drawImage(glowC, 0, 0, W, H); vctx.globalAlpha = .8; vctx.drawImage(glow2C, 0, 0, W, H); vctx.globalAlpha = 1;
+  vctx.globalCompositeOperation = 'source-over'; vctx.drawImage(VIG, 0, 0);
+  if (flash > .004) { vctx.globalCompositeOperation = 'lighter'; vctx.fillStyle = `rgba(200,225,255,${Math.min(FLASH_MAX, flash)})`; vctx.fillRect(0, 0, W, H); }
+  vctx.globalCompositeOperation = 'source-over'; vctx.imageSmoothingEnabled = false; vctx.drawImage(hudC, 0, 0);
+}
+function drawSheets() { // ?sheets: every baked strip at ×6 on a neutral ground, to judge the art without the game
+  sctx.fillStyle = '#3a4152'; sctx.fillRect(0, 0, W, H); let y = 40; hctx.font = '600 14px ui-monospace,Menlo,monospace'; hctx.fillStyle = '#e8eef8'; hctx.textAlign = 'left';
+  const want = Q.get('sheets'), names = Object.keys(META).filter(n => !want || want === n);
+  for (const name of names) { const m = META[name]; let s = 4, per; do { s--; per = Math.floor((W - 40) / (m.fw * s)); } while (s > 1 && Math.ceil(m.n / per) * (m.fh * s + 22) > (H - 60) / names.length);
+    for (let i = 0; i < m.n; i++) { const x = 20 + (i % per) * m.fw * s, yy = y + Math.floor(i / per) * (m.fh * s + 22); sctx.fillStyle = '#323848'; sctx.fillRect(x, yy, m.fw * s - 4, m.fh * s); sctx.drawImage(IMG[name], i * m.fw, 0, m.fw, m.fh, x, yy, m.fw * s, m.fh * s); hctx.fillText(name + ' ' + i, x + 4, yy + 12); }
+    y += Math.ceil(m.n / per) * (m.fh * s + 22) + 10; }
+}
+let last = 0, acc = 0, fps = 60, manual = false;
+function loop(now) {
+  requestAnimationFrame(loop);
+  if (manual) return;                              // a test has taken the clock: only __step advances
+  const dt = Math.min(.05, (now - last) / 1000 || 0); last = now; fps = lerp(fps, 1 / Math.max(dt, .001), .05); acc += dt; let n = 0;
+  while (acc >= STEP && n < 4) { acc -= STEP; n++; tick(); }
+  render(); composite();
+}
+
+// ════════════════════════════════════════════════════════════════════════════
+// 16. test hooks: read state, inject input, step the clock by hand
+// ════════════════════════════════════════════════════════════════════════════
+window.__game = {
+  get state() { return state; }, get menu() { return menu; }, pl, get foes() { return foes; }, get foe() { return foes[0]; }, cam, get L() { return L; }, parts, keys, ATK, ET, META,
+  get time() { return time; }, get clock() { return clock; }, get feel() { return { shake, hitstop, flash, slowmo }; }, get save() { return { ...SAVE }; },
+  press(k) { onPress(k); }, hold(k, on = true) { if (on && !keys[k]) onPress(k); keys[k] = on; }, release() { for (const k in keys) keys[k] = false; },
+  set(o) { if ('shake' in o) shake = o.shake; if ('hitstop' in o) hitstop = o.hitstop; if ('flash' in o) flash = o.flash; if ('slowmo' in o) slowmo = o.slowmo; if ('debug' in o) DEBUG = o.debug; },
+  resume() { manual = false; last = performance.now(); acc = 0; },
+  spawn(type, o) { const e = new Enemy(type, { x0: 0, x1: L.w, ...o }); foes.push(e); return e; }, applyStatus,   // add a foe or a status from a test
+  layers: { scene, fx: fxC, light: lightC, glow: glowC, hud: hudC },   // read a pixel from one layer to test what the composite hides
+  strips: IMG, compose: (name, f) => composeChar(name, f, {}),           // the baked strips, and one frame composed and outlined (to inspect art)
+  get debug() { return DEBUG; }, set debug(v) { DEBUG = v; },
+};
+// advance exactly n fixed steps, then draw once: deterministic captures for headless tests
+window.__step = (n = 1) => { manual = true; for (let i = 0; i < n; i++) tick(); render(); composite(); return { t: +time.toFixed(3), pl: pl.st, foe: foes[0] && foes[0].st }; };
+
+bakeSprites(); pl.top = META.knight.top; pl.cloth = clothsFor('knight');
+for (const [name, wind, hits, follow] of [['light1', 0, [1, 2], 3], ['light2', 0, [1, 2], 3], ['heavy', 2, [3, 4], 5]]) { const F = i => frameOf('knight', name, i); SWING[name] = swingOf('knight', F(wind), hits.map(F), F(follow)); }
+enterLevel();
+if (Q.has('sheets')) state = 'sheets';
+if (Q.has('step')) { manual = true; render(); composite(); } // ?step: boot paused at clock 0, so a test's replay is exact from the first frame
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

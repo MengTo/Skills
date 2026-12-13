@@ -1,0 +1,4 @@
+interface:
+  display_name: "Build the Ashwyrm Character"
+  short_description: "Fit separate character parts to one Blender rig"
+  default_prompt: "Use $build-ashwyrm-character to fit separate fantasy character parts, keep the facial identity, and verify the Blender rig and exported model."

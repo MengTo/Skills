@@ -1,0 +1,4 @@
+interface:
+  display_name: "Animate Ashwyrm"
+  short_description: "Retarget and check all 25 Ashwyrm movements"
+  default_prompt: "Use $animate-ashwyrm-moves to retarget the motion library in Blender and check every contact, action and rest transition."

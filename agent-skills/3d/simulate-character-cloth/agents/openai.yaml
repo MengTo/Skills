@@ -1,0 +1,4 @@
+interface:
+  display_name: "Simulate Character Cloth"
+  short_description: "Bake cloth, fit wind controls and check clearance"
+  default_prompt: "Use $simulate-character-cloth to give a character a weighted sash and scarf with controllable wind, and verify the result in motion."

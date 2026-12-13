@@ -424,7 +424,7 @@ Conventions:
 
 ## Current library
 
-This snapshot contains **295 skills** across twelve categories.
+This snapshot contains **298 skills** across twelve categories.
 
 Use `find agent-skills -name SKILL.md | sort` for the source of truth.
 
@@ -436,7 +436,7 @@ Three skills from the rainy mecha scene, from projected layers to the finished f
 - [Project depth-mapped layers](agent-skills/3d/project-depth-mapped-layers/SKILL.md) assembles registered color, mattes, depth, normals and roughness in Blender.
 - [Relight layers in Blender](agent-skills/3d/relight-layers-in-blender/SKILL.md) adds an orbiting area light, cursor steering and cast shadows.
 
-### 3D rendering (48)
+### 3D rendering (51)
 
 - [Room 07](ROOM-07.md) — A playable interior, bound books, cartridge inspection, retro consoles and a station sign.
 
@@ -447,6 +447,9 @@ Three skills from the rainy mecha scene, from projected layers to the finished f
 - [3D Floorplan Intro](agent-skills/3d/3d-floorplan-intro/SKILL.md) — Turn a Three.js scene into a 1:1 archival floorplan loader with animated ink/watercolor reveal, tactile 3D relief props, clay-and-ink origami folding, materialization wavefront, and botanical growth.
 - [Scroll 3D Scene Tour](agent-skills/3d/scroll-3d-scene-tour/SKILL.md) — Guide visitors through distinct parts of a 3D scene on scroll with curved camera chapters, focal-length shallow focus, continuous time-of-day shifts, and instant Free Orbit handoff.
 - [Rig Modular Characters](agent-skills/3d/rig-modular-characters/SKILL.md) — Turn character art into an armored rig with separate hair, checked motion and a native 4K review.
+- [Build the Ashwyrm Character](agent-skills/3d/build-ashwyrm-character/SKILL.md) — Fit 17 separate Tripo masters to one HumGen rig in Blender and audit the exported parts and 4K maps.
+- [Animate Ashwyrm](agent-skills/3d/animate-ashwyrm-moves/SKILL.md) — Retarget 25 movements, correct hand and foot contacts, and verify seated and sleeping transitions after export.
+- [Simulate Character Cloth](agent-skills/3d/simulate-character-cloth/SKILL.md) — Bake the sash and scarf in Blender, then test the folds, pins and wind controls in the exported character.
 
 - [Hover Particle Dissolve](agent-skills/3d/hover-particle-dissolve/SKILL.md) — Brush grains off an actual model surface and let them settle back into its silhouette.
 - [3D Feature Objects](agent-skills/3d/3d-feature-objects/SKILL.md) — Model and light a shelf of instruments that turn independently on hover.

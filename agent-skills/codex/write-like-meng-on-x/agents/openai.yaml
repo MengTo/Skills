@@ -1,4 +1,4 @@
 interface:
-  display_name: "Write Like Meng on X"
-  short_description: "Draft and refine Meng’s X voice"
-  default_prompt: "Use $write-like-meng-on-x to improve this tweet in Meng’s current voice."
+  display_name: "Write Like Meng on X and YouTube"
+  short_description: "Draft X posts and teach in Meng’s webinar voice"
+  default_prompt: "Use $write-like-meng-on-x to turn my project notes into an X post and a spoken YouTube intro in my voice."

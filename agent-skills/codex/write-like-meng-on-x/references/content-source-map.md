@@ -1,6 +1,11 @@
 # Content Source Map
 
-Use this map to bring Meng's real context into X writing without copying whole articles or repeating old tweets. Read only the sources relevant to the current subject.
+The file paths below refer to Meng’s Content checkout, when available. Read only what the current subject needs. The following public examples also work on their own.
+
+- For ThreeUI projects, see the [four-page roundup](https://x.com/MengTo/status/2129820133178896551) for the visible interactions, techniques and differences between the first pass and finished work.
+- For games, compare the [2D and 3D experiment](https://x.com/MengTo/status/2132739210604171482) with [his explanation of sprites](https://x.com/MengTo/status/2132749189436358696). The decision is in the reply.
+- For a personal connection to the design, see [the books and game cartridges in Room 07](https://x.com/MengTo/status/2131663119051350087).
+- For a tutorial, consult [the webinar observations](youtube-voice.md). Use current footage and project records for what to say about the build.
 
 | Context | Primary sources | Safe use in a draft | Check before claiming |
 | --- | --- | --- | --- |

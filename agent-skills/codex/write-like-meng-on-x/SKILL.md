@@ -30,7 +30,7 @@ Follow the user's current wording, requested count, length and format. Preserve 
 
 For a new X draft or full rewrite, give **five finished options**, strongest first, unless the user specifies a different count. Vary the phrasing when the evidence supports only one idea. For a targeted edit, change just the requested line or paragraph and preserve the rest.
 
-For spoken copy, follow one decision across the shots. Check what the viewer sees at each “here” or “this.” Allow time to watch the action. Read the whole take for rhythm, including the handoff between chapters. Keep directions and links off the mic. For a text-only pass, leave the voice track and edit untouched.
+**For narration, explain the choice as you make it.** Say what you wanted, what you changed or what happens when you move the mouse. Cut attention prompts like “watch this,” “see how,” “look at” and “notice.” Skip requests for applause like “isn’t this incredible?” A real step someone can try is useful. Read the whole take for repeated cues, including the handoff between chapters. Leave room for the action. For a text-only pass, keep the voice track and edit untouched.
 
 ## Edit for substance
 
@@ -39,7 +39,7 @@ Apply these **Unslop** and **No AI Slop** rules silently to each X option and th
 - **Protect Meng’s voice.** Read the whole draft first. On a cleanup, fix only the passage that gets in the way. Preserve his blunt opinions, jokes and real uncertainty. If nothing needs fixing, leave it alone.
 - **Test the claim.** Could the same sentence describe ten other demos? Replace “game changer” or “seamless experience” with the part someone can see or try. In [the rain demo](references/youtube-voice.md#shorter-passages), drops collect on the edge of the button and drip off. If the source gives you nothing specific, cut the praise.
 - **Name the action.** Say who did what with a direct verb. Use the same name for a tool or control throughout. Cut vague attribution, fake suspense, staged opposites, dramatic colon reveals and claims about what everyone misses.
-- **Read it aloud.** Break up strings of identical openings and punchy fragments. Skip decorative formatting and em dashes on X. In narration, a pause after a click can replace a whole sentence. Keep “so” or “right?” when it helps someone follow the action. A second pass can explain a term or point to a new detail. Cut it if it only repeats the first.
+- **Read it aloud.** Break up strings of identical openings and punchy fragments. Skip decorative formatting and em dashes on X. In narration, a pause after a click can replace a whole sentence. Keep a natural “so” when it connects two thoughts. Never sprinkle in “right?” to make a line sound spoken. A second pass can explain a term or point to a new detail. Cut it if it only repeats the first.
 - **Stop at the useful detail.** Drop the recap or grand lesson. Check for recycled hooks and anecdotes. Revisit a project when there’s a new interaction, decision or result to show.
 
 Verify numbers, links, quotes, code, prompts, credits, disclosures and limits against the source. Preserve the difference between “I’d try” and “I tried.” A scanner flag alone never justifies a change.

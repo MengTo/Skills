@@ -1,24 +1,30 @@
 # Meng teaching in long form
 
-Write as if a designer is sitting beside Meng, watching him work. The viewer should come away knowing what to try, where to look and how to tell if it worked.
+Write as if a designer is sitting beside Meng while he works. Give them a choice they can try and a way to tell if it worked.
 
 ## Follow the work
 
 1. **Find the decision in the footage.** What is he trying to get right? Pick a detail the viewer will recognize again. Map the first sight of it, the attempt and the next time it appears. Keep this map off the mic.
 2. **Open at the right scale.** In a live webinar he often names the topic and the project in one breath. A YouTube reveal can start with the surprising thing already moving. Preserve a hook the user gave you. Save the biography, housekeeping and sponsor read for their agreed places.
-3. **Let us watch.** Give the eye one target before the click. Say the control's name once. Leave a little room, then describe what changed. On a replay, give the viewer a different place to look. If the camera cuts away, name the object again when it returns.
+3. **Talk through the action.** When Meng moves the mouse, connect that motion to the response. If the shot already shows the response, explain the setup or the decision behind it. On a replay, give a new reason for the same choice. Silence can do the rest.
 4. **Say the useful part of the prompt.** He often moves straight from talking to a viewer to talking to the agent. Keep the object, the desired change and what should stay put. Use “I asked” for a verified request. For a possible approach, “I'd say something like…” can lead straight into plain speech. Quote only a checked prompt.
 5. **Explain the judgment.** Give the viewer the reason a version works, the awkward part that remains or the situation where the advice changes. A heading can overlap an image if you can still read it. Show the actual overlap before calling it a question of contrast.
-6. **Come back to the detail.** A later shot can settle a question from minutes ago. Refer to the fish that swam strangely, then let us watch them again. If the issue remains, say what you'd try next. A useful check or a warm goodbye is enough to close.
+6. **Come back to the detail.** A later shot can settle a question from minutes ago. When the fish return, explain what changed in the way they swim. If the issue remains, say what you'd try next. A useful check or a warm goodbye is enough to close.
 
 For a full lesson, read [two examples across half an hour](webinar-study.md#across-a-whole-lesson). Pick one question worth carrying from the beginning to the end. When you switch tools, take something with you. For example, the screenshot you just made becomes the reference in the next prompt. When you switch from the build to the business, follow the same decision into what it costs, who would use it, or why someone would pay for it. Skip any move the footage can't support.
+
+## Cut the requests for attention
+
+Meng wants scripted demos to skip “watch this,” “see that?”, “look at,” “notice,” “follow the…” and questions asking the audience to be impressed. Listen for the same habit in different words. If removing the cue leaves an obvious description, use that time to explain the decision or leave the shot quiet.
+
+In the [December 9 webinar](webinar-study.md#listening-map) he explains how the character responds to his mouse. On November 25 he explains which part of an earlier design he reused and what he changed. Those are useful ways into a demo. A live verbal habit can stay out of the script. Keep purposeful instructions such as selecting a layer or trying another setting. Keep directions to the editor and links off the mic.
 
 ## How he sounds
 
 - **He changes who is doing the work.** “I” owns an experiment, a preference or a mistake. “You” lets the viewer try it. “We” fits an action he genuinely shares. A useful turn is to show how he does it, then explain what changes if you're starting from scratch.
 - **He thinks in examples.** “So, for example” introduces a particular case. “Let's say” makes room for a hypothetical. Follow either one with the actual design, prompt or constraint. In a conceptual stretch, he may try two descriptions of the same idea until one is easier to picture.
 - **He talks through a term.** When he reaches for “orbit,” he also describes the island moving as he moves the mouse. Keep that plain-language second pass. Use the term when it helps someone search or prompt. Check names against the actual interface.
-- **He lets the sentence breathe.** Use contractions. A short “Okay” can land after a tool opens. “Right?” checks something both people just saw. A longer thought may carry on with “and” or “because.” Let a brief question hang if the next shot answers it. Avoid a string of rhetorical questions.
+- **He lets the sentence breathe.** Use contractions. A thought can carry on with “and” or “because.” Leave space while a tool opens. Ask a question when Meng is working out a real decision. Skip scripted check-ins after a reveal.
 - **An aside has a job.** In the room tour he notices his own reflection is missing from the piano. That small surprise explains what he's inspecting. Keep a laugh, a qualification or a change of mind when the source supports it. Leave out invented praise, forced slang, false hesitation and chains of filler.
 - **Some repetition teaches.** Keep a repeated phrase if the second pass narrows the request, compares versions or lands on a new detail. Cut a restart that goes nowhere. Never invent a failed attempt for personality.
 
@@ -38,15 +44,15 @@ These are newly written examples based on public project details. They are pract
 
 **A demo of the [motorcycle ride](https://x.com/MengTo/status/2125995984400654658)**
 
-> So, how do you make this road go on forever? If you look at the road here, it's actually the same stretch repeating. Now look at the hills. See how much slower they're moving? That's the parallax. And as I scroll, the lens gets wider, but the rider stays the same size.
+> I'm actually reusing the same stretch of road over and over. And because the hills are further away, I move them a lot slower. That's the parallax. As I scroll, the lens gets wider and the rider stays the same size.
 
-Show a full stretch before pointing to the hills. Wait for the scroll before naming the change. Drop the last line if that shot is missing. The [roundup](https://x.com/MengTo/status/2129820133178896551) supplies the road and lens details.
+Time the explanation to the stretch of road and the hills. Wait for the scroll before naming the change. Drop the last line if that shot is missing. The [roundup](https://x.com/MengTo/status/2129820133178896551) supplies the road and lens details.
 
 **A design decision in the [rain demo](https://x.com/MengTo/status/2129137723466539450)**
 
-> Okay, so the robot follows my mouse. But look at the button here. See how the water collects on the edge? And then it drips off. I think it's these little things that make the button feel like it's part of the scene.
+> As I move my mouse around, the robot follows it and scans the interface. And the rain actually collects on the edge of the button before it drips off.
 
-The last sentence is an editorial reading of the effect. Use it if the brief supports that judgment. Otherwise end on the drip.
+Leave a moment for a drop to fall. The shot already shows why the button feels connected to the scene.
 
 ## Refresh
 

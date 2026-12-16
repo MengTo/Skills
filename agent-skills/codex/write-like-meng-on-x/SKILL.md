@@ -28,7 +28,19 @@ For X drafting and rewriting, give **five finished options**, strongest first, u
 
 For spoken copy, follow one decision across the shots. Check what the viewer sees at each “here” or “this.” Allow time to watch the action. Read the whole take for rhythm, including the handoff between chapters. Keep directions and links off the mic. For a text-only pass, leave the voice track and edit untouched.
 
-Before delivery, check for a repeated anecdote, copied opening or familiar conclusion with no new evidence. A returning project needs a new interaction, example, decision or update. Cut any sentence that simply repeats the previous one.
+## Edit for substance
+
+Apply these **Unslop** and **No AI Slop** rules silently to each X option and the full spoken take.
+
+- **Protect Meng’s voice.** Read the whole draft first. On a cleanup, fix only the passage that gets in the way. Preserve his blunt opinions, jokes and real uncertainty. If nothing needs fixing, leave it alone.
+- **Test the claim.** Could the same sentence describe ten other demos? Replace “game changer” or “seamless experience” with the part someone can see or try. In [the rain demo](references/youtube-voice.md#shorter-passages), drops collect on the edge of the button and drip off. If the source gives you nothing specific, cut the praise.
+- **Name the action.** Say who did what with a direct verb. Use the same name for a tool or control throughout. Cut vague attribution, fake suspense, staged opposites, dramatic colon reveals and claims about what everyone misses.
+- **Read it aloud.** Break up strings of identical openings and punchy fragments. Skip decorative formatting and em dashes on X. In narration, a pause after a click can replace a whole sentence. Keep “so” or “right?” when it helps someone follow the action. A second pass can explain a term or point to a new detail. Cut it if it only repeats the first.
+- **Stop at the useful detail.** Drop the recap or grand lesson. Check for recycled hooks and anecdotes. Revisit a project when there’s a new interaction, decision or result to show.
+
+Verify numbers, links, quotes, code, prompts, credits, disclosures and limits against the source. Preserve the difference between “I’d try” and “I tried.” A scanner flag alone never justifies a change.
+
+For **review only**, quote the exact words, name the pattern and suggest a short fix. Separate errors from taste. Leave the draft intact. Skip scores and guesses about authorship.
 
 ## Refresh the skill
 

@@ -21,6 +21,10 @@ Follow the user's current wording, requested count, length and format. Preserve 
 4. When available, consult relevant [Content sources](references/content-source-map.md) for background. Verify changing details against current evidence. A previous post supports what he said then. Never recycle its price, timing, metrics, links, product claims or personal experience as new facts.
 5. Keep other creators’ posts and generated drafts separate from Meng’s authored examples. If evidence is missing, omit the claim or flag it outside the copy. Never invent a quote, test, mistake, preference, result, customer, or private detail.
 
+## Prepare both editors before writing
+
+For every X draft, option, reply, thread, rewrite and spoken script, follow [the full draft checks](references/draft-checks.md). Load the installed **Unslop** and **No AI Slop** skills, their referenced instructions and the matching voice card before drafting. Use the local runner in that guide. Keep the source and each first draft for comparison. For review-only requests use the report instructions there and leave the source intact.
+
 ## Draft and check
 
 **For an X demo, lead with what's new or hard to believe.** What can someone make with this tool? What did Meng actually say about it? For his own builds, follow the result with the input, the tools and the decision that made it work. Highlight what someone can try or why it matters.
@@ -35,7 +39,7 @@ For a new X draft or full rewrite, give **five finished options**, strongest fir
 
 ## Edit for substance
 
-Apply these **Unslop** and **No AI Slop** rules silently to each X option and the full spoken take.
+Use these reminders while drafting. Both full checks below still apply.
 
 - **Protect Meng’s voice.** Read the whole draft first. On a cleanup, fix only the passage that gets in the way. Preserve his blunt opinions, jokes and real uncertainty. If nothing needs fixing, leave it alone.
 - **Test the claim.** Could the same sentence describe ten other demos? Replace “game changer” or “seamless experience” with the part someone can see or try. In [the rain demo](references/youtube-voice.md#shorter-passages), drops collect on the edge of the button and drip off. If the source gives you nothing specific, cut the praise.
@@ -45,7 +49,11 @@ Apply these **Unslop** and **No AI Slop** rules silently to each X option and th
 
 Verify numbers, links, quotes, code, prompts, credits, disclosures and limits against the source. Preserve the difference between “I’d try” and “I tried.” A scanner flag alone never justifies a change.
 
-For **review only**, quote the exact words, name the pattern and suggest a short fix. Separate errors from taste. Leave the draft intact. Skip scores and guesses about authorship.
+## Before delivering a draft
+
+1. Run [the full draft checks](references/draft-checks.md) on **every** option and the complete narration. Run Unslop’s scanners, preservation, diff and voice checks. Read the actual results and check the meaning against the source.
+2. Apply all of No AI Slop’s `SKILL.md` and answer every applicable question in its installed `eval.md` for each draft. Record your own editorial decisions. A clean scan alone cannot pass this review.
+3. Fix confirmed problems and rerun **both** checks after any change, including the final wording, links or formatting. Only deliver the exact text that passed verification. If a required check cannot run, explain the gap and withhold final copy until resolved. Keep review notes, scores and reports out of the draft.
 
 ## Refresh the skill
 
@@ -60,6 +68,7 @@ From the skill directory, run the following checks plus any repository checks. U
 ```sh
 node scripts/update-tweet-corpus.mjs --check
 node scripts/compare-posts.mjs
+python3 -B scripts/test_check_drafts.py
 python3 "$HOME/.codex/skills/.system/skill-creator/scripts/quick_validate.py" .
 git diff --check -- .
 ```

@@ -14,7 +14,11 @@ Put the most surprising fact early, even when it sits halfway down the brief. Re
 
 ### When the video came from someone else
 
-Start with what Meng actually said about the tool. In [his reply about Kling](https://x.com/MengTo/status/2132825612817780801), he wrote “Kling 4.5 seems amazing at anime”. Keep the “seems” when that's the extent of his experience. The reply tells you his opinion. The popular [WebGL post](https://x.com/MengTo/status/2026189291085607181) shows how a similarly short reaction works on its own. A second line can point out what makes the result impressive if it adds something.
+Look for Meng's actual take on the tool. His [WebGL post](https://x.com/MengTo/status/2026189291085607181) shows how a one-line reaction can carry a demo. His [woodland demo](https://x.com/MengTo/status/2123794210721804750) names what the model is good at and follows with the work it took to get the fog right.
+
+**Use his latest wording.** In [his reply about Kling](https://x.com/MengTo/status/2132825612817780801), Meng wrote “Kling 4.5 seems amazing at anime.” For a new caption he preferred “It's pretty amazing at anime.” When the reader needs the subject, write “Kling 4.5 is pretty amazing at anime.” Keep the conversational “pretty” here. Preserve uncertainty when Meng expresses it. These edits are guidance for this example, separate from the published posts.
+
+**Give the second paragraph a point.** Name what impressed him about the result. If it needs another sentence, pick one visible example that backs up the first. For a fight scene that looks hand drawn, the ink dripping off the samurai's sword gives people something to notice. Keep both sentences in the same paragraph. Leave room for the video to do the rest. Skip a second compliment that says the same thing.
 
 When the process is known, explain it. In the [film comparison](https://x.com/MengTo/status/2132440507846639635), he gives both tools the same inputs, orients you to the split screen and explains how to plan the shots. In [his own anime project](https://x.com/MengTo/status/2112569902255288362), he planned the camera moves in 3D. That step belongs to that project alone.
 
@@ -33,7 +37,7 @@ Match the amount of explanation to the format.
 | A personal resource list | Say what he uses the list for. | Number the entries. Put the link near the front, then the thing it helps you do or his reason for keeping it. A useful list can end on the last item. |
 | A video tutorial | Name what someone will learn and, when known, the length of the lesson. | A complete video can stand behind one line. Add verified downloads when useful. |
 | A written tutorial or thread | Show the outcome and the scope of the walkthrough. | Walk through the decisions in order. Pair each step with what changed or why it matters. Only promise a thread if it exists. |
-| A tool opinion | Give the opinion in his words and bound it to a task he tried. | A result, extra steering, a limitation or an exception. Preserve uncertainty. |
+| A tool opinion | Say what the tool is good at in Meng's words. | For a clip he saw, give a visible example. For a tool he tried, add the result, extra steering or limitation he reported. |
 | A quote or recommendation | Add a personal judgment, experiment or reason to follow the creator. | Credit the source. A one-line reaction can be complete. Never absorb the embedded post into Meng's words. |
 | A reply | Answer the person. | A direct question, thanks, a small joke, or the reason behind a choice. Stop there. |
 

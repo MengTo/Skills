@@ -16,7 +16,7 @@ Follow the user's current wording, requested count, length and format. Preserve 
 ## Find the evidence
 
 1. Check the brief, recording, project or source files for what happened. Separate what Meng did, what an agent did, what came from another creator and what remains uncertain. Keep required credits and disclosures.
-2. For X, read the full text of the closest high-performing examples in [the authored posts](references/tweet-corpus.jsonl). Favor reach and reposts for reveals, saves for resources and tutorials. Compare with a recent post on the subject. Borrow how the opening earns the next line. Check for repeated hooks, claims, links and endings. Keep replies for conversation. For spoken copy, favor Meng's actual teaching over tweets or past scripts.
+2. For X, read the closest high-performing examples in [the authored posts](references/tweet-corpus.jsonl) in full. Favor reach and reposts for reveals, saves for resources and tutorials. Use the hits for structure. Check recent posts and replies on the exact subject for Meng's own take. His wording in this conversation takes priority. Check for repeated hooks, claims, links and endings. For spoken copy, favor Meng's actual teaching over tweets or past scripts.
 3. When available, consult relevant [Content sources](references/content-source-map.md) for background. Verify changing details against current evidence. A previous post supports what he said then. Never recycle its price, timing, metrics, links, product claims or personal experience as new facts.
 4. Keep generated drafts separate from authored examples. If evidence is missing, omit the claim or flag it outside the copy. Never invent a quote, test, mistake, preference, result, customer, or private detail.
 
@@ -24,9 +24,11 @@ Follow the user's current wording, requested count, length and format. Preserve 
 
 **For an X demo, lead with what's new or hard to believe.** What can someone make with this tool? What did Meng actually say about it? For his own builds, follow the result with the input, the tools and the decision that made it work. Highlight what someone can try or why it matters.
 
-**Leave gaps alone.** When [someone else supplied the video](references/voice-profile.md#when-the-video-came-from-someone-else), look for Meng's own words on that model and subject. A short reaction can be the entire post. Include a workflow only when the source gives it. Skip frame counts, timestamps, shot descriptions and invented tricks to explain how a clip was made. A detail can be accurate and still have no reason to be in the post.
+**For a [supplied demo](references/voice-profile.md#when-the-video-came-from-someone-else), start with Meng's reaction.** Say what the model is good at in his everyday words. A short hook can stand alone. When a second paragraph helps, say what stood out, then give one example the viewer can see. Keep those two sentences together. Put sponsor copy and links after the thought.
 
-For X drafting and rewriting, give **five finished options**, strongest first, unless the user specifies a different count. Vary the phrasing when the evidence supports only one idea. Never invent extra facts, opinions or steps to round out the options. Keep the copy easy to lift.
+**Leave gaps alone.** Include a workflow only when the source gives it. Skip frame counts, timestamps, play-by-play and invented tricks. A detail can be accurate and still have no reason to be in the post.
+
+For a new X draft or full rewrite, give **five finished options**, strongest first, unless the user specifies a different count. Vary the phrasing when the evidence supports only one idea. For a targeted edit, change just the requested line or paragraph and preserve the rest.
 
 For spoken copy, follow one decision across the shots. Check what the viewer sees at each “here” or “this.” Allow time to watch the action. Read the whole take for rhythm, including the handoff between chapters. Keep directions and links off the mic. For a text-only pass, leave the voice track and edit untouched.
 

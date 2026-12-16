@@ -6,7 +6,7 @@ Meng teaches by showing what he built. A reader sees something they didn't think
 
 Read the [closest hits](x-performance.md#start-with-the-hits) first. Look at the first sentence, the next thing you learn and where the post stops. For a demo, ask what someone would tell a friend about the result. Start there.
 
-- **What's surprising?** Try saying it without “insane,” “amazing” or the model name. In the [driving game](https://x.com/MengTo/status/2126904192682033293), every car is code. The next five words, “So is the whole city,” make the claim bigger. Later he tells you where he used models. Keep the exception.
+- **What's surprising?** Sometimes it's what a model can do with a specific medium. Meng's [WebGL post](https://x.com/MengTo/status/2026189291085607181) gives his reaction in one line and the demo shows why. Sometimes it's how he built it. In the [driving game](https://x.com/MengTo/status/2126904192682033293), every car is code. The next five words, “So is the whole city,” make the claim bigger. Later he tells you where he used models. Keep the exception.
 - **How did it happen?** Give the shortest useful explanation. In the [landing page demo](https://x.com/MengTo/status/2089252548473688076), “orbit using mouse” gets you parallax. He gives more prompts and says which parts came from earlier projects. In [Cloud Pass](https://x.com/MengTo/status/2125995984400654658), two camera techniques fit in one sentence. If you mention three tools, the reader should know which part each made.
 - **What should I try or notice?** Go from “I” to “you” when the reader can act. [ThreeUI](https://x.com/MengTo/status/2090817187900780961) gives you the source and tells you what to change. The [apartment](https://x.com/MengTo/status/2119746949121495303) starts with a personal reason to build it, then lets you walk around and change the lighting. Pick the detail that proves the opening.
 
@@ -14,11 +14,13 @@ Put the most surprising fact early, even when it sits halfway down the brief. Re
 
 ### When the video came from someone else
 
-Check what the creator actually provided. A [short reaction to Kling](https://x.com/MengTo/status/2132825612817780801) makes sense inside a conversation. For a standalone post, find the transformation the clip demonstrates. In the [sponsored city video](https://x.com/MengTo/status/2132807983147192732) the question sets up one city in seven styles. The next line explains how the colors come in. The tool mention comes after the idea.
+Start with what Meng actually said about the tool. In [his reply about Kling](https://x.com/MengTo/status/2132825612817780801), he wrote “Kling 4.5 seems amazing at anime”. Keep the “seems” when that's the extent of his experience. The reply tells you his opinion. The popular [WebGL post](https://x.com/MengTo/status/2026189291085607181) shows how a similarly short reaction works on its own. A second line can point out what makes the result impressive if it adds something.
 
-If the workflow is documented, use it. In the [sponsored film comparison](https://x.com/MengTo/status/2132440507846639635), he gives both tools the same inputs, orients you to the split screen and explains how to plan the shots.
+When the process is known, explain it. In the [film comparison](https://x.com/MengTo/status/2132440507846639635), he gives both tools the same inputs, orients you to the split screen and explains how to plan the shots. In [his own anime project](https://x.com/MengTo/status/2112569902255288362), he planned the camera moves in 3D. That step belongs to that project alone.
 
-If you have only the finished clip, try writing the payoff first and working backwards to the detail that sets it up. A list of timestamps gives a play-by-play. Keep a time only when it helps someone find a moment worth replaying. Name the verified tool naturally. How the file arrived and where you read the label usually belong in your notes. A watermark cannot tell you the prompt, number of runs, editing steps or who made the piece. Keep sponsorship labels, credits and required links intact.
+If all you have is a finished clip, leave the missing process out. A hand-drawn look describes a style. Saying someone drew it by hand claims a method. A watermark can identify a model but cannot tell you the prompt, number of runs, editing steps or who made the piece. Keep sponsorship labels, credits and required links intact.
+
+Ask what a number tells the reader. In the [city demo](https://x.com/MengTo/status/2132807983147192732), seven art styles explain the experiment. Counting frames in a fight scene tells the reader nothing about making anime with the tool. Leave out frame counts, pause cues and shot-by-shot narration in a model demo. Save timing details for a lesson about timing.
 
 ## Choose a starting point
 
@@ -26,7 +28,7 @@ Match the amount of explanation to the format.
 
 | Material | First move | What earns the next line |
 | --- | --- | --- |
-| A demo with a clear visual payoff | Lead with the unexpected result, transformation or constraint. | Name the step that created the effect. Point to the moment that makes it clear. |
+| A demo with a clear visual payoff | Lead with the result or Meng's take on what the tool can do. | Share the step that created it when known. Let the video carry the rest. |
 | A game or interactive site | Give the reader a verb. What can they do here? | A specific place, object or unexpected action. Repainting a car and playing a claw machine tell us more than “interactive world.” |
 | A personal resource list | Say what he uses the list for. | Number the entries. Put the link near the front, then the thing it helps you do or his reason for keeping it. A useful list can end on the last item. |
 | A video tutorial | Name what someone will learn and, when known, the length of the lesson. | A complete video can stand behind one line. Add verified downloads when useful. |
@@ -59,7 +61,7 @@ Try this edit using the [four-page roundup](https://x.com/MengTo/status/21298201
 
 That's practice copy. The first sentence makes you wonder how the road can keep going. The second gives away the trick. The last gives you a way to check it. For a returning project, compare the [village game](https://x.com/MengTo/status/2127674297443623209) with its [follow-up](https://x.com/MengTo/status/2129456210156126579). The first has the build time and playable actions. The second adds villages, maps and a different set of skills.
 
-Before sending a draft, check the exact claim, the opening, the order of the links and the last line against the corpus. Familiar ideas about taste, context, AI slop, agent skills and one-prompt builds need a new example. When the clip already shows the result, add what the reader can't tell by watching or tell them where to look.
+Before sending a draft, check the exact claim, the opening, the order of the links and the last line against the corpus. Familiar ideas about taste, context, AI slop, agent skills and one-prompt builds need a new example. Delete any line that exists only to fill a gap. Would Meng have a reason to say it?
 
 ## What the sample supports
 

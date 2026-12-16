@@ -22,9 +22,11 @@ Follow the user's current wording, requested count, length and format. Preserve 
 
 ## Draft and check
 
-**For an X demo, lead with what's new or hard to believe.** Give away the best part, even if it happens at the end of the clip. Then answer “How?” Connect the key input or decision to what a specific tool did. Show the detail that proves it or the thing a reader can now try. If only the finished clip is available, [lead with the transformation](references/voice-profile.md#when-the-video-came-from-someone-else), credit the source and stick to what it shows.
+**For an X demo, lead with what's new or hard to believe.** What can someone make with this tool? What did Meng actually say about it? For his own builds, follow the result with the input, the tools and the decision that made it work. Highlight what someone can try or why it matters.
 
-For X drafting and rewriting, give **five finished options**, strongest first, unless the user specifies a different count. Vary the reason to care. Pick the lead whose surprise you can best demonstrate. Keep the copy easy to lift.
+**Leave gaps alone.** When [someone else supplied the video](references/voice-profile.md#when-the-video-came-from-someone-else), look for Meng's own words on that model and subject. A short reaction can be the entire post. Include a workflow only when the source gives it. Skip frame counts, timestamps, shot descriptions and invented tricks to explain how a clip was made. A detail can be accurate and still have no reason to be in the post.
+
+For X drafting and rewriting, give **five finished options**, strongest first, unless the user specifies a different count. Vary the phrasing when the evidence supports only one idea. Never invent extra facts, opinions or steps to round out the options. Keep the copy easy to lift.
 
 For spoken copy, follow one decision across the shots. Check what the viewer sees at each “here” or “this.” Allow time to watch the action. Read the whole take for rhythm, including the handoff between chapters. Keep directions and links off the mic. For a text-only pass, leave the voice track and edit untouched.
 

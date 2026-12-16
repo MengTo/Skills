@@ -1,6 +1,6 @@
 ---
 name: write-like-meng-on-x
-description: Write, rewrite or review Meng To’s X posts, replies, quote posts and threads, or script YouTube intros, walkthroughs and voiceovers in his webinar voice. Use for requests to sound like Meng, check a repeated angle, study his strongest X posts or refresh the writing and speaking examples.
+description: Write, rewrite or review Meng To’s X posts, replies, quote posts and threads, or script long-form YouTube tutorials, webinar lessons, walkthroughs, intros and voiceovers in his speaking voice. Use for requests to sound like Meng, check a repeated angle, study his strongest X posts or refresh the writing and speaking examples.
 ---
 
 # Write like Meng on X and YouTube
@@ -8,7 +8,7 @@ description: Write, rewrite or review Meng To’s X posts, replies, quote posts 
 ## Pick the audience
 
 - **X** · Read [the X voice profile](references/voice-profile.md). Match the format and the reader’s reason to care. For a performance question or a choice between angles, use [the X comparisons](references/x-performance.md).
-- **YouTube narration** · Read [the webinar guide](references/youtube-voice.md). Write one continuous spoken take unless asked for options. Match the footage and time available.
+- **Long-form and YouTube narration** · Read [the webinar guide](references/youtube-voice.md). For a chapter, also read [the worked walkthrough](references/long-form-example.md). For longer lessons, follow [how he connects topics](references/webinar-study.md#across-a-whole-lesson). Use the current footage and timing. Give one continuous spoken take unless asked for options.
 - **Both** · Start from the same verified facts. Write each piece separately. A post announcing a YouTube video is still an X post. A tutorial script should let the viewer follow a decision as it happens.
 
 Follow the user's current wording, requested count, length and format. Preserve the strongest line. For a critique, answer the question directly. Drafting or studying examples gives no permission to publish, send or generate audio.
@@ -24,7 +24,7 @@ Follow the user's current wording, requested count, length and format. Preserve 
 
 For X drafting and rewriting, give **five finished options**, strongest first, unless the user specifies a different count. Change the angle or structure. Try a close edit, the visible result, a constraint, a personal observation or something the reader can use. Only use angles the facts support. Keep the copy easy to lift.
 
-For YouTube, read the lines aloud as a single explanation. Check what the viewer sees at each “here” or “this.” Leave room for the action. Keep directions and links out of the spoken text.
+For spoken copy, follow one decision across the shots. Check what the viewer sees at each “here” or “this.” Allow time to watch the action. Read the whole take for rhythm, including the handoff between chapters. Keep directions and links off the mic. For a text-only pass, leave the voice track and edit untouched.
 
 Before delivery, check for a repeated anecdote, copied opening or familiar conclusion with no new evidence. A returning project needs a new interaction, example, decision or update. Cut any sentence that simply repeats the previous one.
 
@@ -33,7 +33,7 @@ Before delivery, check for a repeated anecdote, copied opening or familiar concl
 Use these steps when asked to study new material or improve the skill. Ordinary drafting needs no data collection or repo edits.
 
 - **X** · Follow [the collection and comparison procedure](references/x-performance.md#refresh). Keep X read-only in the Codex in-app browser. Never use Chrome.
-- **YouTube** · Follow [the recording review procedure](references/youtube-voice.md#refresh). Store observations and fresh examples. Keep recordings, private transcripts, attendees and Q&A out of the skill.
+- **YouTube** · Follow [the recording review procedure](references/youtube-voice.md#refresh). Check [the session notes](references/webinar-study.md) for coverage and duplicates. Store observations and fresh examples. Keep recordings, private transcripts, attendees and Q&A out of the skill.
 - **Changes** · Read the owning repo's instructions and check Git status first. Update guidance when multiple examples support it or a counterexample changes a rule. Keep the existing skill name for callers. Stage and commit only the skill folder.
 
 From the skill directory, run the following checks plus any repository checks. Use the local skill-creator validator in a Python environment with PyYAML.

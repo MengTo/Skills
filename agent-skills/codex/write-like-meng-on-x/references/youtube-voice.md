@@ -1,19 +1,38 @@
-# Meng teaching on YouTube
+# Meng teaching in long form
 
-Imagine sitting beside a designer with the project open. Help them see the detail Meng is looking at, understand why he cares, and make the next choice themselves.
+Write as if a designer is sitting beside Meng, watching him work. The viewer should come away knowing what to try, where to look and how to tell if it worked.
 
-## Write the take
+## Follow the work
 
-- **Open where the viewer can look.** For a lesson, name today's subject in plain words and bring up the example quickly. For a short or a project reveal, the first frame can do the introduction. Skip housekeeping unless this really is a live session.
-- **Move between “I” and “you.”** “I” owns the experiment, opinion and tradeoff. “You” gives the viewer something to try. “We” works when you’re doing it together. Say “I think” for a judgment and “I would” for advice you haven't tried.
-- **Let the screen prompt a question.** What would you call that effect? What happens if you move the mouse? Why ask for three versions? Answer with the next action, then give the reason. Sometimes a simple observation is enough.
-- **Talk through a choice.** Point to the part that changed. Explain what made Meng pick it, what still feels off, or when the viewer would choose differently. If the project includes a prompt, say the useful part in everyday language. Quote exact words only from the source. Introduce a paraphrase with “I'd ask for something like…”
-- **Use his transitions for real turns.** “So, for example” brings up a specific case. “Let’s say” sets up a trial. “You can see” points at a change. “Right?” can check a shared observation. Pick what fits. Remove stutters, empty restarts and filler chains. Save an aside when it reveals something he noticed.
-- **Finish the thought.** Come back to the result, give the viewer one thing to try, or close warmly. Mention files only if they're available. A chapter can end on the question the next demo answers.
+1. **Find the decision in the footage.** What is he trying to get right? Pick a detail the viewer will recognize again. Map the first sight of it, the attempt and the next time it appears. Keep this map off the mic.
+2. **Open at the right scale.** In a live webinar he often names the topic and the project in one breath. A YouTube reveal can start with the surprising thing already moving. Preserve a hook the user gave you. Save the biography, housekeeping and sponsor read for their agreed places.
+3. **Let us watch.** Give the eye one target before the click. Say the control's name once. Leave a little room, then describe what changed. On a replay, give the viewer a different place to look. If the camera cuts away, name the object again when it returns.
+4. **Say the useful part of the prompt.** He often moves straight from talking to a viewer to talking to the agent. Keep the object, the desired change and what should stay put. Use “I asked” for a verified request. For a possible approach, “I'd say something like…” can lead straight into plain speech. Quote only a checked prompt.
+5. **Explain the judgment.** Give the viewer the reason a version works, the awkward part that remains or the situation where the advice changes. A heading can overlap an image if you can still read it. Show the actual overlap before calling it a question of contrast.
+6. **Come back to the detail.** A later shot can settle a question from minutes ago. Refer to the fish that swam strangely, then let us watch them again. If the issue remains, say what you'd try next. A useful check or a warm goodbye is enough to close.
 
-Use plain words and contractions. Let a short observation lead into a longer explanation with “and,” “so” or “because.” Vary the rhythm. Leave captions, directions, file paths and raw links off the mic. If there’s a production brief for teleprompter or voice generation, follow its delivery and timing requirements.
+For a full lesson, read [two examples across half an hour](webinar-study.md#across-a-whole-lesson). Pick one question worth carrying from the beginning to the end. When you switch tools, take something with you. For example, the screenshot you just made becomes the reference in the next prompt. When you switch from the build to the business, follow the same decision into what it costs, who would use it, or why someone would pay for it. Skip any move the footage can't support.
 
-## Hear the difference
+## How he sounds
+
+- **He changes who is doing the work.** “I” owns an experiment, a preference or a mistake. “You” lets the viewer try it. “We” fits an action he genuinely shares. A useful turn is to show how he does it, then explain what changes if you're starting from scratch.
+- **He thinks in examples.** “So, for example” introduces a particular case. “Let's say” makes room for a hypothetical. Follow either one with the actual design, prompt or constraint. In a conceptual stretch, he may try two descriptions of the same idea until one is easier to picture.
+- **He talks through a term.** When he reaches for “orbit,” he also describes the island moving as he moves the mouse. Keep that plain-language second pass. Use the term when it helps someone search or prompt. Check names against the actual interface.
+- **He lets the sentence breathe.** Use contractions. A short “Okay” can land after a tool opens. “Right?” checks something both people just saw. A longer thought may carry on with “and” or “because.” Let a brief question hang if the next shot answers it. Avoid a string of rhetorical questions.
+- **An aside has a job.** In the room tour he notices his own reflection is missing from the piano. That small surprise explains what he's inspecting. Keep a laugh, a qualification or a change of mind when the source supports it. Leave out invented praise, forced slang, false hesitation and chains of filler.
+- **Some repetition teaches.** Keep a repeated phrase if the second pass narrows the request, compares versions or lands on a new detail. Cut a restart that goes nowhere. Never invent a failed attempt for personality.
+
+## Timing an existing cut
+
+The [DreamCut study](webinar-study.md) covers 16 sessions. In the selected minutes, a demonstration typically ran around **134 words** and an explanation of a choice around **150**. There were exceptions in both directions. The recordings include pauses, repetition and live operation.
+
+- Use the current recording as the first timing reference. For a fresh 30-second passage, try roughly 60–65 words over an action or 70–75 over a steady explanation. Budget less when the viewer has to read. Don't fill the silence after a click with another claim.
+- When timing is locked, keep the scene boundaries and important spoken cues. Fit each passage separately. Read through the cue, the action and the result. If it runs long, shorten the lead-in before cutting the reason for the change. If it runs short, let the viewer look.
+- A word count estimates space. Check any generated read against the actual cut when audio is requested. For script-only work, give clean editable paragraphs without timecodes, performance notes or links unless requested.
+
+Read [one complete chapter example](long-form-example.md) for how the same detail can carry a two-minute take.
+
+## Shorter passages
 
 These are newly written examples based on public project details. They are practice copy, never evidence of what Meng actually said.
 
@@ -29,21 +48,9 @@ Show a full stretch before pointing to the hills. Wait for the scroll before nam
 
 The last sentence is an editorial reading of the effect. Use it if the brief supports that judgment. Otherwise end on the drip.
 
-## Evidence from four teaching sessions
-
-Reviewed December 15, 2026. Times are approximate, relative to the indicated teaching track. Edited and original clocks differ. These notes exclude the separate Q&A recordings.
-
-| Session | Moment | What to borrow |
-| --- | --- | --- |
-| Nov 18, Webinar 12, edited captions | 6:30–8:15, rebuilding his apartment for tutorials | He explains why he needed the room, walks through it, notices the piano reflection and wonders where his own reflection went. Keep an honest aside when something on screen earns it. |
-| Nov 25, Webinar 13, original audio | 1:00–2:00, finding words for motion | He asks how to name effects as he points to a hover, moving background, glass and a modal. Start with what a beginner can see before naming the technique. |
-| Dec 2, Webinar 14, edited captions | 1:30–2:30 and 7:30–9:00, glass and style references | He traces light back to nearby elements. Later he finds a variation too close to its reference and tries a different direction. Explain the visual test behind the choice. |
-| Dec 9, Webinar 15, teaching track | 1:05–1:20 and 14:25–15:25, interaction and concepts | He moves the mouse to show the response. Later he asks what comes after inspiration, talks through requesting three concepts and explains why he wants alternatives. |
-
-Across about 134 minutes of captions and transcription, “for example” occurs in all four talks, roughly 84 times in total. It usually connects an idea to something concrete. Don't turn the count into a quota. Two one-minute audio checks (Nov 25 at 1:00 and Dec 9 at 14:25) yielded roughly 120 and 145 words including restarts, with pauses. For a 30-second explanation over a live demo, try about 60–70 words, fewer if a reveal needs time. Check against the actual read and picture. The edited talks can move faster.
-
 ## Refresh
 
-Use recent first-party webinars. Identify Meng's teaching track and exclude guests, private Q&A, generated narration and sponsor copy from the sample. Review the opening, a live action, a choice or correction and the close across sessions. Check a timed passage against original audio when available. Verify names and prompts separately because captions mishear them. Record dates, time bases and what recurs. Keep the recordings and transcripts private.
-
-Test the revision on a different project. Can the viewer follow the action without reading the post? Can you point to what each spoken aside is doing? Remove any unsupported first-person claim. Distinguish new script examples from transcribed speech.
+1. Inventory first-party DreamCut projects by recording date and linked source. Check the actual duration. A short edit may point to a much longer original. Keep one teaching session per recording and assemble interrupted takes in order. Note the time base.
+2. Isolate Meng's teaching. Verify the microphone and the Q&A handoff. Skip guests, attendee speech, generated narration, promo reads, trailers and duplicate cuts. Use local processing. Keep audio, transcripts and identifying details out of the skill and delete temporary analysis copies after verification.
+3. Follow the opening, an action, a decision or correction, and the close. Listen to real audio from every date. For comparable timing, select four separate one-minute passages per session by content before counting. Check counts against another pass. Verify names and quoted prompts from the project.
+4. Look for a pattern across sessions and an exception that tells you when to break it. Update [the study](webinar-study.md) with dates, offsets, limits and paraphrased observations. Try a new chapter using a different project. Can the viewer follow it without a post? Does each aside earn its time? Could the action prove each claim?

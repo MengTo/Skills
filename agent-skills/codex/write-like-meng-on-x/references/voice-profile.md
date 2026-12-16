@@ -4,7 +4,7 @@ Meng teaches by showing what he built. A reader sees something they didn't think
 
 ## Find the hook before writing the caption
 
-Read the [closest hits](x-performance.md#start-with-the-hits) first. Look at the first sentence, the next thing you learn and where the post stops. For a demo, ask what someone would tell a friend about the result. Start there.
+Check [viral posts on the same topic](x-performance.md#search-x-for-the-same-topic) for what caught people's attention. Then read [Meng's closest hits](x-performance.md#start-with-the-hits) for how he would say it. Look at the first sentence, the next thing you learn and where the post stops. For a demo, ask what someone would tell a friend about the result.
 
 - **What's surprising?** Sometimes it's what a model can do with a specific medium. Meng's [WebGL post](https://x.com/MengTo/status/2026189291085607181) gives his reaction in one line and the demo shows why. Sometimes it's how he built it. In the [driving game](https://x.com/MengTo/status/2126904192682033293), every car is code. The next five words, “So is the whole city,” make the claim bigger. Later he tells you where he used models. Keep the exception.
 - **How did it happen?** Give the shortest useful explanation. In the [landing page demo](https://x.com/MengTo/status/2089252548473688076), “orbit using mouse” gets you parallax. He gives more prompts and says which parts came from earlier projects. In [Cloud Pass](https://x.com/MengTo/status/2125995984400654658), two camera techniques fit in one sentence. If you mention three tools, the reader should know which part each made.
@@ -16,7 +16,7 @@ Put the most surprising fact early, even when it sits halfway down the brief. Re
 
 Look for Meng's actual take on the tool. His [WebGL post](https://x.com/MengTo/status/2026189291085607181) shows how a one-line reaction can carry a demo. His [woodland demo](https://x.com/MengTo/status/2123794210721804750) names what the model is good at and follows with the work it took to get the fog right.
 
-**Use his latest wording.** In [his reply about Kling](https://x.com/MengTo/status/2132825612817780801), Meng wrote “Kling 4.5 seems amazing at anime.” For a new caption he preferred “It's pretty amazing at anime.” When the reader needs the subject, write “Kling 4.5 is pretty amazing at anime.” Keep the conversational “pretty” here. Preserve uncertainty when Meng expresses it. These edits are guidance for this example, separate from the published posts.
+**Use his latest wording.** In [his reply about Kling](https://x.com/MengTo/status/2132825612817780801), Meng wrote “Kling 4.5 seems amazing at anime.” For a standalone demo he tried “Kling 4.5 is pretty amazing at anime” and picked the more specific “Kling 4.5 really nailed anime fights.” The hook names what the clip demonstrates. Treat the revision as editing guidance and keep it separate from the published examples.
 
 **Give the second paragraph a point.** Name the quality that impressed him. For this anime demo, Meng chose “the camera movements are incredibly accurate” over “the camera movements are insane.” Accuracy was what he wanted to highlight. Let his specific judgment stand even if another adjective appears often in his viral posts. If a second sentence helps, pick one visible example that backs up the first. Keep both sentences in the same paragraph. Skip a second compliment that says the same thing.
 

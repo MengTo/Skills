@@ -1,8 +1,21 @@
 # Choosing an X angle
 
+## Search X for the same topic
+
+Before drafting, find what other creators are saying about the exact thing Meng is showing. Use one read-only tab in the Codex browser. Keep the user's tabs intact and close the temporary tab when done.
+
+1. **Search the subject and the result together.** Use public terms only. For an anime fight made with Kling 4.5, try `"Kling 4.5" anime`, then narrow to `"Kling 4.5" "fight choreography"`. Check Top for reach and Latest for recent examples. Match the version, use case and format. A general launch announcement can miss what people liked about a particular demo.
+2. **Check the original posts.** Aim for three to five strong examples from different creators. Read the full captions, separate quoted text and check the attached media when available. Compare views, likes and reposts against similar posts of roughly the same age. For tutorials and resources, also look at bookmarks. X's Top order alone doesn't establish that a post went viral. Count repeated campaign copy once and distinguish sponsored posts and vendor announcements from independent reactions.
+3. **Find the useful idea.** Keep the URL, date, visible counts, opening and supporting detail in temporary notes. What surprised people? What did the author actually make or try? Compare the biggest hit with the closest match. A smaller post can give a better clue about the exact feature viewers care about. Avoid claims that a hook caused the numbers.
+4. **Check the idea against Meng's material.** Pick one supported angle before writing. Use [Meng's own hits](#start-with-the-hits) for the voice and structure. Write fresh copy. Never transfer another creator's wording, reaction, prompt, cost, timing, workflow or results to Meng. Keep links and research notes outside the caption unless the post calls for credit. When asked for the research, link the original posts and date the counts.
+
+If X is unavailable or there are too few close matches, say so briefly outside the draft. Use the verified examples you have and Meng's own work. Never fill a gap with an unrelated viral post or describe an unverified result as viral.
+
+**Example.** In the Kling 4.5 anime search, [Adil](https://x.com/adilinthewild/status/2132317680632009024) described generating manga panels and animating them in six minutes. [Angry Tom](https://x.com/AngryTomtweets/status/2132525281907036310) singled out the fight choreography. Meng's supplied clip shows the choreography. We have no evidence that it took six minutes to make. That distinction gives the post a subject and keeps the workflow honest.
+
 ## Start with the hits
 
-For a new X post, give the strongest **matching** posts the most influence. Read two in full by searching their status IDs in the [corpus](tweet-corpus.jsonl). Choose the closest format and reader goal first. Use a recent example to check how Meng sounds today. For replies, start with the conversation.
+For voice and structure, give Meng's strongest **matching** posts the most influence. Read two in full by searching their status IDs in the [corpus](tweet-corpus.jsonl). Choose the closest format and reader goal first. Use a recent example to check how Meng sounds today. For replies, start with the conversation.
 
 | What you're writing | Study first | What to borrow |
 | --- | --- | --- |

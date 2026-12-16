@@ -1,13 +1,13 @@
 ---
 name: write-like-meng-on-x
-description: Write, rewrite or review Meng To’s X posts, replies, quote posts and threads, or script long-form YouTube tutorials, webinar lessons, walkthroughs, intros and voiceovers in his speaking voice. Use for requests to sound like Meng, check a repeated angle, study his strongest X posts or refresh the writing and speaking examples.
+description: Write, rewrite or review Meng To’s X posts, replies, quote posts and threads, or script long-form YouTube tutorials, webinar lessons, walkthroughs, intros and voiceovers in his speaking voice. Before drafting X posts, research viral posts on the same topic and study Meng’s strongest examples. Also use to check a repeated angle or refresh the writing and speaking examples.
 ---
 
 # Write like Meng on X and YouTube
 
 ## Pick the audience
 
-- **X** · Read [the X voice profile](references/voice-profile.md). For posts and threads, start with [Meng’s strongest examples by format](references/x-performance.md#start-with-the-hits). For a reply, read the conversation first.
+- **X** · Read [the X voice profile](references/voice-profile.md). Before writing a post, quote post, thread or new hook, [search X for viral posts on the same topic](references/x-performance.md#search-x-for-the-same-topic), then study [Meng’s strongest examples by format](references/x-performance.md#start-with-the-hits). For a reply, read the conversation first.
 - **Long-form and YouTube narration** · Read [the webinar guide](references/youtube-voice.md). For a chapter, also read [the worked walkthrough](references/long-form-example.md). For longer lessons, follow [how he connects topics](references/webinar-study.md#across-a-whole-lesson). Use the current footage and timing. Give one continuous spoken take unless asked for options.
 - **Both** · Start from the same verified facts. Write each piece separately. A post announcing a YouTube video is still an X post. A tutorial script should let the viewer follow a decision as it happens.
 
@@ -16,9 +16,10 @@ Follow the user's current wording, requested count, length and format. Preserve 
 ## Find the evidence
 
 1. Check the brief, recording, project or source files for what happened. Separate what Meng did, what an agent did, what came from another creator and what remains uncertain. Keep required credits and disclosures.
-2. For X, read the closest high-performing examples in [the authored posts](references/tweet-corpus.jsonl) in full. Favor reach and reposts for reveals, saves for resources and tutorials. Use the hits for structure. Check recent posts and replies on the exact subject for Meng's own take. His wording in this conversation takes priority. Check for repeated hooks, claims, links and endings. For spoken copy, favor Meng's actual teaching over tweets or past scripts.
-3. When available, consult relevant [Content sources](references/content-source-map.md) for background. Verify changing details against current evidence. A previous post supports what he said then. Never recycle its price, timing, metrics, links, product claims or personal experience as new facts.
-4. Keep generated drafts separate from authored examples. If evidence is missing, omit the claim or flag it outside the copy. Never invent a quote, test, mistake, preference, result, customer, or private detail.
+2. **Find what people care about.** For X drafts and rewrites, open other creators’ original posts on the same subject and check the engagement. Identify the hook, what they demonstrate and the detail worth talking about. Choose an angle that Meng’s material supports. Reuse fresh research for revisions of the same post. A direct wording change needs no new search.
+3. **Write in Meng’s voice.** Read his closest high-performing [posts](references/tweet-corpus.jsonl) in full for structure and phrasing. Check recent posts and replies for his own take. His current wording takes priority. Check for repeated hooks, claims, links and endings. For spoken copy, favor Meng's actual teaching over tweets or past scripts.
+4. When available, consult relevant [Content sources](references/content-source-map.md) for background. Verify changing details against current evidence. A previous post supports what he said then. Never recycle its price, timing, metrics, links, product claims or personal experience as new facts.
+5. Keep other creators’ posts and generated drafts separate from Meng’s authored examples. If evidence is missing, omit the claim or flag it outside the copy. Never invent a quote, test, mistake, preference, result, customer, or private detail.
 
 ## Draft and check
 
@@ -48,7 +49,7 @@ For **review only**, quote the exact words, name the pattern and suggest a short
 
 ## Refresh the skill
 
-Use these steps when asked to study new material or improve the skill. Ordinary drafting needs no data collection or repo edits.
+Use these steps when asked to expand Meng’s examples or improve the skill. The topic search happens before drafting. Keep its notes temporary and leave the corpus and repository untouched during ordinary drafting.
 
 - **X** · Follow [the collection and comparison procedure](references/x-performance.md#refresh). Keep X read-only in the Codex in-app browser. Never use Chrome.
 - **YouTube** · Follow [the recording review procedure](references/youtube-voice.md#refresh). Check [the session notes](references/webinar-study.md) for coverage and duplicates. Store observations and fresh examples. Keep recordings, private transcripts, attendees and Q&A out of the skill.

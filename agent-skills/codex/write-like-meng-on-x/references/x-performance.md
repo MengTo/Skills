@@ -1,6 +1,35 @@
 # Choosing an X angle
 
-Use performance to choose a relevant example. Use Meng's own words to learn the voice. A low-reach reply can still be the best guide for answering someone.
+## Start with the hits
+
+For a new X post, give the strongest **matching** posts the most influence. Read two in full by searching their status IDs in the [corpus](tweet-corpus.jsonl). Choose the closest format and reader goal first. Use a recent example to check how Meng sounds today. For replies, start with the conversation.
+
+| What you're writing | Study first | What to borrow |
+| --- | --- | --- |
+| Launch or open source | [ThreeUI](https://x.com/MengTo/status/2090817187900780961) · 1,385,245 views, 947 reposts. [Kage](https://x.com/MengTo/status/2086023649526452265) · 472,678 views. | Lead with what people get. ThreeUI follows the scale of the release with a tiny tutorial. Kage makes the file size interesting by telling you how much fits in it. Give the demo, source and skills separate labels. |
+| A visual transformation | [Original and final design](https://x.com/MengTo/status/1638916754431787008) · 1,096,665 views. [Vector workflow](https://x.com/MengTo/status/1642619090337427460) · 975,551 views. | The first pairs the input and result. The second fits the intermediate step between them. Make the transformation obvious. A reader can sometimes see the entire process in three labels. |
+| A working demo | [Board game](https://x.com/MengTo/status/2097291240672993773) · 586,229 views. [StoryComet](https://x.com/MengTo/status/2098027027760840864) · 456,439 views. | One opens with the ask, names what made playing fun, then reveals how an earlier game helped. The other puts three days beside 15 books in five languages. It shows what kids can do before breaking down the three days. |
+| A technique or prompt | [Landing page prompts](https://x.com/MengTo/status/2089252548473688076) · 539,668 views. [Cloud Pass](https://x.com/MengTo/status/2125995984400654658) · 290,654 views, 448 reposts. | Pair a prompt with what moves, or an impossible-looking ride with the camera techniques. Explain the step somebody would want to reproduce. |
+| Tutorial announcement | [44-minute UI video](https://x.com/MengTo/status/1925057411439829457) · 24,283 bookmarks, 1,229 reposts. [50-minute landing page tutorial](https://x.com/MengTo/status/1996986766591680883) · 13,903 bookmarks, 825 reposts. | Each caption is one line. It tells you how much time to set aside and exactly what you'll learn. Compare with the [written walkthrough](https://x.com/MengTo/status/1995865589446054102) where the post itself has to teach the steps. |
+| Model verdict | [Boat scene](https://x.com/MengTo/status/2102760783344189761) · 491,617 views. [WebGL](https://x.com/MengTo/status/2026189291085607181) · 352,943 views. | The first backs up enthusiasm with a playable scene, weather and reflections. The second is a single reaction with the demo attached. If the same opening could go on ten clips, see if a specific result from this one earns the lead. |
+| Useful resources | [Game development skills](https://x.com/MengTo/status/2080915786206789733) · 5,338 bookmarks. [Three libraries](https://x.com/MengTo/status/2079933926005682537) · 5,855 bookmarks. | Start with what people can build or improve. Let them choose between trying the result, getting the files and learning how to build it. |
+
+**Personal writing has its own examples.** The [move to Singapore](https://x.com/MengTo/status/1677242857906913282) and [two-year update](https://x.com/MengTo/status/1941166301311017377) reached 2,573,147 and 1,241,205 views. Both open with a life event and a direct feeling, give specific everyday reasons and then tell a longer story. Use them for personal essays. Keep personal details out of product copy.
+
+## What the comparisons say
+
+On Dec 16, 2026, **11 of the 22** [high-performing design and development posts](x-2026-12-16-high.csv) were one line. Four of the top five by total bookmarks were one-line video tutorial announcements. ThreeUI was the exception. It taught a short workflow in the text. The three most viewed posts in this set were ThreeUI and the two transformations above. A time estimate, tool list or dramatic adjective is optional. The reader should understand what makes the example worth seeing.
+
+The [Nov 1–14 comparison](x-2026-12-16-november.csv) shows how the same project can earn different openings. The [room experiment](https://x.com/MengTo/status/2119103146974957675) and [interactive apartment](https://x.com/MengTo/status/2119746949121495303) led with why Meng needed a 3D room and drew 107,589 and 173,309 views. The [Blender version](https://x.com/MengTo/status/2120316203738829180) and [tutorial](https://x.com/MengTo/status/2120746846402564163) were quotes with 32,076 and 26,781. Both formats and media differ. The takeaway is to look for the personal use case when it exists. These counts can't isolate the effect of a sentence.
+
+The [13-minute lesson](https://x.com/MengTo/status/2117993128133296426) had 14,593 views and 20.4 bookmarks per 1,000 views. The [demo skills list](https://x.com/MengTo/status/2121264403530293624) had 87,524 views and 44.0 bookmarks per 1,000. Use views and reposts when the goal is spread. For teaching, check total saves and saves per 1,000 views as well.
+
+### Coverage on December 16
+
+- X search surfaced 35 distinct candidates across Top and Latest using filters for 5,000 likes, 500 reposts or 3,000 likes since January 2025. The individual status pages supplied the counts. Search misses posts and returned some below its filters. Treat the ranking as specific to this sample.
+- The high-performing set covers March 2023 through November 2026, 18 originals and 4 quotes with exact counts, all over 190,000 views. The two personal stories above were reviewed separately. Eleven older results had no exact view count, including one without a caption. Keep those out of rate calculations. The [CSS perspective demo](https://x.com/MengTo/status/1296834767560876032) still offers a useful lesson in four words, “This is all CSS.” It had 1,275 reposts.
+- Separately, a Nov 1–14 UTC backfill yielded 7 originals and 15 quotes after removing four labeled partnerships, two posts already in the Nov 15 sample and one October repeat. The median was 36,106 views. The high-performing set had a median of 404,691 by selection. Never pool these groups or infer a lift. Three December partnerships were studied for structure only. No campaign copy, replies or quoted authors entered these two datasets.
+- Cloud Pass appears in both the Dec 15 and Dec 16 snapshots. Its authored text is stored once. Use one snapshot per comparison. The newest examples can still be accumulating views.
 
 ## What stood out on December 15, 2026
 
@@ -30,7 +59,7 @@ These comparisons include posts of different ages, topics and media, including f
 ## Refresh
 
 1. In one signed-in Codex browser tab, inspect [Meng's profile](https://x.com/MengTo) and [Latest](https://x.com/search?q=from%3AMengTo&src=typed_query&f=live). Read only. Do not interact with posts or change account state. If blocked, report the gap and continue from verified material. Never infer missing posts from search snippets.
-2. Aim for 20–50 unseen examples when available. Take a recent window before ranking. Collect originals and quotes separately from replies. Include ordinary performers, deduplicate reposts and skip other authors, restricted posts and pinned repeats. Separate labeled partnerships from the comparison. Record dates and exclusions. Backfill older posts separately if needed.
+2. Aim for 20–50 unseen examples when available. Collect a recent window before ranking. Separately search across years for high likes and reposts. Check known hits that search missed. Keep original posts, quotes and replies distinct. Include ordinary performers, deduplicate reposts and skip other authors, restricted posts and pinned repeats. Separate labeled partnerships from the comparison. Record dates and exclusions.
 3. Open each selected status. Expand text, verify authorship, resolve shortened links and exclude quote cards. Save a temporary JSON array of records with string `id`, canonical `url`, UTC `createdAt`, `format` (original, quote or reply) and `text`. Use the status timestamp or derive UTC from the status ID and check the displayed date. Never store IDs as JavaScript numbers. Report and skip incomplete posts. Verify changed text before replacing a truncated record.
 4. For performance, record exact public counts in a separate dated CSV using the snapshot header. Use one row per measured original or quote. Treat unavailable or rounded counts as missing and omit that row from rate comparisons. Keep paid, private and reply data out. Capture an observation date and use one snapshot per comparison.
 5. From the skill directory, preview and verify the receipt before writing. Keep the actual batch and any raw collection notes outside the skill.
@@ -39,7 +68,10 @@ These comparisons include posts of different ages, topics and media, including f
 node scripts/update-tweet-corpus.mjs --input "$BATCH" --dry-run
 node scripts/update-tweet-corpus.mjs --input "$BATCH"
 node scripts/update-tweet-corpus.mjs --check
-node scripts/compare-posts.mjs "$SNAPSHOT"
+node scripts/compare-posts.mjs "$SNAPSHOT" views
+node scripts/compare-posts.mjs "$SNAPSHOT" reposts
+node scripts/compare-posts.mjs "$SNAPSHOT" bookmarks
+node scripts/compare-posts.mjs "$SNAPSHOT" per1000
 ```
 
-6. Compare the median, leaders and ordinary examples within format, subject and age where possible. Review openings, first person, paragraphs, lists, proof, caveats and endings. Look for a counterexample. Refresh the dated snapshot, script default and guidance together when adding new evidence. Never train on generated options or treat a high count as proof of a writing rule.
+6. The default report ranks the selected hits by views. Pass a dated CSV to examine another group. Compare leaders and ordinary examples within format, subject and age where possible. For each, ask what the hook promised, how Meng showed the method and what the reader could do next. Look for a counterexample. Update the default when refreshing the hits. Never train on generated options or treat a high count as proof of a writing rule.

@@ -7,7 +7,7 @@ description: Write, rewrite or review Meng To’s X posts, replies, quote posts 
 
 ## Pick the audience
 
-- **X** · Read [the X voice profile](references/voice-profile.md). Match the format and the reader’s reason to care. For a performance question or a choice between angles, use [the X comparisons](references/x-performance.md).
+- **X** · Read [the X voice profile](references/voice-profile.md). For posts and threads, start with [Meng’s strongest examples by format](references/x-performance.md#start-with-the-hits). For a reply, read the conversation first.
 - **Long-form and YouTube narration** · Read [the webinar guide](references/youtube-voice.md). For a chapter, also read [the worked walkthrough](references/long-form-example.md). For longer lessons, follow [how he connects topics](references/webinar-study.md#across-a-whole-lesson). Use the current footage and timing. Give one continuous spoken take unless asked for options.
 - **Both** · Start from the same verified facts. Write each piece separately. A post announcing a YouTube video is still an X post. A tutorial script should let the viewer follow a decision as it happens.
 
@@ -16,13 +16,15 @@ Follow the user's current wording, requested count, length and format. Preserve 
 ## Find the evidence
 
 1. Check the brief, recording, project or source files for what happened. Separate what Meng did, what an agent did, what came from another creator and what remains uncertain. Keep required credits and disclosures.
-2. For X, search [the authored posts](references/tweet-corpus.jsonl) for the subject, hook, claim, resource bundle and ending. Read a recent post in the same format and a different treatment of the topic. Use replies for conversational phrasing. Use older posts for context. For spoken copy, favor Meng's actual teaching over tweets or past scripts.
+2. For X, read the full text of the closest high-performing examples in [the authored posts](references/tweet-corpus.jsonl). Favor reach and reposts for reveals, saves for resources and tutorials. Compare with a recent post on the subject. Borrow how the opening earns the next line. Check for repeated hooks, claims, links and endings. Keep replies for conversation. For spoken copy, favor Meng's actual teaching over tweets or past scripts.
 3. When available, consult relevant [Content sources](references/content-source-map.md) for background. Verify changing details against current evidence. A previous post supports what he said then. Never recycle its price, timing, metrics, links, product claims or personal experience as new facts.
 4. Keep generated drafts separate from authored examples. If evidence is missing, omit the claim or flag it outside the copy. Never invent a quote, test, mistake, preference, result, customer, or private detail.
 
 ## Draft and check
 
-For X drafting and rewriting, give **five finished options**, strongest first, unless the user specifies a different count. Change the angle or structure. Try a close edit, the visible result, a constraint, a personal observation or something the reader can use. Only use angles the facts support. Keep the copy easy to lift.
+**For an X demo, lead with what's new or hard to believe.** Give away the best part, even if it happens at the end of the clip. Then answer “How?” Connect the key input or decision to what a specific tool did. Show the detail that proves it or the thing a reader can now try. If only the finished clip is available, [lead with the transformation](references/voice-profile.md#when-the-video-came-from-someone-else), credit the source and stick to what it shows.
+
+For X drafting and rewriting, give **five finished options**, strongest first, unless the user specifies a different count. Vary the reason to care. Pick the lead whose surprise you can best demonstrate. Keep the copy easy to lift.
 
 For spoken copy, follow one decision across the shots. Check what the viewer sees at each “here” or “this.” Allow time to watch the action. Read the whole take for rhythm, including the handoff between chapters. Keep directions and links off the mic. For a text-only pass, leave the voice track and edit untouched.
 

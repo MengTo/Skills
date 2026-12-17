@@ -26,6 +26,28 @@ class DraftChecks(unittest.TestCase):
             message = self.invoke("prepare", "--format", "x", ok=False, **{key: str(self.work)})
             self.assertIn("Missing", message)
 
+    def test_voice_checks_cover_the_whole_draft_and_preserve_sources(self):
+        self.invoke("prepare", "--format", "x")
+        opening = "You can turn a sketch into a character that walks."
+        cases = {
+            "clean": ("I love this tool.", opening),
+            "body": (opening, opening + "\n\nI love how the knees bend."),
+            "variant": (opening, "i really LOVE this animation."),
+            "boundary": (opening, "AI love stories can have surprising endings."),
+            "quote": ('A viewer wrote “I love this walk.”', 'A viewer wrote “I love this walk.”'),
+            "new_quote": (opening, '“I love the result.”'),
+        }
+        for key, (source, draft) in cases.items():
+            (self.work / f"{key}.source.txt").write_text(source)
+            (self.work / f"{key}.draft.txt").write_text(draft)
+        self.invoke("scan", ok=False)
+        report = json.loads((self.work / "report.json").read_text())
+        self.assertEqual(len(report["questions"]["Meng’s voice"]), 3)
+        for key, result in report["results"].items():
+            blocked = any("I love" in issue for issue in result["blockers"])
+            self.assertEqual(blocked, key in {"body", "variant", "new_quote"}, key)
+        self.assertIn("I love", report["results"]["quote"]["review_words"])
+
     def test_checks_each_option_and_invalidates_old_reviews(self):
         self.invoke("prepare", "--format", "x")
         good = "I used version 4.5 to animate the rain on the window."
@@ -67,6 +89,14 @@ class DraftChecks(unittest.TestCase):
         second["rubric"]["Directness"] = 3
         self.assertIn("rubric", verify(False))
         second["rubric"]["Directness"] = 4
+        voice = second["answers"]["Meng’s voice"]
+        voice[:] = ["n/a", "n/a", "n/a"]
+        self.assertIn("Meng’s voice", verify(False))
+        voice[:] = ["pass", "fail", "n/a"]
+        self.assertIn("Meng’s voice", verify(False))
+        voice[:] = ["pass", "pass", "fail"]
+        self.assertIn("Meng’s voice", verify(False))
+        voice[:] = ["pass", "n/a", "n/a"]
         self.assertIn("2 draft(s)", verify(True))
         draft.write_text(good + " A last-minute change.")
         self.assertIn("Files changed", verify(False))

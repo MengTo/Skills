@@ -35,9 +35,17 @@ Review the source constraints, both sets of phrase, structure, silhouette and re
 
 Read the entire draft against the installed skill and **every question** in its current `eval.md`. Check the flagged words in context. Review the whole piece even if the script found nothing. Only change confirmed problems. Keep strong sentences intact. For an edit, include a short **What changed** note outside the copy unless the user wants copy only. For fresh options and spoken scripts, keep review notes private.
 
+### Voice review
+
+Review the three questions under **Meng’s voice** in `report.json` for every candidate, including Fil suggestions.
+
+1. Replace “I love” and similar praise with what the tool does or the detail the viewer can check. The scanner blocks the phrase in new prose. Check any flagged quotation against the source and keep it only when it is a genuine verbatim quote.
+2. For a demo, read just the first line. Can someone picture the surprising thing they could do? Check the supporting detail against the material.
+3. For a [comparison or cost](voice-profile.md#comparisons-and-cost), check the versions, what each price buys and how the settings affect the result. Keep the evidence in your research notes.
+
 ## Verify before delivery
 
-Complete `review.json` for each candidate yourself. Set `context` to `pass` or `fail` for the Unslop review. Enter each rubric score from 1 to 5. At least 32/40 is required. Enter `pass` or `fail` for each No AI Slop item in the order shown under its heading. Only the detect-only and change-note questions allow `n/a` when inapplicable. Never auto-fill passing grades. The script checks completion and file identity. You make the editorial decisions.
+Complete `review.json` for each candidate yourself. Set `context` to `pass` or `fail` for the Unslop review. Enter each rubric score from 1 to 5. At least 32/40 is required. Enter `pass` or `fail` for each No AI Slop and Meng’s voice item in order. Use `n/a` only for inapplicable detect, change-note, demo or comparison questions. Never auto-fill passing grades. The script checks completion and file identity. You make the editorial decisions.
 
 ```sh
 python3 scripts/check_drafts.py verify "$work"

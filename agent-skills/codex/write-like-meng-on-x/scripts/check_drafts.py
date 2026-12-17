@@ -138,6 +138,15 @@ def evaluate(source, draft, setup, strict):
     advice = structure_advice(text, genre) if structure or (shape["penalty"] or 0) >= 1 else []
     matches = [word for word in terms[1].rstrip(".").split(", ")
                if re.search(r"(?<!\w)" + re.escape(word) + r"(?!\w)", text, re.I)]
+    # Keep source quotations intact. A reviewer checks attribution in context.
+    reaction = re.compile(r"\bI\s+(?:(?:really|absolutely|just)\s+)*love\b", re.I)
+    if reaction.search(text):
+        matches.append("I love")
+        original_text = read(source)
+        prose = re.sub(r'“[^”]+”|"[^"]+"',
+                       lambda m: " " if m[0] in original_text else m[0], text)
+        if reaction.search(prose):
+            blocked.append("Meng’s voice: replace “I love” with the action or detail")
     return dict(original=original, final=final, constraints=constraints, preservation=preserved,
                 changes=changes, voice=voice, review_words=matches, structure_advice=advice,
                 blockers=blocked)
@@ -155,6 +164,11 @@ def questions():
     required = {"Editing principles": 10, "Words to cut": 1, "Patterns to cut": 8, "Final read": 6}
     if any(len(checks.get(k, [])) < n for k, n in required.items()) or len(rubric) != 8:
         raise ValueError("Unexpected checklist or rubric. Inspect the installed versions.")
+    checks["Meng’s voice"] = [
+        "Does Meng’s own wording avoid ‘I love’ and equivalent praise? Check quoted text against its source.",
+        "For a tool demo, does the opening show a surprising thing someone can do, with evidence for it?",
+        "For comparisons or costs, are the inputs, units, settings and sources clear enough to support the claim?",
+    ]
     return checks, rubric
 
 
@@ -181,7 +195,7 @@ def process(work, action, strict):
     checks, rubric = questions()
     setup = json.loads(read(work/"setup.json"))
     pairs = files(work)
-    paths = [work/"setup.json", *[U/p for p in UNSLOP_FILES], N/"SKILL.md", N/"eval.md",
+    paths = [Path(__file__).resolve(), work/"setup.json", *[U/p for p in UNSLOP_FILES], N/"SKILL.md", N/"eval.md",
              Path(setup["voice"])/"profile.json", *[p for pair in pairs.values() for p in pair]]
     state = digest(paths)
     report = work/"report.json"
@@ -227,7 +241,8 @@ def process(work, action, strict):
             if len(answers) != len(items):
                 raise ValueError(f"{name}: incomplete {section}")
             for q, answer in zip(items, answers):
-                if answer == "n/a" and ("For detect requests" in q or "What changed" in q):
+                if answer == "n/a" and ("For detect requests" in q or "What changed" in q
+                                       or (section == "Meng’s voice" and q.startswith("For "))):
                     continue
                 if answer != "pass":
                     raise ValueError(f"{name}: No AI Slop review missing or failed: {section} {q}")

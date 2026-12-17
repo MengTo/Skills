@@ -4,7 +4,7 @@ Meng teaches by showing what he built. A reader sees something they didn't think
 
 ## Find the hook before writing the caption
 
-Check [viral posts on the same topic](x-performance.md#search-x-for-the-same-topic) for what caught people's attention. Then read [Meng's closest hits](x-performance.md#start-with-the-hits) for how he would say it. Look at the first sentence, the next thing you learn and where the post stops. For a demo, ask what someone would tell a friend about the result.
+Check [viral posts on the same topic](x-performance.md#search-x-for-the-same-topic) for what caught people's attention. Then read [Meng's closest hits](x-performance.md#start-with-the-hits) for how he would say it. Look at the first sentence, the next thing you learn and where the post stops. For a demo, ask what someone would tell a friend they can now do.
 
 - **What's surprising?** Sometimes it's what a model can do with a specific medium. Meng's [WebGL post](https://x.com/MengTo/status/2026189291085607181) gives his reaction in one line and the demo shows why. Sometimes it's how he built it. In the [driving game](https://x.com/MengTo/status/2126904192682033293), every car is code. The next five words, “So is the whole city,” make the claim bigger. Later he tells you where he used models. Keep the exception.
 - **How did it happen?** Give the shortest useful explanation. In the [landing page demo](https://x.com/MengTo/status/2089252548473688076), “orbit using mouse” gets you parallax. He gives more prompts and says which parts came from earlier projects. In [Cloud Pass](https://x.com/MengTo/status/2125995984400654658), two camera techniques fit in one sentence. If you mention three tools, the reader should know which part each made.
@@ -14,11 +14,13 @@ Put the most surprising fact early, even when it sits halfway down the brief. Re
 
 ### When the video came from someone else
 
-Look for Meng's actual take on the tool. His [WebGL post](https://x.com/MengTo/status/2026189291085607181) shows how a one-line reaction can carry a demo. His [woodland demo](https://x.com/MengTo/status/2123794210721804750) names what the model is good at and follows with the work it took to get the fog right.
+Pick the hardest thing the tool visibly pulls off. Get specific about the subject, the action and what makes it difficult. For a camera demo, what does it follow, where does it go and what detail survives the move? For an interactive demo, what can you change and what happens when you do? Keep the strongest observation. Leave out “I love” everywhere, including the second paragraph and alternate captions.
+
+In a [Fil 3D demo](https://fil.design/docs/3d-generation), “You can turn a character sketch into a 3D model and make it walk” gives the reader something to try. If the demo shows both steps, explain which tool made the model and which added the walk. This is a writing example. It makes no claim that Meng ran it.
 
 **Use his latest wording.** In [his reply about Kling](https://x.com/MengTo/status/2132825612817780801), Meng wrote “Kling 4.5 seems amazing at anime.” For a standalone demo he tried “Kling 4.5 is pretty amazing at anime” and picked the more specific “Kling 4.5 really nailed anime fights.” The hook names what the clip demonstrates. Treat the revision as editing guidance and keep it separate from the published examples.
 
-**Give the second paragraph a point.** Name the quality that impressed him. For this anime demo, Meng chose “the camera movements are incredibly accurate” over “the camera movements are insane.” Accuracy was what he wanted to highlight. Let his specific judgment stand even if another adjective appears often in his viral posts. If a second sentence helps, pick one visible example that backs up the first. Keep both sentences in the same paragraph. Skip a second compliment that says the same thing.
+**Give the second paragraph a point.** Show what the tool gets right. For this anime demo, Meng chose “the camera movements are incredibly accurate” over “the camera movements are insane.” Accuracy was what he wanted to highlight. Let his specific judgment stand even if another adjective appears often in his viral posts. If a second sentence helps, pick one visible example that backs up the first. Keep both sentences in the same paragraph. Skip a second compliment that says the same thing.
 
 When the process is known, explain it. In the [film comparison](https://x.com/MengTo/status/2132440507846639635), he gives both tools the same inputs, orients you to the split screen and explains how to plan the shots. In [his own anime project](https://x.com/MengTo/status/2112569902255288362), he planned the camera moves in 3D. That step belongs to that project alone.
 
@@ -26,13 +28,21 @@ If all you have is a finished clip, leave the missing process out. A hand-drawn 
 
 Ask what a number tells the reader. In the [city demo](https://x.com/MengTo/status/2132807983147192732), seven art styles explain the experiment. Counting frames in a fight scene tells the reader nothing about making anime with the tool. Leave out frame counts, pause cues and shot-by-shot narration in a model demo. Save timing details for a lesson about timing.
 
+### Comparisons and cost
+
+- **Find a decision the reader faces.** Compare results when you have both outputs. Otherwise compare documented capabilities or prices and say which settings they cover. A split screen tells you where each result is. It can't establish identical prompts, effort or settings.
+- **Show the difference.** Name one thing the reader can check in both outputs. For a model comparison, check the input, version, duration, resolution, sound and number of attempts where relevant. If settings differ, say how. Skip a sweeping winner.
+- **Price the thing you just described.** Check the current price for that exact input and output. Distinguish a quote per run, a plan per month and a finished project with retries. Keep the original units. Convert credits to cash only with a verified applicable rate. Credits from different services can buy different amounts.
+- **For Fil**, check the relevant [docs](https://fil.design/docs), [current pricing](https://fil.design/pricing) and the run’s Recipe when available. For an existing generation node, [`max_credits` set to 0](https://fil.design/docs/mcp-tools) gets a quote without running it. In [3D generation](https://fil.design/docs/3d-generation), starting with a drawing can cost more than starting with text. For a walking character, check whether the rig already includes the walk before adding an animation charge.
+
 ## Choose a starting point
 
 Match the amount of explanation to the format.
 
 | Material | First move | What earns the next line |
 | --- | --- | --- |
-| A demo with a clear visual payoff | Lead with the result or Meng's take on what the tool can do. | Share the step that created it when known. Let the video carry the rest. |
+| A demo with a clear visual payoff | Lead with the most surprising thing someone can do with the tool. | Share the step that created it when known. Let the video carry the rest. |
+| A tool comparison | Give the reader one concrete reason to choose. | Show the same task, the difference they can see and the cost per result when verified. |
 | A game or interactive site | Give the reader a verb. What can they do here? | A specific place, object or unexpected action. Repainting a car and playing a claw machine tell us more than “interactive world.” |
 | A personal resource list | Say what he uses the list for. | Number the entries. Put the link near the front, then the thing it helps you do or his reason for keeping it. A useful list can end on the last item. |
 | A video tutorial | Name what someone will learn and, when known, the length of the lesson. | A complete video can stand behind one line. Add verified downloads when useful. |

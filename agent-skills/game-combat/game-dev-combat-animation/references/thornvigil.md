@@ -1,6 +1,6 @@
 # Thornvigil specifics
 
-Repo: `git@github.com:MengTo/thornwake.git`; standalone checkout `/Users/mengto/Downloads/Projects/thornwake` and its worktrees. Follow `AGENTS.md`:
+Repo: `git@github.com:MengTo/thornwake.git`; standalone checkout `<path-to>/thornwake` and its worktrees. Follow `AGENTS.md`:
 - standing authorization to commit, push and publish;
 - the 50 MB upload limit, with sizes reported in exact bytes;
 - a changelog entry with real 2880×1800 screenshots;

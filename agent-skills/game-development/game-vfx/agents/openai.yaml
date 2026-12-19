@@ -1,0 +1,4 @@
+interface:
+  display_name: "Game VFX"
+  short_description: "Build elemental spells that react to the world"
+  default_prompt: "Use $game-vfx to make a lightning strike travel through water, hit the correct enemies and read clearly at gameplay scale."

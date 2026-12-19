@@ -23,6 +23,14 @@ Explore [Room 07](https://mengto.com/) or [install all five skills together](ROO
 4. [Model retro consoles](agent-skills/3d/model-retro-consoles/SKILL.md) — Recreate worn plastic, curved controller cables and a beige Pentium PC with a CRT monitor.
 5. [Animate the sign above the bed](agent-skills/3d/animate-a-station-sign/SKILL.md) — Sweep between Japanese lettering, Tokyo weather and air quality on a glowing sign.
 
+## Alderford game skills
+
+I spent 7 days building *Alderford*, an isometric ARPG. These are the three skills behind the spells, the characters and the work it took to make the world feel real.
+
+1. [Game VFX](agent-skills/game-development/game-vfx/SKILL.md) — Study a spell in Muse Video 2, then build it in three.js. Make lightning travel through water and hit only the creatures touching it.
+2. [Character Rig](agent-skills/game-development/character-rig/SKILL.md) — Rig Tripo3D characters in separate parts. Keep a sword in its grip, fit a troll’s armor and plant eight spider feet on a staircase.
+3. [AAA Realism Persistence](agent-skills/game-development/aaa-realism-persistence/SKILL.md) — Play the same encounter, compare frames and fix what still looks wrong. Check the camera, lighting, rain, trees and water on the way back.
+
 ## Halcyon pixel game skills
 
 Three skills from *Halcyon*, a 2D pixel art souls-like I built in the browser. Each one includes a starter you can open and play with no install. Its art is drawn in code.
@@ -243,6 +251,16 @@ agent-skills/
       demo/
   game-development/
     README.md
+    game-vfx/
+      SKILL.md
+      references/
+      scripts/
+    character-rig/
+      SKILL.md
+      references/
+    aaa-realism-persistence/
+      SKILL.md
+      references/
     build-first-person-spellblade/
       SKILL.md
       assets/
@@ -447,7 +465,7 @@ Conventions:
 
 ## Current library
 
-This snapshot contains **301 skills** across twelve categories.
+This snapshot contains **304 skills** across twelve categories.
 
 Use `find agent-skills -name SKILL.md | sort` for the source of truth.
 
@@ -615,9 +633,11 @@ Combat animation and combat skills that read and look like Diablo IV, measured a
 - `lightning-energy-skill-vfx` - a skill's effects as one language in Three.js: lightning that reaches out as a stepped leader, flares, holds and fades, one discharge at a time, with forks of forks and hair-fine branchlets; a storm-cloud orb with plasma-globe arcs that churns in place and carries its own torn black shadow; ground strikes that crawl along the stone's cracks; refraction-only air fronts, sparks, fractured debris and ink-negative impact frames, with a reusable module, a five-beat demo on a scanned CC0 floor and a blind-judged scorecard.
 - `water-crystal-skill-vfx` - a water and crystal skill's effects as one language in Three.js: clear water that bends and mirrors instead of glowing teal; a sphere-traced water orb whose drop modes, capillary rings and drifting warp deform it in place, with a crisp inverted horizon and a silver rim; beaded streams wound up out of tide pools, a lash that whips into a torn, lopsided splash crown, and analytic ripple rings and rain; quartz traced against its own planes (total internal reflection, a clamped dispersion fringe, fracture discs, a white-hot root glow and a climbing resonance band) that grows out of the water and shatters into splinters resting on the rock with real contact; flat mirror pools with a moon-glitter column on a tidal rock flat laid out from target images, with a reusable module, a five-beat demo on a scanned CC0 floor and a target-image scorecard.
 
-### Game development (46)
+### Game development (49)
 
 Playable Three.js and browser-game workflows. See the [game-development guide](agent-skills/game-development/README.md) for the skill-selection table and system boundaries.
+
+See [Alderford game skills](#alderford-game-skills) for reactive spell effects, multipart character rigs and visual testing in motion.
 
 From Brackenmere, use [First-person spellblade](agent-skills/game-development/build-first-person-spellblade/SKILL.md) for sword grip and off-hand casting, [Elemental spells](agent-skills/game-combat/build-elemental-spells/SKILL.md) for the effects and hits, and [Wayfinder HUD](agent-skills/game-development/build-wayfinder-hud/SKILL.md) for the illustrated map, portrait, skill slots and logo.
 

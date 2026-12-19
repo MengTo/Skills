@@ -1,0 +1,4 @@
+interface:
+  display_name: "AAA Realism Persistence"
+  short_description: "Match a visual target through repeated gameplay tests"
+  default_prompt: "Use $aaa-realism-persistence to match this playable scene to my reference, then verify it in motion across weather and camera changes."

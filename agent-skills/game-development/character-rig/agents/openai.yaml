@@ -1,0 +1,4 @@
+interface:
+  display_name: "Character Rig"
+  short_description: "Fix foot plants, weapon grips and creature movement"
+  default_prompt: "Use $character-rig to fix my creature’s walk, gear and attack, then verify each contact in the game."

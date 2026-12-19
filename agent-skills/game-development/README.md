@@ -8,6 +8,9 @@ Start with the narrowest matching skill. Combine skills only when the task cross
 
 | Need | Start with |
 | --- | --- |
+| Turn a Muse Video 2 study into a three.js spell that reacts to water, terrain and creatures | [Game VFX](game-vfx/SKILL.md) |
+| Rig a multipart Tripo3D character, fit armor and solve weapon, foot and bite contacts | [Character Rig](character-rig/SKILL.md) |
+| Iterate on a visual target until it holds up in motion, on a second route and under load | [AAA Realism Persistence](aaa-realism-persistence/SKILL.md) |
 | [Design an Environmental Mystery](design-an-environmental-mystery/SKILL.md) | Place physical clues, track discoveries and reward a deduction with an optional Easter egg. |
 | Build a 2D pixel-art action game with rolls, parries, telegraphed enemies and hitstop | [Pixel game](pixel-game/SKILL.md) |
 | Add ripples, bloom, lens bends and a light map over a canvas game | [Pixel game shaders](pixel-game-shaders/SKILL.md) |
@@ -85,6 +88,8 @@ Start with the narrowest matching skill. Combine skills only when the task cross
 - [`ship-web-games`](ship-web-games/SKILL.md) — release an exact verified commit and prove the deployed game separately from local readiness.
 
 ## Important boundaries
+
+Use the [Alderford workflows](../../README.md#alderford-game-skills) together when a spell depends on a moving hand or a visible ground contact. Start with the rig for the physical anchor, Game VFX for the response and AAA Realism Persistence for matched replays and regression checks.
 
 - `build-threejs-enemy-systems` defines portable enemy content and runtime orchestration; `build-game-monster-system` owns individual rig and animation conformance; `tune-enemy-ai` decides what an enemy should do.
 - `design-action-combat` defines individual combat verbs and outcomes; `design-game-encounters` composes those verbs into pressure and pacing.

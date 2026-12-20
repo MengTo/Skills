@@ -1,0 +1,4 @@
+interface:
+  display_name: "Plan a YouTube Tutorial"
+  short_description: "Turn project history into a demo-led tutorial"
+  default_prompt: "Use $plan-youtube-tutorial to build a roughly 30-minute Tutorial.MD from the actual project history, with prompts, visual layouts, and spoken dialogue."

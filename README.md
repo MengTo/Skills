@@ -31,6 +31,13 @@ I spent 7 days building *Alderford*, an isometric ARPG. These are the three skil
 2. [Character Rig](agent-skills/game-development/character-rig/SKILL.md) — Rig Tripo3D characters in separate parts. Keep a sword in its grip, fit a troll’s armor and plant eight spider feet on a staircase.
 3. [AAA Realism Persistence](agent-skills/game-development/aaa-realism-persistence/SKILL.md) — Play the same encounter, compare frames and fix what still looks wrong. Check the camera, lighting, rain, trees and water on the way back.
 
+## From project history to a YouTube tutorial
+
+Alderford was already playable when I made the first Git commit. To show how I got there, I went back to my first prompt and the correction I sent when the game looked blurry on my Retina display.
+
+1. [Create Project History](agent-skills/workflow/create-project-history/SKILL.md) · Save the prompts, corrections, tools, models, assets and sources in a private `HISTORY.md`. The [example](agent-skills/workflow/create-project-history/references/example.json) keeps two identical prompts because they refer to different screenshots.
+2. [Plan a YouTube Tutorial](agent-skills/video-editing/plan-youtube-tutorial/SKILL.md) · Turn those decisions into a `Tutorial.MD` with five hands-on chapters, screen layouts, illustrated storyboards and spoken dialogue. Try the [30-minute timing example](agent-skills/video-editing/plan-youtube-tutorial/references/example.json).
+
 ## Halcyon pixel game skills
 
 Three skills from *Halcyon*, a 2D pixel art souls-like I built in the browser. Each one includes a starter you can open and play with no install. Its art is drawn in code.
@@ -335,6 +342,11 @@ agent-skills/
     unsplash-asset-images/
       SKILL.md
   video-editing/
+    plan-youtube-tutorial/
+      SKILL.md
+      agents/
+      references/
+      scripts/
     review-video-scenes/
       SKILL.md
       agents/
@@ -435,6 +447,11 @@ agent-skills/
       REFERENCES.md
   workflow/
     README.md
+    create-project-history/
+      SKILL.md
+      agents/
+      references/
+      scripts/
     release-threeui-demo/
     workflow-progress-screenshots/
     workflow-score-to-target/
@@ -470,7 +487,7 @@ Conventions:
 
 ## Current library
 
-This snapshot contains **305 skills** across twelve categories.
+This snapshot contains **307 skills** across twelve categories.
 
 Use `find agent-skills -name SKILL.md | sort` for the source of truth.
 
@@ -568,7 +585,9 @@ Image sourcing, video and likeness skills:
 - `html-reel` - turn a tweet, video or landing page into a 9:16 reel with every cut on a word.
 - `url-to-motion-design` - turn a launch film or post at a URL into Fil HTML motion scenes.
 
-### Video editing (13)
+### Video editing (14)
+
+- [Plan a YouTube Tutorial](agent-skills/video-editing/plan-youtube-tutorial/SKILL.md) · Start with the demo and audience questions, build five lessons around the real prompts, then check the time spent in each layout.
 
 - [Review Video Scenes](agent-skills/video-editing/review-video-scenes/SKILL.md) — Check each shot against the approved opening. List fixes for existing scenes by timecode for approval and correct new ones as you build them.
 
@@ -719,10 +738,11 @@ Visual styles and page moods:
 Additional interaction, narrative, and product systems:
 - `ambient-section-particles`, `beam-glow-states`, `documentary-brutalist-agency`, `editorial-portfolio-chapters`, `editorial-service-booking`, `falling-leaves`, `html-demo`, `liquid-metal-border`, `operational-enterprise-ai`, `pointer-trail-emitter`, `product-proof-saas`, `reveal-hover-effect`, `scroll-progress-timeline`, `scroll-scrubbed-visual-sequence`, `scroll-scrubbed-word-reveal`, `scroll-world-storytelling`, `shaders-cursor-ripples`, `thinking-orbs`
 
-### Workflow (5)
+### Workflow (6)
 
 How to work with agents on a real project: the rules repeated in every thread, turned into procedures with scripts. See the [workflow guide](agent-skills/workflow/README.md).
 
+- [Create Project History](agent-skills/workflow/create-project-history/SKILL.md) · Preserve the original prompts and connect each major change to the tools, skills, assets and references behind it.
 - [Release a ThreeUI Demo](agent-skills/workflow/release-threeui-demo/SKILL.md) - capture a 4K60 master, ship the interactive preview and three skills, and prepare platform-specific Fil posts.
 - `workflow-progress-screenshots` - send real screenshots of the start, key moment and result as work progresses, unasked, with headless capture and side-by-side scripts.
 - `workflow-score-to-target` - score work out of 10 on an anchored rubric, judge it independently, and improve round by round until every item hits the target.

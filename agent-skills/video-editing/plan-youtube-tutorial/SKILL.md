@@ -1,0 +1,37 @@
+---
+name: plan-youtube-tutorial
+description: Plan or update a hands-on YouTube tutorial in Tutorial.MD from the real project, its first prompts, audience questions and analytics. Use for a roughly 30-minute build breakdown with five chapters, Codex demos, source-backed skills, illustrated storyboards, presenter layouts and recordable dialogue.
+---
+
+# Plan a YouTube tutorial
+
+Deliver the lesson in the project’s existing `Tutorial.MD`. For a new project, put it in the project root. Plan from what the creator built, the decisions they made and what a viewer can repeat in the browser. A planning request covers writing, sourcing, storyboards and previews. Keep publishing, paid generations, voice production and editing an existing master separate.
+
+If a project has a local `HISTORY.md`, use it to find the first request, tools and asset records. Verify the original evidence before quoting. For an incomplete history, use [Create Project History](../../workflow/create-project-history/SKILL.md) when available or trace the same records directly. Keep the project history private.
+
+## Recover the build
+
+1. Read the current brief, corrections, existing script and project instructions. Preserve approved dialogue, timing, performance and shots outside the requested edits. Keep a private baseline. Use [Review Video Scenes](../review-video-scenes/SKILL.md) if available. Check whether new material still teaches what the opening promises.
+2. Trace the first user message in the project thread. Recover its actual attachment or URL, named skill, follow-up correction, early output and first working result. Check the project’s earliest files as well as Git. Distinguish a prototype from a later sprint. If the first commit already contains a game, say so in the source notes. Never substitute a tidy teaching prompt for a historical one.
+3. Use the [research guide](references/research.md) to check the creator’s X post, replies and saved references, the top comparable YouTube uploads from the preceding two months, Studio retention, local cuts and the actual tools. Associate each reference with the specific choice it changes. Keep audience records, analytics and private media out of public resources.
+4. Map the complete set of supported skill names. Distinguish skills used to build the project, guides checked, tools or MCP connections used, skills the creator published later, and film production. Installation by itself proves no use. Include current install links and a first action for the most useful guides. Put the full list in one compact linked index if it would crowd the dialogue.
+
+## Shape the lesson
+
+- Start with the author’s post and an immediate demonstration of the finished result. Protect precise wording the creator chose. By the first minute, state what the viewer will be able to make, introduce the creator and make the five steps clear. If a sponsor is unconfirmed, reserve a removable point after a real result. Keep the unsponsored edit continuous. No invented brand or ad read.
+- Show where to start on an empty machine. Open the relevant project folder in Codex. Show where Plugins lives, what to connect and how to install and invoke a skill. Verify a working connection without spending credits. Give viewers a route using existing files when a service is optional. Use prompts, references, real tools and browser interaction throughout. Omit code and terminal instructions when the user asks for a prompting tutorial.
+- Carry something the viewer recognizes into the next chapter. Work from an initial input through one prompt, a visible problem, the creator’s correction and the browser result. A viewer who could follow every step with only the finished game would be learning to play. Include what to build and why. For an ARPG, see the [worked chapter guide](references/build-lessons.md).
+- Work from the creator’s own published writing and spoken tutorials. Use their preferred writing skill and draft checks when available. [My writing guide](../../codex/write-like-meng-on-x/SKILL.md) illustrates how to study a speaker’s pacing and choices. Preserve the actual creator’s language and expertise. Keep an honest mistake when it explains a correction. Exclude filler, staged questions, count-based slogans, imaginary live reactions, claims unsupported by the recording and production instructions on the mic. Preserve a genuine viewer’s question with attribution.
+- Read each talking point **by itself**. A builder should understand what to try, which input or tool matters and how to judge the result. Then read each adjacent pair of paragraphs aloud. If they both introduce the same idea, keep the one that explains a decision. Leave quiet time for typing, reading results, playback, comparisons and listening.
+
+## Assemble Tutorial.MD
+
+1. Start with the timed breakdown. Use an opening, five numbered teaching chapters and a close unless the brief specifies otherwise. Divide each with a blank line, `---` and a blank line. Include bullets for **Resources**, **Talking points**, **Skills** and **Layout** in every section. Resources should open the exact example, guide or original creator. Put the actual layout image immediately under the label. Never replace it with a sentence or a link to open elsewhere.
+2. Include a black-and-white storyboard for every title and chapter. Each chapter title animates for 1–2 seconds on entry, with the spoken phrase over the action. Show the start, readable pose and handoff in the boards. Use the [visual guide](references/picture.md) for composition, depth, camera and approval rules.
+3. Below the breakdown, interleave planned 16:9 frames with **only words the creator will say**. No tables, shot directions, production requirements, analytics, annotations, code, or repeated topic summaries in the read. Use real images of the planned output with the approved presenter inset. Keep any source, evidence or production appendix separate and linked at the top.
+4. Work out the edit in seconds. Measure full-screen demos and framed presentations by their duration. On a 30-minute plan aim for 15 minutes full-screen with the presenter and 3–6 minutes in framed presentations. Vary the remaining time with live workspaces, visual comparisons, whole models, listening and direct explanations. Treat chapter animation as part of the incoming interval, never extra runtime.
+5. Verify local links, chapter math, text fit, camera placement, sources, title boards, image dimensions and the final rendered Markdown at desktop and narrow widths. Optionally use [the timing checker](references/picture.md#check-the-clock). Report uncertainties and pending production work accurately. Hand back the document and direct links to the most useful frames.
+
+## When production is requested
+
+Confirm the presenter and voice once. Honor a previous choice. If the creator uses an avatar, ask which look to use before planning a new render. Use only authorized voices and likenesses. Check the first sentence, a technical line and the closing against the approved sample for cadence, accent and pronunciation. Preserve facial performance and lip timing as delivered. Never repair a mouth locally. Reserve at least **one hour of active polishing per scene**, record the work actually done and verify every scene in motion. A storyboard or plan does not fulfill production hours. Respect permissions, approved spending limits and the applicable image-model and render instructions.

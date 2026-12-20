@@ -1,0 +1,4 @@
+interface:
+  display_name: "Create Project History"
+  short_description: "Trace project prompts, assets and credits in HISTORY.md"
+  default_prompt: "Use $create-project-history to create or update HISTORY.md for this project from the original prompts, files, Git, and verified tool and asset records."

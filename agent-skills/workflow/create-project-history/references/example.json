@@ -1,0 +1,60 @@
+{
+  "project": "River Light",
+  "coverage": "Fictional training example covering the project notes on May 12, 2026. The first screenshot is missing.",
+  "sections": [
+    {
+      "title": "Milestones",
+      "items": [
+        {
+          "name": "Lamp placement",
+          "status": "Changed",
+          "detail": "P001 moved the lamp. P002 corrected the same placement from the opposite bank."
+        }
+      ]
+    },
+    {
+      "title": "Tools and sources",
+      "items": [
+        {
+          "name": "Three.js",
+          "status": "Used",
+          "detail": "Rendered the scene in the browser. The precise build was not recorded.",
+          "sources": [
+            [
+              "Three.js repository",
+              "https://github.com/mrdoob/three.js"
+            ]
+          ]
+        },
+        {
+          "name": "Sound",
+          "status": "Unknown",
+          "detail": "No audio manifest survived."
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "P001",
+      "kind": "Prompt",
+      "time": "2026-05-12T10:05:00+08:00",
+      "text": "move the lamp",
+      "attachment": "First screenshot unavailable."
+    },
+    {
+      "id": "P002",
+      "kind": "Correction",
+      "time": "2026-05-12T10:23:00+08:00",
+      "text": "move the lamp",
+      "note": "The second screenshot shows the opposite bank."
+    },
+    {
+      "id": "P003",
+      "kind": "Decision",
+      "time": null,
+      "text": "Use the second version.",
+      "note": "Recorded after the second request. Exact time unknown."
+    }
+  ]
+}

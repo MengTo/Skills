@@ -53,7 +53,7 @@ The switch goes in the approval list at 00:00:01.300. The 2× enlargement goes i
 - `rate` is the constant timeline frame rate. Use a number or an exact string such as `"30000/1001"`. `frames` is the total frame count. For variable-rate material map presentation timestamps to the edit timeline first.
 - Give each scene a distinct integer `number`, an inclusive `start` and an exclusive `end` in zero-based frames. List scenes in time order. Set `origin` from the starting cut to `existing`, `locked`, `new` or `unknown`. The default is `unknown`. Only a genuinely absent scene qualifies as new.
 - Optional `cues` use absolute integer **milliseconds** for `begin` and `finish` plus the original `text`. Assign a line spanning a cut once. A line can continue over a cut without being clipped.
-- Optional `layers` describe raster sources at their largest displayed size. Measure the usable input `crop` and actual `display` area as pixel pairs. Supply `name` and the absolute frame `at` if known. The scene start is the default. An enlargement is a reason to look closer. Vector artwork rendered at final size needs no raster ratio.
+- Optional `layers` describe raster sources at their largest displayed size. Measure the usable input `crop` and actual `display` area as pixel pairs. Keep fractional pixels when the camera moves. Supply `name` and the absolute frame `at` if known. The scene start is the default. An enlargement is a reason to look closer. Vector artwork rendered at final size needs no raster ratio.
 - Optional `findings` are observations from a reviewer. Give the absolute frame `at`, `kind` (`confirmed`, `taste` or `check`), `issue`, `evidence`, `fix` and `protect`. For a check, describe the needed test in `fix`. Use `severity` of `block` for release blockers, `major` for substantive problems or `minor` for polish. Default is `major`.
 - If the change extends past its first frame, give the optional exclusive end `until` in absolute frames. All scenes sharing any of those frames enter the same decision. A gap in the picture map puts the change on hold. Without `until`, only the frame at `at` is tested. Split a scene at a protection boundary or conservatively mark the entire scene locked.
 - Use `"affects": [1, 3]` inside a finding when the change also touches scenes 1 and 3. The strictest status wins. A locked range stays protected. Unknown history stays on hold. Any existing scene requires approval. Pure checks stay open.
@@ -62,6 +62,24 @@ The switch goes in the approval list at 00:00:01.300. The 2× enlargement goes i
 The scene map lists origin, picture in and out, the earliest and latest assigned caption times and any extra time needed across cuts. Keep those words intact. Listen before labeling a caption crossing a defect.
 
 Clocks show elapsed time rounded to milliseconds. Frame numbers remain exact. The helper cannot tell if a shot is genuinely new, if the review covered every frame or if the user approved anything. Verify those separately.
+
+## Check a prompt as it appears
+
+Add these optional fields at the top of a local scene list. Keep private prompt records out of a shared report. The checker prints card numbers and times. Other fields such as captions and issue descriptions can still contain private text.
+
+```json
+{
+  "promptRecords": {"P1": "Leave the hinge still. Turn the handle."},
+  "promptCards": [
+    {"at": 12, "full": 68, "until": 177, "credit": "excerpt", "record": "P1", "text": "Turn the handle."},
+    {"at": 180, "full": 219, "until": 286, "credit": "example", "text": "Show me the other side."}
+  ]
+}
+```
+
+Use absolute frame numbers. `at` is the first appearance and `until` is the first absent frame. `full` is when the final word becomes readable. End the range when the wording stops being readable. If the card never completes, use `null`. If you have yet to check, omit `full`. Split interrupted holds. The helper lists every readable hold, reports missing timing and flags cards crossing picture changes or gaps. It omits the prompt text and private record IDs from this table. Check separately for sensitive content in supplied captions or notes. Check the hold by reading it at normal speed.
+
+Use `original` for a whole request, `excerpt` for a continuous passage and `example` for a clearly labeled demonstration. An omitted credit goes to review. For quotes, supply the cited record ID. Checks ignore spacing and line breaks, preserving punctuation and case. Inspect omissions that could change the meaning, especially negation and amounts. An exact match still needs the correct project, input, tool and output. A mismatch alone cannot establish that someone invented a prompt.
 
 ## Presenter measurements
 

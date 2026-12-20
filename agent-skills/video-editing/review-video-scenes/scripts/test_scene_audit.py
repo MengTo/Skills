@@ -29,6 +29,68 @@ def section(markdown, name):
 
 
 class TestSceneAudit(unittest.TestCase):
+    def test_attributes_only_the_supplied_request_and_keeps_text_private(self):
+        data = example()
+        data["promptRecords"] = {"private-ref": "Remove the 2.1× crop.\nKeep both feet."}
+        good = dict(at=1, full=4, until=30, text="Remove the 2.1× crop. Keep both feet.",
+                    credit="original", record="private-ref")
+        data["promptCards"] = [
+            good, dict(good, text="Keep both feet.", credit="excerpt"),
+            dict(good, text="Hold both shoes.", credit="example"),
+            dict(good, text="Remove the 21× crop. Keep both feet."),
+            dict(good, text="Remove the crop.", credit="excerpt"),
+            dict(good, record="missing"),
+            dict(good, text="eep both feet.", credit="excerpt"),
+        ]
+        snapshot = deepcopy(data)
+        report = qa.audit(data)
+        self.assertEqual(snapshot, data)
+        self.assertIn("7 on-screen prompts", report)
+        self.assertEqual(report.count("| Prompt wording |"), 4)
+        self.assertEqual(report.count("26 frames · 0.868s"), 7)
+        self.assertIn("| Card 3 | S1 | example | f1–29 | f4", report)
+        self.assertIn("Original wording differs", report)
+        self.assertIn("Cited request unavailable", report)
+        for value in ("feet", "21×", "shoes", "private-ref", "missing"):
+            self.assertNotIn(value, report)
+
+    def test_unlabeled_card_renders_past_the_cut(self):
+        data = example()
+        data["promptCards"] = [dict(at=10, full=33, until=45, text="Example"),
+                               dict(at=30, full=None, until=60, text="Partial", credit="example"),
+                               dict(at=60, until=90, text="Unknown", credit="example")]
+        report = qa.audit(data)
+        self.assertIn("| S1, S2 | Prompt wording | Card 1", report)
+        self.assertIn("Identify the original request", report)
+        self.assertIn("Full wording at f33 for 12 frames (0.400s)", report)
+        self.assertIn("| S2 | Prompt wording | Card 2", report)
+        self.assertIn("Complete wording never appears", report)
+        self.assertIn("| Never | 0 frames |", report)
+        self.assertIn("| Check | Unknown |", report)
+        self.assertIn("Check when the last word appears", report)
+        self.assertNotIn("awaiting approval", report)
+
+    def test_invalid_prompt_inputs(self):
+        d = dict(at=4, full=7, until=15, text="Sample")
+        for bad in (dict(full=15), dict(at=8), dict(until=91), dict(text=" "),
+                    dict(text=23), dict(credit="wrong"), dict(record={}, credit="original"),
+                    dict(credit=[]), dict(full=False), dict(full=2)):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                qa.audit(dict(example(), promptCards=[dict(d, **bad)]))
+        for wrong in ([], {"": "Sample"}, {"p": 3}):
+            with self.assertRaises(ValueError):
+                qa.audit(dict(example(), promptRecords=wrong))
+
+    def test_fractional_source_sizes(self):
+        data = example()
+        layer = dict(at=1, crop=[474.55, 249.6331], display=[3840, 2020], name="Control")
+        data["scenes"][0]["layers"] = [layer]
+        self.assertIn("8.092× width", qa.audit(data))
+        for bad in (True, "31.5", 0.0, float("nan"), float("inf"), -4):
+            layer["crop"][0] = bad
+            with self.assertRaises(ValueError):
+                qa.audit(data)
+
     def test_presenter_does_not_double_count_dissolves(self):
         data = example()
         data["presenter"] = {

@@ -6,6 +6,7 @@ from collections import Counter, defaultdict
 from fractions import Fraction
 from html import escape
 import json
+import math
 from pathlib import Path
 import re
 
@@ -106,10 +107,13 @@ def route(states):
     return next(key for key in ROUTES if key in states)
 
 
-def dimensions(pair, where):
+def dimensions(pair, where, *, fractional=False):
     require(isinstance(pair, list) and len(pair) == 2, f"{where} needs [width, height]")
     for x in pair:
-        require(integer(x, where) > 0, f"Zero dimension at {where}")
+        if fractional:
+            require(type(x) in (int, float) and 0 < x and math.isfinite(x), f"Invalid size at {where}")
+        else:
+            require(integer(x, where) > 0, f"Zero dimension at {where}")
     return pair
 
 
@@ -170,6 +174,64 @@ def presenter(spec, frames, clock, limits, leads):
     return subtitle
 
 
+def check_cards(cards, records, frames, clock, limits, leads):
+    """Compare supplied wording locally. Never reproduce the card or its source in the report."""
+    require(isinstance(records, dict), "promptRecords needs an object")
+    for key, text in records.items():
+        require(isinstance(key, str) and key.strip() and isinstance(text, str) and text.strip(),
+                "Prompt records need nonempty string IDs and text")
+    holds = []
+    for i, card in enumerate(rows(cards, "promptCards"), 1):
+        ref = f"Card {i}"
+        a, b = [integer(card.get(k), ref + " " + k) for k in ("at", "until")]
+        require(a < b <= frames, "Invalid range for " + ref)
+        affected = [n for n, (x, y) in limits.items() if x < b and a < y]
+        who = ", ".join(f"S{n}" for n in affected) or "Unmapped"
+        issues = []
+        text = card.get("text")
+        require(isinstance(text, str) and text.strip(), ref + " needs text")
+        label = card.get("credit", "unlabeled")
+        require(label in ("original", "excerpt", "example", "unlabeled"),
+                "Unknown credit for " + ref)
+        if label in ("original", "excerpt"):
+            key = card.get("record")
+            require(key is None or isinstance(key, str), "Bad record ID for " + ref)
+            if key not in records:
+                issues.append("Cited request unavailable. Verify before attribution.")
+            else:
+                # Ignore wrapping. Preserve case, spelling, signs, punctuation and tool versions.
+                given = " ".join(text.split())
+                source = " ".join(records[key].split())
+                if label == "original" and given != source:
+                    issues.append("Original wording differs. Check the request or label the example.")
+                if label == "excerpt" and not re.search(r"(?<!\w)" + re.escape(given) + r"(?!\w)", source):
+                    issues.append("Excerpt is not continuous in the cited request.")
+        elif label == "unlabeled":
+            issues.append("Identify the original request, excerpt or teaching example.")
+        tail = ""
+        first, duration = "Check", "Unknown"
+        if "full" not in card:
+            issues.append("Check when the last word appears.")
+        elif card["full"] is None:
+            first, duration = "Never", "0 frames"
+            issues.append("Complete wording never appears.")
+        else:
+            full = integer(card["full"], ref + " full")
+            require(a <= full < b, "Invalid complete-text frame for " + ref)
+            tail = f" Full wording at f{full} for {b-full} frames ({float(clock(b-full))/1000:.3f}s)."
+            first = f"f{full} · {stamp(clock(full))}"
+            duration = f"{b-full} frames · {float(clock(b-full))/1000:.3f}s"
+        holds.append((a, i, f"| {ref} | {who} | {label} | f{a}–{b-1} | {first} | {duration} |"))
+        if len(affected) > 1:
+            issues.append("Check legibility across the picture change.")
+        if sum(min(b, limits[n][1]) - max(a, limits[n][0]) for n in affected) < b - a:
+            issues.append("Check time outside mapped scenes.")
+        if issues:
+            note = f"{ref} · f{a}–{b-1}. " + " ".join(issues) + tail
+            leads.append((clock(a), who, "Prompt wording", note))
+    return [row for _, _, row in sorted(holds)]
+
+
 def audit(data, srt=False):
     require(isinstance(data, dict), "Expected a JSON object")
     rate = Fraction(str(data.get("rate")))
@@ -209,14 +271,16 @@ def audit(data, srt=False):
             windows[n].append((p, q))
         for layer in rows(s.get("layers", []), f"Scene {n} layers"):
             name = label(layer.get("name"), f"Scene {n} layer name")
-            w, h = dimensions(layer.get("crop"), f"S{n} crop")
-            x, y = dimensions(layer.get("display"), f"S{n} display")
+            w, h = dimensions(layer.get("crop"), f"S{n} crop", fractional=True)
+            x, y = dimensions(layer.get("display"), f"S{n} display", fractional=True)
             at = integer(layer.get("at", a), f"S{n} layer at")
             require(a <= at < b, f"Layer outside scene {n}")
             layers += 1
             if x > w or y > h:
                 leads.append((clock(at), f"S{n}", "Raster enlargement",
                               f"{name} · {w}×{h} to {x}×{y} · {x/w:.3f}× width, {y/h:.3f}× height. Check native detail."))
+    cards = data.get("promptCards", [])
+    holds = check_cards(cards, data.get("promptRecords", {}), frames, clock, limits, leads)
     if edge < frames:
         leads.append((clock(edge), "End", "Picture map", f"{frames-edge} unmapped frames."))
 
@@ -292,6 +356,9 @@ def audit(data, srt=False):
     else:
         result.append(f"{len(scenes)} scenes · {frames} frames at {rate} fps · {stamp(clock(frames))} · "
                       f"{layers} raster measurements")
+        if cards:
+            noun = "prompt" if len(cards) == 1 else "prompts"
+            result.append(f"{len(cards)} on-screen {noun} · verify the action, source and reading time.")
         counts = Counter(origins.values())
         result.append(" · ".join(f"{counts[k]} {k}" for k in ROUTES))
         if "presenter" in data:
@@ -306,6 +373,11 @@ def audit(data, srt=False):
                            "| ID · severity · basis | Moment · affected ranges | Issue and evidence | Proposed action | Protect |",
                            "| --- | --- | --- | --- | --- |"])
             result.extend(row[-1] for row in sorted(group))
+    if holds:
+        result.extend(["", "## On-screen prompts · check the full wording at playback speed", "",
+                       "Credit is the supplied label. Frame ranges include the last visible frame.", "",
+                       "| Card | Scene | Credit | Visible | Complete from | Readable hold |",
+                       "| --- | --- | --- | --- | --- | --- |", *holds])
     if leads:
         result.extend(["", "## Inspection leads · check before proposing edits", "",
                        "| Time | Source | Check | Observation |", "| --- | --- | --- | --- |"])

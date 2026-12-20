@@ -4,6 +4,7 @@ Use these checks on each applicable scene. Make a note when the first problem ap
 
 ## The lesson
 
+- **Protect the requested demonstration.** Before proposing a cut, locate the surviving setup, action and result. If this is the only time the viewer can see a required step, replace or shorten the weak example. A link in the guide cannot stand in for a requested hands-on demonstration.
 - **Filler.** Try removing the line on paper. If the viewer still knows what to try, why it matters and how to tell it worked, propose the cut. Look for throat clearing, teasers, recaps, generic praise, forced questions and a conclusion that repeats the result. Keep a natural breath, a useful pause after a click and a personal observation grounded in the work.
 - **AI slop.** Identify the weak line or shot. Flag stock reactions, invented suspense, claims about what everyone misses, a prompt that could describe any project or a montage of tools with no result. Name the specific choice and show its effect. Avoid guessing how a weak passage was made.
 - **Pointing at nothing.** Freeze at “here,” “this,” “watch” or “see how.” What changes at that instant? Name the changed part. Drop the cue if the change is obvious. Pair each instruction with the real action and enough time to read the result.
@@ -15,6 +16,7 @@ Use these checks on each applicable scene. Make a note when the first problem ap
 ## Evidence and demonstrations
 
 - Check every number, quote, version, price, duration, credit, comparison, first-person experience and result against a primary source. Keep an estimate distinct from a measurement. A missing record means **unverified**. Remove or qualify unsupported material in the proposal. Never invent a replacement.
+- Start timing a typed prompt when its last word becomes readable. Follow the full text through the cut. Check that the viewer can read the request before the result replaces it. Keep a corrected prompt beside the failure it addresses.
 - Match the displayed prompt to the original request and output. Preserve exact wording when attributed. Label shortened excerpts, reconstructions, suggested prompts and fresh tests. Keep the creator’s decisions, the agent’s work and outside inspiration distinct. A bookmark earns a place when a technique improves something on screen. Attribute it.
 - Check the actual tool, version, inputs and order of operations. Show the key steps a viewer needs to reproduce the result, including the evaluated alternatives and why one was chosen. Do not start a from-scratch lesson with the finished render as an input. For Meng’s images and edits use only Seedream 5.0 or 5.5, including the exact requested variant. Never substitute GPT Image. If the tool is unavailable, flag the missing step.
 - Show the real control in the relevant version, the click and its effect. Check the browser, cursor, selected state and labels. A clearly identified working simulation can teach a concept. Never present a mock screen, generated result or old recording as a live action it cannot document. Hide sensitive material without hiding the lesson.

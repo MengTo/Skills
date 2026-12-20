@@ -53,4 +53,6 @@ Use these checks on each applicable scene. Make a note when the first problem ap
 
 ## Delivery
 
+Check chapter markers, player links, exercise prompts and companion guides against the same export. Follow the links into the actual shot. Distinguish a useful setup from a jump to the wrong subject. A printed time may omit frames. When proposing an omission, list any links and examples that would disappear with it. Flag rejected examples wherever they recur. Keep practice requests, summaries and verbatim dialogue distinct.
+
 Watch the actual export at normal speed. Verify dimensions, frame cadence, color, final audio, caption sync, opening and ending frames, chapter joins and the latest correct source version. Check for black frames, freezes, duplicate frames, compression artifacts and unintended speed changes. Confirm the approved opening still matches. Call out checks that were only sampled. Keep review copies separate from the master and leave unresolved items visible.

@@ -304,3 +304,61 @@ class TestSceneAudit(unittest.TestCase):
                 data = example()
                 data["scenes"][2].update(patch)
                 qa.audit(data)
+
+    def test_cuts_half_open_and_audio_not_an_approval(self):
+        data = example()
+        data["rate"] = 60
+        data["scenes"][0].update(origin="existing", cues=[dict(begin=150, finish=500, text="hold")])
+        data["proposedCuts"] = [dict(start=9, end=30), dict(start=12, end=21)]
+        data["lessonLinks"] = [dict(name="At start", at=9), dict(name="Return", at=30),
+                               dict(name="Exercise | <3>", at=20)]
+        out = qa.audit(data)
+        first, second = [line for line in out.splitlines() if line.startswith("| #")]
+        self.assertIn("f9–29", first)
+        self.assertIn("At start at f9", first)
+        self.assertNotIn("At start at f9", second)
+        self.assertNotIn("Return at f30", out)
+        self.assertIn("Exercise \\| &lt;3&gt;", first)
+        self.assertIn("No cue spans either edge", first)
+        self.assertIn("Start inside S1 cue", second)
+        self.assertIn("Return inside S1 cue", second)
+        self.assertIn("overlaps #1", second)
+        self.assertIn("0 submitted findings", out)
+        self.assertIn("No approval recorded", out)
+
+    def test_cut_preserves_crossing_voice_and_holes(self):
+        data = example()
+        data["scenes"][0].update(origin="locked", cues=[dict(begin=980, finish=1001, text="hold")])
+        data["scenes"][1].update(origin="new", end=55)
+        data["scenes"][2].update(origin="existing")
+        data["proposedCuts"] = [dict(start=29, end=31), dict(start=30, end=55),
+                                dict(start=55, end=60), dict(start=57, end=66)]
+        lines = [s for s in qa.audit(data).splitlines() if s.startswith("| #")]
+        self.assertIn("Protected", lines[0])
+        self.assertIn("New work", lines[1])  # At 30000/1001 fps frame 30 is exactly 1001 ms.
+        self.assertIn("unmapped", lines[2])
+        self.assertIn("hold changes", lines[3])
+        data["scenes"][0]["cues"][0]["finish"] = 1002
+        lines = [s for s in qa.audit(data).splitlines() if s.startswith("| #")]
+        self.assertIn("Protected", lines[1])
+        self.assertIn("inside S1", lines[1])
+
+    def test_cut_alternatives_and_independent_links(self):
+        data = example()
+        data["proposedCuts"] = [dict(start=30, end=60), dict(start=0, end=30), dict(start=60, end=90)]
+        out = qa.audit(data)
+        self.assertNotIn("overlaps #", out)
+        self.assertIn("No captions supplied", out)
+        self.assertIn("No links supplied", out)
+        before = qa.audit(example())
+        self.assertNotIn("Proposed omissions", before)
+        self.assertEqual(qa.audit(dict(example(), proposedCuts=[], lessonLinks=[])), before)
+
+    def test_bad_cut_or_link(self):
+        for key, obj in (("proposedCuts", [dict(start=2, end=2)]), ("proposedCuts", {}),
+                         ("proposedCuts", [dict(start=True, end=4)]),
+                         ("proposedCuts", [dict(start=0, end=91)]), ("lessonLinks", [{"at": 5}]),
+                         ("lessonLinks", [dict(at=90, name="End")]),
+                         ("lessonLinks", [dict(at=0.2, name="Cut")])):
+            with self.subTest(field=key, value=obj), self.assertRaises(ValueError):
+                qa.audit(dict(example(), **{key: obj}))

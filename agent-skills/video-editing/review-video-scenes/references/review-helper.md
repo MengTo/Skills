@@ -63,6 +63,24 @@ The scene map lists origin, picture in and out, the earliest and latest assigned
 
 Clocks show elapsed time rounded to milliseconds. Frame numbers remain exact. The helper cannot tell if a shot is genuinely new, if the review covered every frame or if the user approved anything. Verify those separately.
 
+## Check proposed cuts against speech and lesson links
+
+Add these optional fields beside `scenes`. Use the original timeline. Each range includes `start` and excludes `end`. A link that opens on the first removed frame needs a new destination. One on the first surviving frame is outside the cut. Use the actual target frame for a jump link. A printed minute and second can round down.
+
+```json
+{
+  "proposedCuts": [{"start": 90, "end": 162}],
+  "lessonLinks": [
+    {"name": "Chapter 2", "at": 90},
+    {"name": "Exercise 3", "at": 162}
+  ]
+}
+```
+
+With the example above, the chapter lands inside the proposed cut. The edit starts inside the supplied caption at 60 fps. Listen to the complete sentence and decide separately where to join the sound. A caption boundary alone cannot establish a clean join. Check the whole line, including speech carried across a picture cut.
+
+Test each proposal on its own. Alternative cuts can overlap. The table identifies earlier overlaps and includes the origin of each picture and crossed cue. It uses only the supplied markers and never opens links. Give markers short public labels. After an approved edit, rebuild all affected times, including the surviving links downstream. Play each destination and confirm the promised action is still there.
+
 ## Check a prompt as it appears
 
 Add these optional fields at the top of a local scene list. Keep private prompt records out of a shared report. The checker prints card numbers and times. Other fields such as captions and issue descriptions can still contain private text.

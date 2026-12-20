@@ -232,6 +232,51 @@ def check_cards(cards, records, frames, clock, limits, leads):
     return [row for _, _, row in sorted(holds)]
 
 
+def affected_span(at, stop, limits, origins, related=()):
+    """Use the strictest affected origin, including gaps and overlapping pictures."""
+    group = list(dict.fromkeys(related))
+    covered, gap = at, False
+    for n, (lo, hi) in limits.items():
+        if lo < stop and at < hi:
+            if n not in group:
+                group.append(n)
+            gap |= lo > covered
+            covered = max(covered, hi)
+    gap |= covered < stop
+    states = [origins[n] for n in group]
+    return group, gap, route(states + (["unknown"] if gap else []))
+
+
+def check_cuts(data, frames, clock, limits, origins, cues):
+    links, tests, spans = [], [], []
+    for i, ref in enumerate(rows(data.get("lessonLinks", []), "lessonLinks"), 1):
+        at = integer(ref.get("at"), f"Link {i} at")
+        require(at < frames, f"Link {i} outside the movie")
+        links.append((at, label(ref.get("name"), f"Link {i} name")))
+    for i, cut in enumerate(rows(data.get("proposedCuts", []), "proposedCuts"), 1):
+        start = integer(cut.get("start"), f"Cut {i} start")
+        end = integer(cut.get("end"), f"Cut {i} end")
+        require(start < end <= frames, f"Bad frame range for cut {i}")
+        edges, owners = [], []
+        for tag, f in (("Start", start), ("Return", end)):
+            t = clock(f)
+            for begin, finish, scene, _ in cues:
+                if begin < t < finish:
+                    edges.append(f"{tag} inside S{scene} cue {stamp(begin)}–{stamp(finish)}")
+                    owners.append(scene)
+        hits = [f"{name} at f{f}" for f, name in sorted(links) if start <= f < end]
+        group, gap, target = affected_span(start, end, limits, origins, owners)
+        group.sort(key=lambda n: limits[n][0])
+        who = ", ".join([f"S{x}" for x in group] + (["unmapped"] if gap else []))
+        other = [f"#{j}" for j, (lo, hi) in enumerate(spans, 1) if start < hi and lo < end]
+        spans.append((start, end))
+        overlap = " · overlaps " + ", ".join(other) if other else ""
+        tests.append(f"| #{i} · f{start}–{end-1} · {stamp(clock(start))}–{stamp(clock(end))}{overlap} "
+                     f"| {who} · {ROUTES[target]} | {' · '.join(edges) or ('No cue spans either edge' if cues else 'No captions supplied')} "
+                     f"| {' · '.join(hits) or ('None inside' if links else 'No links supplied')} |")
+    return tests
+
+
 def audit(data, srt=False):
     require(isinstance(data, dict), "Expected a JSON object")
     rate = Fraction(str(data.get("rate")))
@@ -301,16 +346,7 @@ def audit(data, srt=False):
             # An insert or transition can touch protected material even when labeled new.
             stop = integer(item.get("until", at + 1), f"{ref} until")
             require(at < stop <= frames, f"Invalid finding span at {ref}")
-            covered, unmapped = at, False
-            for x, (lo, hi) in limits.items():
-                if lo < stop and at < hi:
-                    if x not in group:
-                        group.append(x)
-                    unmapped |= lo > covered
-                    covered = max(covered, hi)
-            unmapped |= covered < stop
-            states = [origins[x] for x in group]
-            target = route(states + (["unknown"] if unmapped else []))
+            group, unmapped, target = affected_span(at, stop, limits, origins, group)
             where = ", ".join(f"S{x} {stamp(clock(limits[x][0]))}–{stamp(clock(limits[x][1]))}" for x in group)
             if unmapped:
                 where += ", unassigned frames"
@@ -373,6 +409,13 @@ def audit(data, srt=False):
                            "| ID · severity · basis | Moment · affected ranges | Issue and evidence | Proposed action | Protect |",
                            "| --- | --- | --- | --- | --- |"])
             result.extend(row[-1] for row in sorted(group))
+    cuts = check_cuts(data, frames, clock, limits, origins, cues)
+    if cuts:
+        result.extend(["", "## Proposed omissions · verify before deciding", "",
+                       "Each row stands alone. The last frame number is included. The end time is the first frame outside the cut, or the end of the timeline. "
+                       "Check the sound separately and retime surviving links after approval.", "",
+                       "| Picture | Affected scenes and cue owners | Caption edges | Links inside the cut |",
+                       "| --- | --- | --- | --- |", *cuts])
     if holds:
         result.extend(["", "## On-screen prompts · check the full wording at playback speed", "",
                        "Credit is the supplied label. Frame ranges include the last visible frame.", "",

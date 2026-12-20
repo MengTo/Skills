@@ -33,6 +33,8 @@ Preserve Meng’s recorded face, mouth and lip timing or the exact service rende
 4. Separate **confirmed** defects from **taste** and **needs evidence**. Quote the exact line or point to a visible change. Show the consequence for the viewer. Check for invented facts and prompts, repeated narration or shots, filler, low-resolution sources, distracting zooms, low-effort props and environments, collisions and overlays hiding the action. A score alone cannot clear a scene.
 5. For long cuts, the optional [review helper](references/review-helper.md) finds timing and resolution risks and makes a Markdown queue from captions or an edit list. With on-screen prompts, compare the complete wording with its source and time the readable hold. Protect the only demonstration of a requested step. With measured presenter intervals, check width and runtime separately. Include transitions and every affected scene when routing a fix. It never edits media or grants approval.
 
+Before proposing cuts, check speech at both boundaries and identify chapters, exercises and guide links that land inside them. The helper accepts optional `proposedCuts` and `lessonLinks`.
+
 ## Hand back decisions
 
 Put the most consequential issues first. One decision can cover a repeated problem. List every affected range. Make each existing-scene proposal independently answerable. Include verified strengths worth protecting, new work handled separately and checks still blocked. Link to the exact frame or a short passage when available. Keep a coverage list with a verdict for every scene, including passes and unverified moments.

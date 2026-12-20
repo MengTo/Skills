@@ -335,6 +335,11 @@ agent-skills/
     unsplash-asset-images/
       SKILL.md
   video-editing/
+    review-video-scenes/
+      SKILL.md
+      agents/
+      references/
+      scripts/
     project-to-tutorial-film/
       SKILL.md
       REFERENCES.md
@@ -465,7 +470,7 @@ Conventions:
 
 ## Current library
 
-This snapshot contains **304 skills** across twelve categories.
+This snapshot contains **305 skills** across twelve categories.
 
 Use `find agent-skills -name SKILL.md | sort` for the source of truth.
 
@@ -563,7 +568,9 @@ Image sourcing, video and likeness skills:
 - `html-reel` - turn a tweet, video or landing page into a 9:16 reel with every cut on a word.
 - `url-to-motion-design` - turn a launch film or post at a URL into Fil HTML motion scenes.
 
-### Video editing (12)
+### Video editing (13)
+
+- [Review Video Scenes](agent-skills/video-editing/review-video-scenes/SKILL.md) — Check each shot against the approved opening. List fixes for existing scenes by timecode for approval and correct new ones as you build them.
 
 - [Weekly Project Roundup](agent-skills/video-editing/weekly-project-roundup/SKILL.md) — Pair four URL-first project descriptions with a 2×2 video assembled from their original recordings.
 

@@ -1,0 +1,264 @@
+#!/usr/bin/env python3
+"""Screen a scene list or SRT for review. Read one local file and print Markdown."""
+
+import argparse
+from collections import Counter, defaultdict
+from fractions import Fraction
+from html import escape
+import json
+from pathlib import Path
+import re
+
+ROUTES = {
+    "locked": "Protected · leave intact",
+    "unknown": "Establish scene history · hold changes",
+    "existing": "Existing scenes · awaiting approval",
+    "new": "New work · correct during the requested build",
+}
+SEVERITIES = ("block", "major", "minor")
+SRT_CLOCK = r"(\d{2,}):([0-5]\d):([0-5]\d)[,.](\d{3})"
+TIMING = re.compile(SRT_CLOCK + r"\s*-->\s*" + SRT_CLOCK)
+POINTER = re.compile(
+    r"(?:^|[.!?,]\s+)(?:(?:now|so|and|but|i mean|can you|do you|you['’]ll)\s+)*"
+    r"(watch|notice|see|look|follow|right here|right there|as you can see)\b", re.I)
+COUNT = (r"(?:\d[\d,.]*|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|"
+         r"thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|"
+         r"twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|million)")
+CLAIM = re.compile(r"(?<!\w)(?:[$€£]\s?\d|" + COUNT + r"\s?(?:%|×|x\b|"
+                   r"(?:credits?|hours?|days?|years?|times?|dollars?|users?|minutes?|percent)\b))", re.I)
+
+
+def require(test, where):
+    if not test:
+        raise ValueError(where)
+
+
+def integer(value, where):
+    require(type(value) is int and value >= 0, f"{where} must be a nonnegative integer")
+    return value
+
+
+def rows(value, where):
+    require(isinstance(value, list) and all(isinstance(x, dict) for x in value),
+            f"{where} must be a list of objects")
+    return value
+
+
+def clean(value):
+    # Keep line breaks, table delimiters and inline HTML out of report fields.
+    line = " ".join(str(value).split())
+    return re.sub(r"([\\|\[\]*_~`])", r"\\\1", escape(line, quote=False))
+
+
+def label(value, where):
+    require(isinstance(value, str) and value.strip(), f"{where} needs text")
+    return clean(value)
+
+
+def stamp(ms):
+    minutes, tail = divmod(round(ms), 60000)
+    hours, minutes = divmod(minutes, 60)
+    return f"{hours:02}:{minutes:02}:{tail // 1000:02}.{tail % 1000:03}"
+
+
+def captions(text):
+    def millis(t):
+        h, m, s, u = map(int, t)
+        return ((h * 60 + m) * 60 + s) * 1000 + u
+    cues = []
+    for i, block in enumerate(re.split(r"\n[ \t]*\n+", text.strip()), 1):
+        lines = block.splitlines()
+        if lines and lines[0].strip().isdigit():
+            lines.pop(0)
+        match = TIMING.fullmatch(lines[0].strip()) if lines else None
+        require(match and len(lines) > 1, f"Invalid SRT cue {i}")
+        fields = match.groups()
+        cues.append(dict(begin=millis(fields[:4]), finish=millis(fields[4:]),
+                         text=" ".join(lines[1:])))
+    end = max(x["finish"] for x in cues)
+    return {"rate": 1000, "frames": end,
+            "scenes": [dict(number=1, start=0, end=end, cues=cues)]}
+
+
+def unique_keys(pairs):
+    obj = {}
+    for k, v in pairs:
+        require(k not in obj, f"Repeated JSON key {k!r}")
+        obj[k] = v
+    return obj
+
+
+def load(path):
+    text = path.read_text(encoding="utf-8-sig").strip()
+    if path.suffix.lower() == ".srt":
+        return captions(text), True
+    if text.startswith("window.cut="):
+        text = text[len("window.cut="):].strip().rstrip(";")
+    return json.loads(text, object_pairs_hook=unique_keys), False
+
+
+def route(states):
+    # The most restrictive affected scene controls the proposal.
+    return next(key for key in ROUTES if key in states)
+
+
+def dimensions(pair, where):
+    require(isinstance(pair, list) and len(pair) == 2, f"{where} needs [width, height]")
+    for x in pair:
+        require(integer(x, where) > 0, f"Zero dimension at {where}")
+    return pair
+
+
+def audit(data, srt=False):
+    require(isinstance(data, dict), "Expected a JSON object")
+    rate = Fraction(str(data.get("rate")))
+    require(0 < rate <= 10000, "Invalid rate")
+    frames = integer(data.get("frames"), "frames")
+    scenes = rows(data.get("scenes"), "scenes")
+    require(scenes and frames, "Empty timeline")
+    def clock(frame):
+        return Fraction(frame * 1000, 1) / rate
+
+    origins, limits = {}, {}
+    cues, leads, decisions, evidence = [], [], defaultdict(list), []
+    last, edge = 0, 0
+    layers = 0
+    windows = defaultdict(list)
+
+    for s in scenes:
+        n = integer(s.get("number"), "scene number")
+        require(n not in origins, f"Duplicate scene {n}")
+        a = integer(s.get("start"), f"Scene {n} start")
+        b = integer(s.get("end"), f"Scene {n} end")
+        require(a < b <= frames, f"Bad frame range in scene {n}")
+        require(a >= last, f"Out-of-order scene {n}")
+        last = a
+        if a != edge:
+            leads.append((clock(min(a, edge)), f"S{n}", "Picture map",
+                          f"{abs(a-edge)} frame {'gap' if a > edge else 'overlap'}. Check the cut or transition."))
+        edge = max(edge, b)
+        origins[n] = s.get("origin", "unknown")
+        require(isinstance(origins[n], str) and origins[n] in ROUTES, f"Unknown origin in scene {n}")
+        limits[n] = (a, b)
+        for c in rows(s.get("cues", []), f"Scene {n} cues"):
+            p, q = (integer(c.get(k), f"Scene {n} cue {k}") for k in ("begin", "finish"))
+            require(p < q, f"Bad cue range in scene {n}")
+            label(c.get("text"), f"Scene {n} cue")
+            cues.append((p, q, n, c["text"]))
+            windows[n].append((p, q))
+        for layer in rows(s.get("layers", []), f"Scene {n} layers"):
+            name = label(layer.get("name"), f"Scene {n} layer name")
+            w, h = dimensions(layer.get("crop"), f"S{n} crop")
+            x, y = dimensions(layer.get("display"), f"S{n} display")
+            at = integer(layer.get("at", a), f"S{n} layer at")
+            require(a <= at < b, f"Layer outside scene {n}")
+            layers += 1
+            if x > w or y > h:
+                leads.append((clock(at), f"S{n}", "Raster enlargement",
+                              f"{name} · {w}×{h} to {x}×{y} · {x/w:.3f}× width, {y/h:.3f}× height. Check native detail."))
+    if edge < frames:
+        leads.append((clock(edge), "End", "Picture map", f"{frames-edge} unmapped frames."))
+
+    for n, s in zip(origins, scenes):
+        for i, item in enumerate(rows(s.get("findings", []), f"S{n} findings"), 1):
+            ref = f"S{n}.{i}"
+            kind = item.get("kind")
+            require(kind in ("confirmed", "taste", "check"), f"Unknown finding kind at {ref}")
+            level = item.get("severity", "major")
+            require(level in SEVERITIES, f"Unknown severity at {ref}")
+            at = integer(item.get("at"), f"{ref} at")
+            a, b = limits[n]
+            require(a <= at < b, f"Finding outside scene at {ref}")
+            affected = item.get("affects", [])
+            require(isinstance(affected, list), f"{ref} affects needs scene numbers")
+            group = list(dict.fromkeys([n] + [integer(x, f"{ref} affects") for x in affected]))
+            require(all(x in origins for x in group), f"Unmapped related scene at {ref}")
+            target = route([origins[x] for x in group])
+            where = ", ".join(f"S{x} {stamp(clock(limits[x][0]))}–{stamp(clock(limits[x][1]))}" for x in group)
+            issue, proof, fix, protect = [label(item.get(k), f"{ref} {k}")
+                                          for k in ("issue", "evidence", "fix", "protect")]
+            line = (f"| {ref} · {level} · {kind} | {stamp(clock(at))} · f{at} · {where} | "
+                    f"{issue} · {proof} | {fix} | {protect} |")
+            queue = evidence if kind == "check" else decisions[target]
+            queue.append((SEVERITIES.index(level), at, line))
+
+    phrases, pointers = {}, defaultdict(list)
+    longest = 0
+    for p, q, n, raw in sorted(cues, key=lambda c: c[0]):
+        who = "Cue" if srt else f"S{n}"
+        a, b = map(clock, limits[n])
+        if p < longest:
+            leads.append((p, who, "Captions", f"Overlaps earlier text by {min(q, longest)-p} ms. Check readability."))
+        longest = max(q, longest)
+        if q > clock(frames) or p >= b or q <= a:
+            leads.append((p, who, "Timing", f"Check assigned scene and end {stamp(q)}."))
+        norm = " ".join(re.findall(r"\w+", raw.casefold()))
+        sample = clean(raw if len(raw) <= 135 else raw[:132] + "…")
+        if len(norm.split()) >= 4:
+            if norm in phrases:
+                leads.append((p, who, "Repeated line", f"Also at {stamp(phrases[norm])} · {sample}"))
+            else:
+                phrases[norm] = p
+        for hit in dict.fromkeys(k.casefold() for k in POINTER.findall(raw)):
+            pointers[hit].append((p, who, sample))
+        if CLAIM.search(raw):
+            leads.append((p, who, "Check source", sample))
+    for word, instances in pointers.items():
+        if len(instances) >= 3:
+            for p, who, sample in instances:
+                leads.append((p, who, "Repeated cue · " + clean(word), sample))
+
+    result = ["# Scene review", ""]
+    if srt:
+        result.append("Captions only. Scene boundaries, picture, voice and full duration are unknown.")
+    else:
+        result.append(f"{len(scenes)} scenes · {frames} frames at {rate} fps · {stamp(clock(frames))} · "
+                      f"{layers} raster measurements")
+        counts = Counter(origins.values())
+        result.append(" · ".join(f"{counts[k]} {k}" for k in ROUTES))
+    result.extend([f"{len(cues)} captions · {sum(map(len, decisions.values()))} submitted findings · "
+                   f"{len(evidence)} submitted checks · {len(leads)} inspection leads", "",
+                   "No media inspected or changed. No approval recorded. Empty sections do not establish a pass."])
+    sections = [(ROUTES[k], decisions[k]) for k in ROUTES] + [("Needs evidence · verify first", evidence)]
+    for title, group in sections:
+        if group:
+            result.extend(["", "## " + title, "",
+                           "| ID · severity · basis | Moment · affected ranges | Issue and evidence | Proposed action | Protect |",
+                           "| --- | --- | --- | --- | --- |"])
+            result.extend(row[-1] for row in sorted(group))
+    if leads:
+        result.extend(["", "## Inspection leads · check before proposing edits", "",
+                       "| Time | Source | Check | Observation |", "| --- | --- | --- | --- |"])
+        result.extend(f"| {stamp(p)} | {who} | {kind} | {note} |" for p, who, kind, note in sorted(leads))
+    if not srt:
+        result.extend(["", "## Scene map · verify picture and sound", "",
+                       "Cue windows span the first to last assigned text. Preserve complete lines across picture cuts. "
+                       "An empty window does not establish silence.", "",
+                       "| Scene | Origin | Picture in–out | Cues · window | Crosses picture boundary |",
+                       "| --- | --- | --- | --- | --- |"])
+        for n, (start, end) in limits.items():
+            a, b = clock(start), clock(end)
+            span, over = "No cues listed", []
+            if windows[n]:
+                p, q = min(x for x, _ in windows[n]), max(y for _, y in windows[n])
+                span = f"{len(windows[n])} · {stamp(p)}–{stamp(q)}"
+                if p < a:
+                    over.append(f"{round(a-p) or 'under 1'} ms before")
+                if q > b:
+                    over.append(f"{round(q-b) or 'under 1'} ms after")
+            result.append(f"| S{n} | {origins[n]} | {stamp(a)}–{stamp(b)} | {span} | {', '.join(over) or '—'} |")
+    return "\n".join(result)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("path", type=Path, help="Scene JSON or UTF-8 SRT file")
+    args = parser.parse_args()
+    try:
+        print(audit(*load(args.path)))
+    except (OSError, ValueError, TypeError, ZeroDivisionError) as error:
+        parser.error(str(error))
+
+
+if __name__ == "__main__":
+    main()

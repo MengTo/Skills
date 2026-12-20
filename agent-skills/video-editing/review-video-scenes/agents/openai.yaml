@@ -1,0 +1,4 @@
+interface:
+  display_name: "Review Video Scenes"
+  short_description: "Catch weak shots, voice drift and unsupported claims"
+  default_prompt: "Use $review-video-scenes to check the video scene by scene, list fixes for existing shots for approval and correct new shots as you build them."

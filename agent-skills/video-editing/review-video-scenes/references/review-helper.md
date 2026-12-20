@@ -100,7 +100,9 @@ Add an optional `dialogue` list to each picture cut. The intervals describe **om
 
 The picture returns at frame 162. This voice preview would remove 17 frames of speech track under the visible presenter at frames 165 through 181. Closing each gap independently would place the voice 20 frames early at frame 182 of the source. Check the words at the exercise link. Preserve the face, voice and timing together.
 
-The picture and dialogue rows show the affected scenes, caption boundaries and links separately. A link in a voice range needs a listening check even if the picture stays. The combined row uses the strictest affected status, including later on-camera scenes that could lose sync. It checks each omission against the supplied presenter intervals and estimates the offset at the first surviving presenter frame between edits. It cannot verify an actual take, silence, room tone, edits elsewhere or compensation in a mix. Recheck the export by ear and eye. Never use a sync estimate to retime lips.
+For a paired proposal, use **Together** as the decision for the whole change. A row labeled **scope only** identifies the source material. It never authorizes a component. The decision includes all affected pictures and cues, even when the voice starts in an earlier scene, the presenter is off screen or two timing errors cancel out by the end. A missing presenter record leaves visibility unknown. An empty run list means the reviewer supplied no visible intervals. If no dialogue plan is supplied, the table covers picture only. Leave sound and timing changes open.
+
+The checker assumes each track closes its own gaps. A link inside a voice cut needs a listening check even if its picture stays. Review offsets at each return. Listen to the exported result with room tone and music. Never fix a mismatch by retiming lips.
 
 ## Check a prompt as it appears
 

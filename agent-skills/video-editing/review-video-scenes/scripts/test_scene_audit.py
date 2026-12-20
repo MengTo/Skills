@@ -432,11 +432,70 @@ class TestSceneAudit(unittest.TestCase):
         data["presenter"] = dict(canvas=[100, 80], runs=[dict(start=61, end=62, width=18)])
         data["proposedCuts"] = [dict(start=1, end=6, dialogue=[dict(start=5, end=18)])]
         out = qa.audit(data)
-        together = next(line for line in out.splitlines() if "Together 1" in line)
+        together = next(line for line in out.splitlines() if line.startswith("| Together 1 |"))
         self.assertIn("Protected", together)
-        self.assertIn("Check sync · S3", together)
+        self.assertIn("Check sync · S1, S2, S3", together)
         self.assertIn("8 frames early at presenter f61", together)
         data["proposedCuts"][0]["dialogue"] = [dict(start=5, end=10)]
         adjusted = qa.audit(data)
         self.assertIn("Together 1 | New work", adjusted)
         self.assertNotIn("Check sync", adjusted)
+
+    def test_voice_leading_the_protected_picture_prevents_misrouting(self):
+        for tracks in [None, [], [dict(start=23, end=27, width=15)]]:
+            data = dict(rate=10, frames=40, scenes=[
+                dict(number=1, start=0, end=30, origin="new"),
+                dict(number=2, start=30, end=40, origin="locked",
+                     cues=[dict(begin=2300, finish=3400, text="Return")])],
+                proposedCuts=[dict(start=4, end=9, dialogue=[])])
+            if tracks is not None:
+                data["presenter"] = dict(canvas=[100, 90], runs=tracks)
+            out = qa.audit(data)
+            self.assertIn("Together 1 | Protected", out)
+            self.assertIn("Check sync · S1, S2 · f9–39", out)
+            self.assertIn("voice 5 frames late", out)
+            self.assertEqual("Presenter times unknown" in out, tracks is None)
+            # The offset now ends before the locked picture. Only its leading audio crosses it.
+            data["proposedCuts"][0]["dialogue"] = [dict(start=25, end=30)]
+            self.assertIn("Together 1 | Protected", qa.audit(data))
+            data["proposedCuts"][0]["dialogue"] = [dict(start=19, end=24)]
+            data["scenes"][1]["cues"][0]["begin"] = 1950
+            self.assertIn("Together 1 | Protected", qa.audit(data))
+
+    def test_equal_totals_cannot_hide_a_protected_voiceover(self):
+        for tracks in [None, []]:
+            data = dict(rate=10, frames=40, scenes=[
+                dict(number=1, start=0, end=10, origin="new"),
+                dict(number=2, start=10, end=30, origin="locked",
+                     cues=[dict(begin=1400, finish=2200, text="Voiceover")]),
+                dict(number=3, start=30, end=40, origin="new")],
+                proposedCuts=[dict(start=4, end=9, dialogue=[dict(start=32, end=37)])])
+            if tracks is not None:
+                data["presenter"] = dict(canvas=[100, 90], runs=tracks)
+            out = qa.audit(data)
+            together = next(line for line in out.splitlines() if line.startswith("| Together"))
+            self.assertIn("Protected", together)
+            self.assertIn("voice 5 frames late", together)
+            self.assertIn("+0 frames", together)
+            self.assertIn("Check sync · S1, S2, S3 · f9–31", together)
+            # A component cannot grant the opposite instruction.
+            for line in out.splitlines():
+                if line.startswith(("| #1", "| D1.")):
+                    self.assertIn("scope only · see Together 1", line)
+                    self.assertNotIn("correct during", line)
+
+    def test_sync_window_carries_other_owners_even_when_all_its_pictures_are_new(self):
+        data = dict(rate=10, frames=40, scenes=[
+            dict(number=1, start=0, end=30, origin="new"),
+            dict(number=2, start=30, end=40, origin="existing",
+                 cues=[dict(begin=1500, finish=1900, text="Aside")])],
+            proposedCuts=[dict(start=4, end=9, dialogue=[dict(start=20, end=25)])])
+        self.assertIn("Together 1 | Existing scenes · awaiting approval", qa.audit(data))
+        data["scenes"][1]["origin"] = "locked"
+        self.assertIn("Together 1 | Protected", qa.audit(data))
+        data["scenes"][1]["cues"][0].update(begin=2500, finish=3000)
+        self.assertIn("Together 1 | New work", qa.audit(data))
+        data["scenes"][0]["end"] = 12
+        self.assertIn("Together 1 | Establish scene history", qa.audit(data))
+        del data["proposedCuts"][0]["dialogue"]
+        self.assertIn("picture only, sound unreported", qa.audit(data))

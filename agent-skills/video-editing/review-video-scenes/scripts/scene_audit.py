@@ -263,18 +263,29 @@ def check_cuts(data, frames, clock, limits, origins, cues):
         require(a < b <= frames, f"Bad frame range for {name}")
         return a, b
 
+    def scope(start, end):
+        left, right = clock(start), clock(end)
+        owners = [s for a, b, s, _ in cues if a < right and left < b]
+        group, gap, target = affected_span(start, end, limits, origins, owners)
+        # Group only consecutive scene IDs in timeline order.
+        runs = []
+        for n in sorted(group, key=lambda n: (limits[n][0], n)):
+            if runs and n == runs[-1][-1] + 1:
+                runs[-1].append(n)
+            else:
+                runs.append([n])
+        names = [f"S{r[0]}–S{r[-1]}" if len(r) > 3 else ", ".join(f"S{x}" for x in r)
+                 for r in runs]
+        return ", ".join(names + (["unmapped"] if gap else [])), target
+
     def inspect(start, end):
-        edges, owners = [], []
+        edges = []
         left, right = clock(start), clock(end)
         for begin, finish, scene, _ in cues:
-            if begin < right and left < finish:
-                owners.append(scene)
             for tag, t in (("Start", left), ("Return", right)):
                 if begin < t < finish:
                     edges.append(f"{tag} inside S{scene} cue {stamp(begin)}–{stamp(finish)}")
-        group, gap, target = affected_span(start, end, limits, origins, owners)
-        group.sort(key=lambda n: limits[n][0])
-        who = ", ".join([f"S{x}" for x in group] + (["unmapped"] if gap else []))
+        who, target = scope(start, end)
         hits = [f"{name} at f{f}" for f, name in links if start <= f < end]
         return (who, target, " · ".join(edges) or ("No cue spans either edge" if cues else "No captions supplied"),
                 " · ".join(hits) or ("None inside" if links else "No links supplied"))
@@ -304,8 +315,15 @@ def check_cuts(data, frames, clock, limits, origins, cues):
         view = on_camera(start, end)
         if view:
             edges += " · " + view
+        paired = "dialogue" in cut
+
+        def component(gate):
+            if paired:
+                return f"{ROUTES[gate].split(' · ')[0]} · scope only · see Together {i}"
+            return ROUTES[gate] + " · picture only, sound unreported"
+
         tests.append(f"| #{i} · f{start}–{end-1} · {stamp(clock(start))}–{stamp(clock(end))}{overlap} "
-                     f"| {who} · {ROUTES[target]} | {edges} | {hits} |")
+                     f"| {who} · {component(target)} | {edges} | {hits} |")
         if "dialogue" not in cut:
             continue
         parts = rows(cut["dialogue"], f"Cut {i} dialogue")
@@ -319,40 +337,33 @@ def check_cuts(data, frames, clock, limits, origins, cues):
             group, gate, detail, markers = inspect(a, b)
             states.append(gate)
             sound.append(f"| D{i}.{j} · f{a}–{b-1} · {stamp(clock(a))}–{stamp(clock(b))} "
-                         f"| {group} · {ROUTES[gate]} | {detail} | {markers} |")
+                         f"| {group} · {component(gate)} | {detail} | {markers} |")
         delta = sum(b-a for a, b in regions) - (end-start)
         check = []
         if "presenter" not in data:
             check.append("Presenter times unknown")
-        else:
-            # Only one track changes here. A matching total cannot rule out a split take.
-            offset_owners = set()
-            points = sorted({start, end, frames} | {p for r in regions for p in r})
-            for a, b in zip(points, points[1:]):
-                picture = start <= a < end
-                dialogue = any(x <= a < y for x, y in regions)
-                if picture != dialogue:
-                    visible = on_camera(a, b, "Picture only · " if picture else "Dialogue only · ")
-                    if visible:
-                        check.append(visible)
-                elif not picture:
-                    offset = sum(y-x for x, y in regions if y <= a) - (end-start if end <= a else 0)
-                    if offset:
-                        affected = [(max(a, u), min(b, v)) for u, v in shown if u < b and a < v]
-                        for x, y in affected:
-                            owners, hole, guard = affected_span(x, y, limits, origins)
-                            states.append(guard)
-                            offset_owners.update(f"S{n}" for n in owners)
-                            if hole:
-                                offset_owners.add("unmapped")
-                        if affected:
-                            at = affected[0][0]
-                            side = "early" if offset > 0 else "late"
-                            check.append(f"Direct join · voice {abs(offset)} frames {side} at presenter f{at}")
-            if offset_owners:
-                who = ", ".join([f"S{n}" for n in limits if f"S{n}" in offset_owners]
-                                + (["unmapped"] if "unmapped" in offset_owners else []))
-                check.append("Check sync · " + who)
+        # Equal totals can hide a shifted passage between two removals. Include
+        # *all* pictures and cue owners, even before the speaker enters the frame.
+        points = sorted({start, end, frames} | {p for r in regions for p in r})
+        for a, b in zip(points, points[1:]):
+            picture = start <= a < end
+            dialogue = any(x <= a < y for x, y in regions)
+            if picture != dialogue:
+                visible = on_camera(a, b, "Picture only · " if picture else "Dialogue only · ")
+                if visible:
+                    check.append(visible)
+            if picture or dialogue:
+                continue
+            offset = sum(y-x for x, y in regions if y <= a) - (end-start if end <= a else 0)
+            if not offset:
+                continue
+            owners, guard = scope(a, b)
+            states.append(guard)
+            check.append(f"Check sync · {owners} · f{a}–{b-1}")
+            at = next((max(a, u) for u, v in shown if u < b and a < v), None)
+            side = "early" if offset > 0 else "late"
+            where = f" at presenter f{at}" if at is not None else ""
+            check.append(f"Direct join · voice {abs(offset)} frames {side}{where}")
         sound.append(f"| Together {i} | {ROUTES[route(states)]} | "
                      f"Dialogue minus picture · {delta:+d} frames | "
                      f"{' · '.join(check) or 'No split detected in supplied presenter ranges'} |")
@@ -494,13 +505,13 @@ def audit(data, srt=False):
     cuts, sound = check_cuts(data, frames, clock, limits, origins, cues)
     if cuts:
         result.extend(["", "## Proposed omissions · verify before deciding", "",
-                       "Each row stands alone. The last frame number is included. The end time is the first frame outside the cut, or the end of the timeline. "
+                       "Evaluate each proposal separately. With dialogue, use Together for the decision. The last frame number is included. The end time is the first frame outside the cut, or the end of the timeline. "
                        "Check the sound separately and retime surviving links after approval.", "",
                        "| Picture | Affected scenes and cue owners | Caption edges and presenter | Links inside the cut |",
                        "| --- | --- | --- | --- |", *cuts])
     if sound:
         result.extend(["", "## Dialogue checks · keep the performance in sync", "",
-                       "D1.1 means the first dialogue omission for picture cut 1. Together uses the strictest "
+                       "D1.1 is the first sound cut for picture proposal 1. Together includes every shifted picture and cue. Use the strictest "
                        "affected scene. A positive difference removes more sound than picture. "
                        "Direct joins assume each track closes its own gaps. Check every return, even if the totals match.", "",
                        "| Sound on original clock | Affected scenes and cue owners | Caption edges or difference | Links or presenter at risk |",

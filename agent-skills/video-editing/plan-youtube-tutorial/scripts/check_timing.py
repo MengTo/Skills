@@ -23,6 +23,28 @@ def coverage(rows):
     return visible, hands_on
 
 
+SURFACES = ("chat", "plugins", "browser")
+
+
+def codex_times(rows):
+    """Count a visible app once even when two panes are on screen."""
+    seconds = Counter()
+    for row in rows:
+        if "codex" not in row or row["codex"] not in (*SURFACES, None):
+            raise ValueError(f"{row['id']} needs codex set to chat, plugins, browser or null.")
+        if row["codex"] is not None:
+            seconds[row["codex"]] += row["end"] - row["start"]
+    return seconds
+
+
+def tracks_codex(plan, required=False):
+    if type(plan.get("codex_tutorial", False)) is not bool:
+        raise ValueError("codex_tutorial must be true or false.")
+    return required or plan.get("codex_tutorial", False) or any(
+        "codex" in row for row in plan["scenes"]
+    )
+
+
 def check_opening(rows):
     first = next((r for r in rows if r.get("chapter") == 1), None)
     if not first or first["start"] != 180:
@@ -44,7 +66,7 @@ def check_opening(rows):
         start = stop
 
 
-def check(plan, folder, chapters=5, standard_opening=True):
+def check(plan, folder, chapters=5, standard_opening=True, require_codex=False):
     if not isinstance(plan, dict) or not numeric(plan.get("duration")) or plan["duration"] <= 0:
         raise ValueError("Expected a positive duration.")
     rows = plan.get("scenes")
@@ -98,6 +120,14 @@ def check(plan, folder, chapters=5, standard_opening=True):
                                  ("Camera including overlays", visible, .25)):
         if abs(value - cursor * target) > 1e-6:
             notes.append(f"{label} runs {value:g}s. Target {cursor*target:g}s ({target:.0%}).")
+    if tracks_codex(plan, require_codex):
+        surfaces = codex_times(rows)
+        seconds = sum(surfaces.values())
+        if abs(seconds - cursor * .5) > 1e-6:
+            notes.append(f"Codex UI runs {seconds:g}s. Target {cursor*.5:g}s (50%).")
+        for surface in SURFACES:
+            if not surfaces[surface]:
+                notes.append(f"No visible Codex {surface} interval.")
     if not cursor * .1 - 1e-6 <= totals["framed"] <= cursor * .2 + 1e-6:
         notes.append("Keep framed presentations within 10–20% of runtime.")
     return totals, notes
@@ -107,6 +137,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("plan", type=Path)
     ap.add_argument("--chapters", type=int, default=5)
+    ap.add_argument("--codex", action="store_true", help="Require per-scene Codex visibility and check 50% UI time.")
     ap.add_argument("--strict", action="store_true", help="Fail if any mix target or layout needs review.")
     ap.add_argument("--custom-opening", action="store_true", help="Use only for a different opening schedule.")
     args = ap.parse_args()
@@ -114,7 +145,7 @@ def main():
         if args.chapters < 0:
             raise ValueError("Chapter count must be nonnegative.")
         data = json.loads(args.plan.read_text(encoding="utf-8-sig"))
-        totals, notes = check(data, args.plan.parent, args.chapters, not args.custom_opening)
+        totals, notes = check(data, args.plan.parent, args.chapters, not args.custom_opening, args.codex)
     except (ValueError, OSError) as err:
         ap.error(str(err))
     print(f"{len(data['scenes'])} scenes · {data['duration']:g} seconds")
@@ -123,6 +154,11 @@ def main():
     visible, hands_on = coverage(data["scenes"])
     for label, value in (("Camera including overlays", visible), ("Hands-on tool demos", hands_on)):
         print(f"{label} · {value:g}s · {value/data['duration']:.1%}")
+    if tracks_codex(data, args.codex):
+        parts = codex_times(data["scenes"])
+        total = sum(parts.values())
+        detail = ", ".join(f"{k} {parts[k]:g}s" for k in SURFACES)
+        print(f"Codex UI · {total:g}s · {total/data['duration']:.1%} ({detail})")
     for note in notes:
         print(f"Review · {note}")
     if args.strict and notes:

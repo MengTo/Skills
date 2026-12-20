@@ -10,9 +10,26 @@ Open a project folder, show how to attach a reference, and recover the exact fir
 
 Carry the first playable frame into an image model as an art direction reference. Prompt for the next location and its approach separately. Match camera height and actor scale. Use a cave as a worked example. Pick the entrance, walkable ledge, water height, light direction and exit before asking for detailed rock. Give Codex the concept and an instruction to build actual traversable space. Test it from the opposite direction. A bright waterfall is useful when it preserves the route and the enemy silhouette. Compare a second location that requires a different lighting decision.
 
+## Show an interface changing
+
+Recover an early playable screen, the concept alternatives and the correction that led to the selected one. Use the same item and camera angle in the live comparison. Check the inventory in icon and text modes, Settings from the title and in play, and a shortcut in combat. Read the most useful original prompt, then demonstrate the result with a real click.
+
+## Explain game references through a decision
+
+Pick a mechanic the creator named and verify it against a manual or gameplay source. Show the design decision in this project and let the viewer try it. For example, a potion belt suggests a shortcut you can use during a fight. Credit the game near the example. Keep comparisons separate from documented production history.
+
 ## Visual effects, skills and spells
 
 Start a motion study from a game still. Use one spell, a fixed isometric angle, a readable caster, a receiver and a visible floor. Describe where the spell starts, what it hits, how light spreads and what remains. Bring the result to Codex. Separate brightness, motion, contact and fade. Keep the actor and scene in the game. Let Three.js compute aim, occlusion, surface light and target position. Show a second cast with a different target. Separate the hit rule from the image. Test movement, joined water, ice or a missed target if supported. Label any later practice exercise. Don't identify gameplay frames as original generated footage.
+
+For a Muse Video 2 study, show a small sequence viewers can repeat.
+
+1. Save a clean frame just before the action. Link the frame and a short local playback excerpt.
+2. Show the image input and a prompt that fixes the camera and describes the motion. Identify a teaching example as new.
+3. Show the real study if available. Label the reference and gameplay separately. If the study is missing, say so. Never replace it with a mislabeled gameplay still.
+4. Match impact in both sources. Find charge, release, contact and fade in the relevant clip. Report seconds or frame numbers with the source frame rate and the offset into the excerpt.
+5. Show the clip and starting image attached to a Codex prompt. Keep the existing characters, lights and terrain. Describe which parts the game must calculate each time.
+6. In the Codex browser change the target or move the caster. Isolate the bolt, glow and light on the ground. Test which actors the spell affects independently of what it looks like.
 
 ## Monsters, beasts and an asset library
 

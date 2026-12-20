@@ -1,7 +1,7 @@
 import tempfile
 import unittest
 from pathlib import Path
-from check_timing import check, coverage
+from check_timing import check, coverage, codex_times
 
 
 class EditTests(unittest.TestCase):
@@ -91,6 +91,47 @@ class EditTests(unittest.TestCase):
         self.assertEqual(coverage(data["scenes"]), (450, 900))
         self.assertEqual((totals["full"], totals["framed"]), (900, 270))
         self.assertFalse(notes)
+
+    def test_codex_coverage_independent_of_demo_and_primary_layout(self):
+        data = self.standard_plan()
+        rows = data["scenes"]
+        self.assertEqual(sum(codex_times(rows).values()), 900)
+        self.assertTrue(any(row["codex"] and row["demo"] is None for row in rows))
+        self.assertTrue(any(row["demo"] and row["codex"] is None for row in rows))
+        item = next(row for row in rows if row["codex"] == "chat")
+        item["codex"] = None
+        self.assertEqual(coverage(rows), (450, 900))
+        notes = check(data, self.root)[1]
+        self.assertEqual(len(notes), 1)
+        self.assertIn("Codex UI", notes[0])
+
+    def test_require_codex_surface_on_every_shot(self):
+        data = self.standard_plan()
+        data.pop("codex_tutorial")
+        row = data["scenes"][0]
+        del row["codex"]
+        self.assertRaisesRegex(ValueError, "needs codex", check, data, self.root)
+        for value in ("external", "", True, ["chat", "browser"]):
+            with self.subTest(value=value):
+                row["codex"] = value
+                self.assertRaisesRegex(ValueError, "needs codex", check, data, self.root)
+
+    def test_codex_flag_detects_absent_coverage(self):
+        self.assertFalse(check(self.plan, self.root, 1)[1])
+        with self.assertRaisesRegex(ValueError, "needs codex"):
+            check(self.plan, self.root, 1, require_codex=True)
+        self.plan["codex_tutorial"] = True
+        self.assertRaisesRegex(ValueError, "needs codex", check, self.plan, self.root, 1)
+        self.plan["codex_tutorial"] = "false"
+        self.assertRaisesRegex(ValueError, "must be true or false", check, self.plan, self.root, 1)
+
+    def test_codex_plugins_cannot_be_replaced_with_chat(self):
+        data = self.standard_plan()
+        for row in data["scenes"]:
+            if row["codex"] == "plugins":
+                row["codex"] = "chat"
+        self.assertEqual(sum(codex_times(data["scenes"]).values()), 900)
+        self.assertTrue(any("plugins" in n for n in check(data, self.root)[1]))
 
     def test_gap_overlap_or_repeated_id(self):
         for field, value in (("start", 51), ("start", 49), ("id", "a")):

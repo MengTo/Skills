@@ -1,0 +1,4 @@
+interface:
+  display_name: "Video to Animations"
+  short_description: "Turn video beats into playable Three.js animation"
+  default_prompt: "Use $video-to-animations to transfer the motion in my reference clip to a game rig while preserving the contact frame."

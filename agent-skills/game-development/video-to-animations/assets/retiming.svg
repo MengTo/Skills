@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="630" viewBox="0 0 1280 630" role="img" aria-labelledby="title desc">
+<title id="title">How the reference throw fits a playable attack</title>
+<desc id="desc">Five poses of the practice rig show the raised hand, forward drive and recoil. The contact at video frame 60 maps to 1.21 seconds of the attack.</desc>
+<rect width="1280" height="630" fill="#10191e"/>
+<g fill="#f5eddb" font-family="Arial, sans-serif">
+<text x="50" y="51" font-size="16" letter-spacing="3" fill="#dec795">RAIN HOLLOW   /   02     VIDEO TO ANIMATIONS</text>
+<text x="50" y="112" font-size="46" font-family="Georgia,serif">Keep the contact frame</text>
+<text x="1230" y="107" font-size="19" text-anchor="end" fill="#80e3ca">2.50 s on film   /   1.21 s in play</text>
+<path d="M50 147H1230 M50 409H1230" stroke="#3a484d"/>
+<g transform="translate(151 177)">
+      <path d="M-83 157L83 177M0 13V169" stroke="#324148" stroke-dasharray="4 6"/>
+      <polyline points="0,103 11,60 11,94 11,125" stroke="#dec795" fill="none" stroke-width="5" stroke-linejoin="round"/>
+      <circle cx="0" cy="103" r="5" fill="#10191e" stroke="#dec795" stroke-width="2.5"/><circle cx="11" cy="60" r="5" fill="#10191e" stroke="#dec795" stroke-width="2.5"/><circle cx="11" cy="94" r="5" fill="#10191e" stroke="#dec795" stroke-width="2.5"/><circle cx="11" cy="125" r="8" fill="#dec795" stroke="#dec795" stroke-width="2.5"/>
+      <text y="205" font-size="20" text-anchor="middle" fill="#dec795">Rest</text>
+    </g>
+<g transform="translate(393 177)">
+      <path d="M-83 157L83 177M0 13V169" stroke="#324148" stroke-dasharray="4 6"/>
+      <polyline points="0,103 -7,58 -6,30 -19,-1" stroke="#dec795" fill="none" stroke-width="5" stroke-linejoin="round"/>
+      <circle cx="0" cy="103" r="5" fill="#10191e" stroke="#dec795" stroke-width="2.5"/><circle cx="-7" cy="58" r="5" fill="#10191e" stroke="#dec795" stroke-width="2.5"/><circle cx="-6" cy="30" r="5" fill="#10191e" stroke="#dec795" stroke-width="2.5"/><circle cx="-19" cy="-1" r="8" fill="#dec795" stroke="#dec795" stroke-width="2.5"/>
+      <text y="205" font-size="20" text-anchor="middle" fill="#dec795">Crest</text>
+    </g>
+<g transform="translate(635 177)">
+      <path d="M-83 157L83 177M0 13V169" stroke="#324148" stroke-dasharray="4 6"/>
+      <polyline points="0,103 11,60 4,59 -12,64" stroke="#dec795" fill="none" stroke-width="5" stroke-linejoin="round"/>
+      <circle cx="0" cy="103" r="5" fill="#10191e" stroke="#dec795" stroke-width="2.5"/><circle cx="11" cy="60" r="5" fill="#10191e" stroke="#dec795" stroke-width="2.5"/><circle cx="4" cy="59" r="5" fill="#10191e" stroke="#dec795" stroke-width="2.5"/><circle cx="-12" cy="64" r="8" fill="#dec795" stroke="#dec795" stroke-width="2.5"/>
+      <text y="205" font-size="20" text-anchor="middle" fill="#dec795">Release</text>
+    </g>
+<g transform="translate(877 177)">
+      <path d="M-83 157L83 177M0 13V169" stroke="#324148" stroke-dasharray="4 6"/>
+      <polyline points="0,103 25,64 59,72 90,82" stroke="#80e3ca" fill="none" stroke-width="5" stroke-linejoin="round"/>
+      <circle cx="0" cy="103" r="5" fill="#10191e" stroke="#80e3ca" stroke-width="2.5"/><circle cx="25" cy="64" r="5" fill="#10191e" stroke="#80e3ca" stroke-width="2.5"/><circle cx="59" cy="72" r="5" fill="#10191e" stroke="#80e3ca" stroke-width="2.5"/><circle cx="90" cy="82" r="8" fill="#80e3ca" stroke="#80e3ca" stroke-width="2.5"/>
+      <text y="205" font-size="20" text-anchor="middle" fill="#80e3ca">Contact</text>
+    </g>
+<g transform="translate(1119 177)">
+      <path d="M-83 157L83 177M0 13V169" stroke="#324148" stroke-dasharray="4 6"/>
+      <polyline points="0,103 1,59 -19,72 -57,75" stroke="#dec795" fill="none" stroke-width="5" stroke-linejoin="round"/>
+      <circle cx="0" cy="103" r="5" fill="#10191e" stroke="#dec795" stroke-width="2.5"/><circle cx="1" cy="59" r="5" fill="#10191e" stroke="#dec795" stroke-width="2.5"/><circle cx="-19" cy="72" r="5" fill="#10191e" stroke="#dec795" stroke-width="2.5"/><circle cx="-57" cy="75" r="8" fill="#dec795" stroke="#dec795" stroke-width="2.5"/>
+      <text y="205" font-size="20" text-anchor="middle" fill="#dec795">Recoil</text>
+    </g>
+<path d="M246 471H1210M246 551H1210" stroke="#52626b"/>
+<g font-size="18" fill="#abc0cb"><text x="50" y="478">Source · frame</text><text x="50" y="558">Game · seconds</text></g>
+<g font-size="19" text-anchor="middle"><path d="M250 471L250 551" stroke="#dec795" stroke-width="1.5"/>
+    <circle cx="250" cy="471" r="5" fill="#dec795"/><circle cx="250" cy="551" r="5" fill="#dec795"/>
+    <text x="250" y="452" fill="#dec795">0</text><text x="250" y="589" fill="#dec795">0.00</text>
+<path d="M443 471L372 551" stroke="#dec795" stroke-width="1.5"/>
+    <circle cx="443" cy="471" r="5" fill="#dec795"/><circle cx="372" cy="551" r="5" fill="#dec795"/>
+    <text x="443" y="452" fill="#dec795">24</text><text x="372" y="589" fill="#dec795">0.38</text>
+<path d="M587 471L497 551" stroke="#dec795" stroke-width="1.5"/>
+    <circle cx="587" cy="471" r="5" fill="#dec795"/><circle cx="497" cy="551" r="5" fill="#dec795"/>
+    <text x="587" y="452" fill="#dec795">42</text><text x="497" y="589" fill="#dec795">0.77</text>
+<path d="M659 471L564 551" stroke="#dec795" stroke-width="1.5"/>
+    <circle cx="659" cy="471" r="5" fill="#dec795"/><circle cx="564" cy="551" r="5" fill="#dec795"/>
+    <text x="659" y="452" fill="#dec795">51</text><text x="564" y="589" fill="#dec795">0.98</text>
+<path d="M732 471L638 551" stroke="#80e3ca" stroke-width="4"/>
+    <circle cx="732" cy="471" r="5" fill="#80e3ca"/><circle cx="638" cy="551" r="5" fill="#80e3ca"/>
+    <text x="732" y="452" fill="#80e3ca">60</text><text x="638" y="589" fill="#80e3ca">1.21</text>
+<path d="M836 471L740 551" stroke="#dec795" stroke-width="1.5"/>
+    <circle cx="836" cy="471" r="5" fill="#dec795"/><circle cx="740" cy="551" r="5" fill="#dec795"/>
+    <text x="836" y="452" fill="#dec795">73</text><text x="740" y="589" fill="#dec795">1.53</text>
+<path d="M1004 471L974 551" stroke="#dec795" stroke-width="1.5"/>
+    <circle cx="1004" cy="471" r="5" fill="#dec795"/><circle cx="974" cy="551" r="5" fill="#dec795"/>
+    <text x="1004" y="452" fill="#dec795">94</text><text x="974" y="589" fill="#dec795">2.26</text>
+<path d="M1205 471L1205 551" stroke="#dec795" stroke-width="1.5"/>
+    <circle cx="1205" cy="471" r="5" fill="#dec795"/><circle cx="1205" cy="551" r="5" fill="#dec795"/>
+    <text x="1205" y="452" fill="#dec795">119</text><text x="1205" y="589" fill="#dec795">2.98</text></g>
+</g></svg>

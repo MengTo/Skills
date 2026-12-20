@@ -29,6 +29,103 @@ def section(markdown, name):
 
 
 class TestSceneAudit(unittest.TestCase):
+    def test_presenter_does_not_double_count_dissolves(self):
+        data = example()
+        data["presenter"] = {
+            "canvas": [3840, 2160], "widthPercent": [18, 22], "runtimePercent": 20,
+            "runs": [
+                dict(start=25, end=36, width=960, sourceWidth=810),
+                dict(start=36, end=40, width=900, sourceWidth=810),
+                dict(start=22, end=32, width=768, sourceWidth=810),
+            ],
+        }
+        snapshot = deepcopy(data)
+        out = qa.audit(data)
+        self.assertIn("18 of 90 frames · 00:00:00.601 · 20.000% of runtime", out)
+        self.assertIn("Width · 768–960 px", out)
+        self.assertIn("S1, S2 | Presenter | Width above 18–22%", out)
+        self.assertEqual(out.count("f25–39 · 15 frames"), 2)
+        self.assertNotIn(qa.ROUTES["new"], out)
+        self.assertEqual(data, snapshot)
+
+    def test_presenter_union_and_warning_lengths(self):
+        # Independent frame-by-frame check against unsorted spans and nested overlays.
+        import random
+        import re
+        rng = random.Random(60)
+        for _ in range(60):
+            data = example()
+            runs = []
+            expected = {key: set() for key in ("visible", "above", "below", "enlarged")}
+            for _ in range(rng.randrange(1, 22)):
+                a, b = sorted(rng.sample(range(91), 2))
+                w = rng.choice([170, 180, 200, 220, 230])
+                runs.append(dict(start=a, end=b, width=w, sourceWidth=210))
+                expected["visible"].update(range(a, b))
+                if w < 180 or w > 220:
+                    expected["below" if w < 180 else "above"].update(range(a, b))
+                if w > 210:
+                    expected["enlarged"].update(range(a, b))
+            data["presenter"] = dict(canvas=[1000, 600], runs=runs, widthPercent=[18, 22])
+            report = qa.audit(data)
+            self.assertIn(f"{len(expected['visible'])} of 90 frames", report)
+            for key in ("above", "below", "enlarged"):
+                actual = []
+                for row in report.splitlines():
+                    if " | Presenter | " in row and key in row:
+                        a, b = map(int, re.search(r" · f(\d+)–(\d+) · ", row).groups())
+                        actual.extend(range(a, b+1))
+                self.assertEqual(actual, sorted(expected[key]))
+
+    def test_presenter_edges_and_missing_data(self):
+        data = example()
+        self.assertNotIn("Presenter visible", qa.audit(data))
+        data["presenter"] = {"canvas": [1000, 600], "runs": []}
+        self.assertIn("0 of 90 frames", qa.audit(data))
+        spec = data["presenter"]
+        spec["widthPercent"] = [18, 22]
+        spec["runs"] = [dict(start=i, end=i+1, width=w, sourceWidth=220)
+                        for i, w in enumerate((180, 220, 179, 221))]
+        out = qa.audit(data)
+        self.assertIn("below 18–22% of the frame · f2–2", out)
+        self.assertIn("above 18–22% of the frame · f3–3", out)
+        self.assertEqual(out.count(" | Presenter | "), 3)
+        for change in (dict(canvas=[0, 10]), dict(widthPercent=[0, 10]),
+                       dict(widthPercent=[22, 18]), dict(widthPercent=None),
+                       dict(runtimePercent=True), dict(runtimePercent=101),
+                       dict(runs=None), dict(runs=[dict(start=3, end=3, width=20)]),
+                       dict(runs=[dict(start=1, end=5, width=20, sourceWidth=0)]),
+                       dict(runs=[dict(start=1, end=91, width=20)])):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                qa.audit(dict(data, presenter=dict(spec, **change)))
+
+    def test_shared_frame_or_span_keeps_strictest_status(self):
+        data = example()
+        first, mid, last = data["scenes"]
+        first.update(origin="new", findings=[dict(finding(), at=10, until=61),
+                                              dict(finding(), at=5, until=30)])
+        mid.update(origin="existing", end=65)
+        last.update(origin="locked")
+        out = qa.audit(data)
+        self.assertIn("S1.1", section(out, qa.ROUTES["locked"]))
+        self.assertIn("S1.2", section(out, qa.ROUTES["new"]))
+        last.update(origin="new", findings=[dict(finding(), at=62)])
+        self.assertIn("S3.1", section(qa.audit(data), qa.ROUTES["existing"]))
+        for stop in (9, 10, 91, 20.5):
+            with self.subTest(stop=stop), self.assertRaises(ValueError):
+                first["findings"][0]["until"] = stop
+                qa.audit(data)
+
+    def test_missing_history_during_insert(self):
+        data = example()
+        first, mid, last = data["scenes"]
+        for scene in (first, mid, last):
+            scene.update(origin="new")
+        first.update(end=26, findings=[dict(finding(), at=24, until=80)])
+        out = qa.audit(data)
+        self.assertIn("unassigned frames", section(out, qa.ROUTES["unknown"]))
+        self.assertNotIn(qa.ROUTES["new"], out)
+
     def test_shared_change_respects_each_affected_scene(self):
         priority = ["locked", "unknown", "existing", "new"]
         for states in product(priority, repeat=3):

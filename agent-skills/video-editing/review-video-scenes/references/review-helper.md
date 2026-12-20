@@ -53,9 +53,33 @@ The switch goes in the approval list at 00:00:01.300. The 2× enlargement goes i
 - Optional `cues` use absolute integer **milliseconds** for `begin` and `finish` plus the original `text`. Assign a line spanning a cut once. A line can continue over a cut without being clipped.
 - Optional `layers` describe raster sources at their largest displayed size. Measure the usable input `crop` and actual `display` area as pixel pairs. Supply `name` and the absolute frame `at` if known. The scene start is the default. An enlargement is a reason to look closer. Vector artwork rendered at final size needs no raster ratio.
 - Optional `findings` are observations from a reviewer. Give the absolute frame `at`, `kind` (`confirmed`, `taste` or `check`), `issue`, `evidence`, `fix` and `protect`. For a check, describe the needed test in `fix`. Use `severity` of `block` for release blockers, `major` for substantive problems or `minor` for polish. Default is `major`.
+- If the change extends past its first frame, give the optional exclusive end `until` in absolute frames. All scenes sharing any of those frames enter the same decision. A gap in the picture map puts the change on hold. Without `until`, only the frame at `at` is tested. Split a scene at a protection boundary or conservatively mark the entire scene locked.
 - Use `"affects": [1, 3]` inside a finding when the change also touches scenes 1 and 3. The strictest status wins. A locked range stays protected. Unknown history stays on hold. Any existing scene requires approval. Pure checks stay open.
 - Keep each scene’s findings in the same order while collecting decisions. IDs are the scene number and the finding’s position. Append new items. Record approvals separately against a version of the cut. Do not carry a decision onto an unrelated revision.
 
 The scene map lists origin, picture in and out, the earliest and latest assigned caption times and any extra time needed across cuts. Keep those words intact. Listen before labeling a caption crossing a defect.
 
 Clocks show elapsed time rounded to milliseconds. Frame numbers remain exact. The helper cannot tell if a shot is genuinely new, if the review covered every frame or if the user approved anything. Verify those separately.
+
+## Presenter measurements
+
+Measure time and size separately. If the brief calls for a presenter in 20% of the runtime and a window 18–22% wide, add a `presenter` object beside `scenes`. This fictional example fits the 540-frame edit above.
+
+```json
+{
+  "canvas": [3840, 2160],
+  "widthPercent": [18, 22],
+  "runtimePercent": 20,
+  "runs": [
+    {"start": 0, "end": 60, "width": 960, "sourceWidth": 810},
+    {"start": 60, "end": 108, "width": 768, "sourceWidth": 810}
+  ]
+}
+```
+
+The presenter appears for 108 frames, exactly 20% of the time. The first second still exceeds both the width limit and the native crop. `width` is the visible window in output pixels. Optional `sourceWidth` is the width of the usable image after cropping. Use `layers` to check both axes.
+
+- Count the presenter in every layout, including split screens, full camera and insets. Voiceover alone adds no visible time. A live demo can run under the presenter. Count those seconds separately when checking hands-on time. Convert a planning list in seconds to the actual frame map before comparing it to the export.
+- Include every visible interval as a constant-width run in absolute frames, with an exclusive end. Split an animation when the rendered width changes. Overlapping intervals count once toward runtime.
+- Leave the percentage fields out when the brief has no target. Omit the entire object if measurements are unavailable. An empty list means you verified that the presenter never appears.
+- The helper prints the measured share next to the brief and groups adjacent size warnings. Check for occlusion separately with the original shot at the same frame. Inspect the entrance, motion and exit. A smaller window can still cover the switch. A clean comparison must leave the speaker’s face, timing and performance untouched.

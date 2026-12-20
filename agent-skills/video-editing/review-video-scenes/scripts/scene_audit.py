@@ -109,6 +109,63 @@ def dimensions(pair, where):
     return pair
 
 
+def presenter(spec, frames, clock, limits, leads):
+    """Measure supplied visible intervals. Don't infer presence from narration."""
+    require(isinstance(spec, dict), "presenter needs an object")
+    canvas, _ = dimensions(spec.get("canvas"), "presenter canvas")
+
+    def percent(value, where):
+        require(type(value) in (int, float) and 0 <= value <= 100, f"Invalid {where}")
+        return Fraction(str(value))
+
+    band = spec.get("widthPercent")
+    if "widthPercent" in spec:
+        require(isinstance(band, list) and len(band) == 2, "widthPercent needs [minimum, maximum]")
+        lo, hi = [percent(x, "widthPercent") for x in band]
+        require(0 < lo <= hi, "Invalid widthPercent range")
+
+    def union(spans):
+        merged = []
+        for a, b in sorted(spans):
+            if merged and a <= merged[-1][1]:
+                merged[-1][1] = max(b, merged[-1][1])
+            else:
+                merged.append([a, b])
+        return merged
+
+    spans, flags = [], defaultdict(list)
+    for r in rows(spec.get("runs"), "presenter runs"):
+        a, b, w = (integer(r.get(k), "presenter " + k) for k in ("start", "end", "width"))
+        require(a < b <= frames and 0 < w <= canvas, "Invalid presenter range or width")
+        spans.append((a, b))
+        pct = Fraction(w * 100, canvas)
+        if band and not lo <= pct <= hi:
+            side = "below" if pct < lo else "above"
+            flags[f"Width {side} {band[0]}–{band[1]}% of the frame"].append((a, b))
+        if "sourceWidth" in r:
+            sw = integer(r["sourceWidth"], "presenter sourceWidth")
+            require(sw, "Zero sourceWidth")
+            if w > sw:
+                flags["Presenter enlarged beyond the usable crop"].append((a, b))
+
+    active = sum(b - a for a, b in union(spans))
+    subtitle = (f"Presenter visible · {active} of {frames} frames · {stamp(clock(active))} · "
+                f"{100*active/frames:.3f}% of runtime")
+    if "runtimePercent" in spec:
+        target = percent(spec["runtimePercent"], "runtimePercent")
+        subtitle += f" · brief {float(target):g}% of runtime"
+    if spans:
+        widths = [x["width"] for x in spec["runs"]]
+        subtitle += (f". Width · {min(widths)}–{max(widths)} px on a {canvas} px canvas "
+                     f"({min(widths)*100/canvas:.2f}–{max(widths)*100/canvas:.2f}%).")
+    for note, ranges in flags.items():
+        for a, b in union(ranges):
+            who = ", ".join(f"S{n}" for n, (x, y) in limits.items() if x < b and a < y)
+            leads.append((clock(a), who or "Unmapped", "Presenter", f"{note} · f{a}–{b-1} · "
+                          f"{b-a} frames. Compare the full action with a clean view."))
+    return subtitle
+
+
 def audit(data, srt=False):
     require(isinstance(data, dict), "Expected a JSON object")
     rate = Fraction(str(data.get("rate")))
@@ -173,11 +230,26 @@ def audit(data, srt=False):
             require(isinstance(affected, list), f"{ref} affects needs scene numbers")
             group = list(dict.fromkeys([n] + [integer(x, f"{ref} affects") for x in affected]))
             require(all(x in origins for x in group), f"Unmapped related scene at {ref}")
-            target = route([origins[x] for x in group])
+            # An insert or transition can touch protected material even when labeled new.
+            stop = integer(item.get("until", at + 1), f"{ref} until")
+            require(at < stop <= frames, f"Invalid finding span at {ref}")
+            covered, unmapped = at, False
+            for x, (lo, hi) in limits.items():
+                if lo < stop and at < hi:
+                    if x not in group:
+                        group.append(x)
+                    unmapped |= lo > covered
+                    covered = max(covered, hi)
+            unmapped |= covered < stop
+            states = [origins[x] for x in group]
+            target = route(states + (["unknown"] if unmapped else []))
             where = ", ".join(f"S{x} {stamp(clock(limits[x][0]))}–{stamp(clock(limits[x][1]))}" for x in group)
+            if unmapped:
+                where += ", unassigned frames"
+            moment = f"f{at}" if stop == at + 1 else f"f{at}–{stop-1} · through {stamp(clock(stop-1))}"
             issue, proof, fix, protect = [label(item.get(k), f"{ref} {k}")
                                           for k in ("issue", "evidence", "fix", "protect")]
-            line = (f"| {ref} · {level} · {kind} | {stamp(clock(at))} · f{at} · {where} | "
+            line = (f"| {ref} · {level} · {kind} | {stamp(clock(at))} · {moment} · {where} | "
                     f"{issue} · {proof} | {fix} | {protect} |")
             queue = evidence if kind == "check" else decisions[target]
             queue.append((SEVERITIES.index(level), at, line))
@@ -216,6 +288,8 @@ def audit(data, srt=False):
                       f"{layers} raster measurements")
         counts = Counter(origins.values())
         result.append(" · ".join(f"{counts[k]} {k}" for k in ROUTES))
+        if "presenter" in data:
+            result.append(presenter(data["presenter"], frames, clock, limits, leads))
     result.extend([f"{len(cues)} captions · {sum(map(len, decisions.values()))} submitted findings · "
                    f"{len(evidence)} submitted checks · {len(leads)} inspection leads", "",
                    "No media inspected or changed. No approval recorded. Empty sections do not establish a pass."])

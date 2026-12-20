@@ -31,7 +31,7 @@ Preserve Meng’s recorded face, mouth and lip timing or the exact service rende
 2. Watch at normal speed with sound. Compare each scene with the approved passage for usefulness, pacing, composition, materials and voice. Read [what to flag](references/what-to-flag.md) to check words, prompts, demonstrations, performance, 3D work and delivery. For Meng’s scripts apply `write-like-meng-on-x-and-youtube` to every scene. If unavailable, name that gap and continue the other checks.
 3. Listen without picture for missing lines, unexpected accents, timing and repeated sound. Watch without sound for whether the action reads. Step through entrances, contact, release, the largest crop, overlays, cuts and exits at delivery resolution. Compare with the actual source and neighboring shots.
 4. Separate **confirmed** defects from **taste** and **needs evidence**. Quote the exact line or point to a visible change. Show the consequence for the viewer. Check for invented facts and prompts, repeated narration or shots, filler, low-resolution sources, distracting zooms, low-effort props and environments, collisions and overlays hiding the action. A score alone cannot clear a scene.
-5. For long cuts, the optional [review helper](references/review-helper.md) finds timing and resolution risks and makes a Markdown queue from captions or an edit list. It never edits media or grants approval.
+5. For long cuts, the optional [review helper](references/review-helper.md) finds timing and resolution risks and makes a Markdown queue from captions or an edit list. With measured presenter intervals, check width and runtime separately. Include transitions and every affected scene when routing a fix. It never edits media or grants approval.
 
 ## Hand back decisions
 

@@ -43,7 +43,7 @@ Put the most consequential issues first. One decision can cover a repeated probl
 | --- | --- | --- | --- |
 | S1.1 · 00:01.300 | The presenter covers the shadow switch while the instructor clicks it. | Move the presenter to the left margin. Keep the browser framing, performance and timing. | Awaiting approval |
 
-Use stable IDs so the user can say “Apply S1.1, keep S2.1, discuss S4.2.” Preserve rejected and undecided scenes. Continue independent new work while decisions are pending.
+Use stable IDs so the user can say “Apply S1.1, keep S2.1, discuss S4.2.” Tie approval to the exact change and its affected range. If either changes, keep the earlier note and reopen only that decision. A picture fix does not authorize a new voice or performance. Leave declined and pending changes out of the edit. Continue independent new work while decisions are pending.
 
 ## Verify the result
 

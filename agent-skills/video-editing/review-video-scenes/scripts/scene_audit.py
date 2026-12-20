@@ -117,6 +117,16 @@ def dimensions(pair, where, *, fractional=False):
     return pair
 
 
+def union(spans):
+    merged = []
+    for a, b in sorted(spans):
+        if merged and a <= merged[-1][1]:
+            merged[-1][1] = max(b, merged[-1][1])
+        else:
+            merged.append([a, b])
+    return merged
+
+
 def presenter(spec, frames, clock, limits, leads):
     """Measure supplied visible intervals. Don't infer presence from narration."""
     require(isinstance(spec, dict), "presenter needs an object")
@@ -131,15 +141,6 @@ def presenter(spec, frames, clock, limits, leads):
         require(isinstance(band, list) and len(band) == 2, "widthPercent needs [minimum, maximum]")
         lo, hi = [percent(x, "widthPercent") for x in band]
         require(0 < lo <= hi, "Invalid widthPercent range")
-
-    def union(spans):
-        merged = []
-        for a, b in sorted(spans):
-            if merged and a <= merged[-1][1]:
-                merged[-1][1] = max(b, merged[-1][1])
-            else:
-                merged.append([a, b])
-        return merged
 
     spans, flags = [], defaultdict(list)
     for r in rows(spec.get("runs"), "presenter runs"):
@@ -248,33 +249,114 @@ def affected_span(at, stop, limits, origins, related=()):
 
 
 def check_cuts(data, frames, clock, limits, origins, cues):
-    links, tests, spans = [], [], []
+    """Keep picture proposals separate from optional listening edits on the original clock."""
+    links, tests, spans, sound = [], [], [], []
     for i, ref in enumerate(rows(data.get("lessonLinks", []), "lessonLinks"), 1):
         at = integer(ref.get("at"), f"Link {i} at")
         require(at < frames, f"Link {i} outside the movie")
         links.append((at, label(ref.get("name"), f"Link {i} name")))
-    for i, cut in enumerate(rows(data.get("proposedCuts", []), "proposedCuts"), 1):
-        start = integer(cut.get("start"), f"Cut {i} start")
-        end = integer(cut.get("end"), f"Cut {i} end")
-        require(start < end <= frames, f"Bad frame range for cut {i}")
+    links.sort()
+
+    def span(item, name):
+        a = integer(item.get("start"), name + " start")
+        b = integer(item.get("end"), name + " end")
+        require(a < b <= frames, f"Bad frame range for {name}")
+        return a, b
+
+    def inspect(start, end):
         edges, owners = [], []
-        for tag, f in (("Start", start), ("Return", end)):
-            t = clock(f)
-            for begin, finish, scene, _ in cues:
+        left, right = clock(start), clock(end)
+        for begin, finish, scene, _ in cues:
+            if begin < right and left < finish:
+                owners.append(scene)
+            for tag, t in (("Start", left), ("Return", right)):
                 if begin < t < finish:
                     edges.append(f"{tag} inside S{scene} cue {stamp(begin)}–{stamp(finish)}")
-                    owners.append(scene)
-        hits = [f"{name} at f{f}" for f, name in sorted(links) if start <= f < end]
         group, gap, target = affected_span(start, end, limits, origins, owners)
         group.sort(key=lambda n: limits[n][0])
         who = ", ".join([f"S{x}" for x in group] + (["unmapped"] if gap else []))
+        hits = [f"{name} at f{f}" for f, name in links if start <= f < end]
+        return (who, target, " · ".join(edges) or ("No cue spans either edge" if cues else "No captions supplied"),
+                " · ".join(hits) or ("None inside" if links else "No links supplied"))
+
+    shown = union((r["start"], r["end"]) for r in data.get("presenter", {}).get("runs", []))
+
+    def on_camera(start, end, prefix=""):
+        notes = []
+        for a, b in shown:
+            if a >= end or start >= b:
+                continue
+            x, y = max(start, a), min(end, b)
+            length = f"f{x}–{y-1} ({y-x} frames)" if y-x > 1 else f"f{x} (1 frame)"
+            notes.append(prefix + "Presenter " + length)
+            if a < start:
+                notes.append(f"{start-a} visible before")
+            if b > end:
+                notes.append(f"{b-end} visible after")
+        return " · ".join(notes)
+
+    for i, cut in enumerate(rows(data.get("proposedCuts", []), "proposedCuts"), 1):
+        start, end = span(cut, f"cut {i}")
+        who, target, edges, hits = inspect(start, end)
         other = [f"#{j}" for j, (lo, hi) in enumerate(spans, 1) if start < hi and lo < end]
         spans.append((start, end))
         overlap = " · overlaps " + ", ".join(other) if other else ""
+        view = on_camera(start, end)
+        if view:
+            edges += " · " + view
         tests.append(f"| #{i} · f{start}–{end-1} · {stamp(clock(start))}–{stamp(clock(end))}{overlap} "
-                     f"| {who} · {ROUTES[target]} | {' · '.join(edges) or ('No cue spans either edge' if cues else 'No captions supplied')} "
-                     f"| {' · '.join(hits) or ('None inside' if links else 'No links supplied')} |")
-    return tests
+                     f"| {who} · {ROUTES[target]} | {edges} | {hits} |")
+        if "dialogue" not in cut:
+            continue
+        parts = rows(cut["dialogue"], f"Cut {i} dialogue")
+        regions = [span(p, f"cut {i} dialogue {j}") for j, p in enumerate(parts, 1)]
+        # Merge touching removals so a split in the input creates no artificial cut.
+        require(all(b <= c for (_, b), (c, _) in zip(regions, regions[1:])),
+                f"Cut {i} dialogue must be ordered without overlap")
+        regions = union(regions)
+        states = [target]
+        for j, (a, b) in enumerate(regions, 1):
+            group, gate, detail, markers = inspect(a, b)
+            states.append(gate)
+            sound.append(f"| D{i}.{j} · f{a}–{b-1} · {stamp(clock(a))}–{stamp(clock(b))} "
+                         f"| {group} · {ROUTES[gate]} | {detail} | {markers} |")
+        delta = sum(b-a for a, b in regions) - (end-start)
+        check = []
+        if "presenter" not in data:
+            check.append("Presenter times unknown")
+        else:
+            # Only one track changes here. A matching total cannot rule out a split take.
+            offset_owners = set()
+            points = sorted({start, end, frames} | {p for r in regions for p in r})
+            for a, b in zip(points, points[1:]):
+                picture = start <= a < end
+                dialogue = any(x <= a < y for x, y in regions)
+                if picture != dialogue:
+                    visible = on_camera(a, b, "Picture only · " if picture else "Dialogue only · ")
+                    if visible:
+                        check.append(visible)
+                elif not picture:
+                    offset = sum(y-x for x, y in regions if y <= a) - (end-start if end <= a else 0)
+                    if offset:
+                        affected = [(max(a, u), min(b, v)) for u, v in shown if u < b and a < v]
+                        for x, y in affected:
+                            owners, hole, guard = affected_span(x, y, limits, origins)
+                            states.append(guard)
+                            offset_owners.update(f"S{n}" for n in owners)
+                            if hole:
+                                offset_owners.add("unmapped")
+                        if affected:
+                            at = affected[0][0]
+                            side = "early" if offset > 0 else "late"
+                            check.append(f"Direct join · voice {abs(offset)} frames {side} at presenter f{at}")
+            if offset_owners:
+                who = ", ".join([f"S{n}" for n in limits if f"S{n}" in offset_owners]
+                                + (["unmapped"] if "unmapped" in offset_owners else []))
+                check.append("Check sync · " + who)
+        sound.append(f"| Together {i} | {ROUTES[route(states)]} | "
+                     f"Dialogue minus picture · {delta:+d} frames | "
+                     f"{' · '.join(check) or 'No split detected in supplied presenter ranges'} |")
+    return tests, sound
 
 
 def audit(data, srt=False):
@@ -409,13 +491,20 @@ def audit(data, srt=False):
                            "| ID · severity · basis | Moment · affected ranges | Issue and evidence | Proposed action | Protect |",
                            "| --- | --- | --- | --- | --- |"])
             result.extend(row[-1] for row in sorted(group))
-    cuts = check_cuts(data, frames, clock, limits, origins, cues)
+    cuts, sound = check_cuts(data, frames, clock, limits, origins, cues)
     if cuts:
         result.extend(["", "## Proposed omissions · verify before deciding", "",
                        "Each row stands alone. The last frame number is included. The end time is the first frame outside the cut, or the end of the timeline. "
                        "Check the sound separately and retime surviving links after approval.", "",
-                       "| Picture | Affected scenes and cue owners | Caption edges | Links inside the cut |",
+                       "| Picture | Affected scenes and cue owners | Caption edges and presenter | Links inside the cut |",
                        "| --- | --- | --- | --- |", *cuts])
+    if sound:
+        result.extend(["", "## Dialogue checks · keep the performance in sync", "",
+                       "D1.1 means the first dialogue omission for picture cut 1. Together uses the strictest "
+                       "affected scene. A positive difference removes more sound than picture. "
+                       "Direct joins assume each track closes its own gaps. Check every return, even if the totals match.", "",
+                       "| Sound on original clock | Affected scenes and cue owners | Caption edges or difference | Links or presenter at risk |",
+                       "| --- | --- | --- | --- |", *sound])
     if holds:
         result.extend(["", "## On-screen prompts · check the full wording at playback speed", "",
                        "Credit is the supplied label. Frame ranges include the last visible frame.", "",

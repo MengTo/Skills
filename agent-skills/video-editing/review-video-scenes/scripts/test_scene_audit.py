@@ -362,3 +362,81 @@ class TestSceneAudit(unittest.TestCase):
                          ("lessonLinks", [dict(at=0.2, name="Cut")])):
             with self.subTest(field=key, value=obj), self.assertRaises(ValueError):
                 qa.audit(dict(example(), **{key: obj}))
+
+    def test_dialogue_beyond_picture_keeps_gate_and_performance(self):
+        data = example()
+        for s in data["scenes"]:
+            s.update(origin="new")
+        data["scenes"][1]["origin"] = "locked"
+        data["presenter"] = dict(canvas=[100, 80], runs=[
+            dict(start=30, end=37, width=20), dict(start=35, end=42, width=25),
+            dict(start=42, end=60, width=20)])
+        data["proposedCuts"] = [dict(start=11, end=30, dialogue=[dict(start=11, end=45)])]
+        data["lessonLinks"] = [dict(at=30, name="First pose")]
+        out = qa.audit(data)
+        picture, sound, pair = [x for x in out.splitlines() if x.startswith(("| #", "| D1.", "| Together"))]
+        self.assertIn("New work", picture)
+        self.assertNotIn("First pose", picture)
+        self.assertIn("First pose at f30", sound)
+        self.assertIn("Protected", pair)
+        self.assertIn("Dialogue only · Presenter f30–44 (15 frames)", pair)
+        self.assertIn("15 visible after", pair)
+        self.assertIn("15 frames early at presenter f45", pair)
+        self.assertIn("No approval recorded", out)
+
+    def test_matching_duration_can_still_split_the_take(self):
+        data = example()
+        data["presenter"] = dict(canvas=[100, 80], runs=[dict(start=10, end=80, width=20)])
+        data["proposedCuts"] = [dict(start=40, end=60, dialogue=[
+            dict(start=0, end=5), dict(start=5, end=10), dict(start=50, end=60)])]
+        out = qa.audit(data)
+        self.assertIn("D1.1 · f0–9", out)
+        self.assertIn("D1.2 · f50–59", out)
+        self.assertIn("Dialogue minus picture · +0 frames", out)
+        self.assertIn("10 frames early at presenter f10", out)
+        self.assertIn("Picture only · Presenter f40–49 (10 frames)", out)
+        self.assertNotIn("early at presenter f60", out)
+        self.assertNotIn("late at presenter f60", out)
+
+    def test_picture_only_and_unspecified_audio_are_distinct(self):
+        data = example()
+        data["proposedCuts"] = [dict(start=30, end=60)]
+        self.assertNotIn("## Dialogue checks", qa.audit(data))
+        data["proposedCuts"][0]["dialogue"] = []
+        self.assertIn("Presenter times unknown", qa.audit(data))
+        data["presenter"] = dict(canvas=[100, 80], runs=[dict(start=60, end=90, width=20)])
+        self.assertIn("30 frames late at presenter f60", qa.audit(data))
+        data["proposedCuts"][0]["dialogue"] = [dict(start=30, end=60)]
+        self.assertIn("No split detected", qa.audit(data))
+
+    def test_fully_omitted_cue_owner_and_invalid_dialogue(self):
+        data = example()
+        data["scenes"][0].update(origin="locked", cues=[dict(begin=1150, finish=1400, text="Voice")])
+        data["scenes"][1].update(origin="new")
+        data["proposedCuts"] = [dict(start=60, end=90, dialogue=[dict(start=30, end=60)])]
+        lines = qa.audit(data).splitlines()
+        self.assertIn("S1, S2 · Protected", next(x for x in lines if x.startswith("| D1.1")))
+        self.assertIn("Protected", next(x for x in lines if x.startswith("| Together")))
+        for malformed in [None, 1, {}, [dict(start=False, end=30)], [dict(start=7, end=7)],
+                          [dict(start=0, end=91)], [dict(start=0, end=40), dict(start=10, end=40)],
+                          [dict(start=34, end=40), dict(start=30, end=31)]]:
+            with self.subTest(malformed=malformed), self.assertRaises(ValueError):
+                data["proposedCuts"][0]["dialogue"] = malformed
+                qa.audit(data)
+
+    def test_a_later_performance_can_block_a_new_scene_cut(self):
+        data = example()
+        for s in data["scenes"]:
+            s.update(origin="new")
+        data["scenes"][2]["origin"] = "locked"
+        data["presenter"] = dict(canvas=[100, 80], runs=[dict(start=61, end=62, width=18)])
+        data["proposedCuts"] = [dict(start=1, end=6, dialogue=[dict(start=5, end=18)])]
+        out = qa.audit(data)
+        together = next(line for line in out.splitlines() if "Together 1" in line)
+        self.assertIn("Protected", together)
+        self.assertIn("Check sync · S3", together)
+        self.assertIn("8 frames early at presenter f61", together)
+        data["proposedCuts"][0]["dialogue"] = [dict(start=5, end=10)]
+        adjusted = qa.audit(data)
+        self.assertIn("Together 1 | New work", adjusted)
+        self.assertNotIn("Check sync", adjusted)

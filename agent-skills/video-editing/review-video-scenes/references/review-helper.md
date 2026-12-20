@@ -81,6 +81,27 @@ With the example above, the chapter lands inside the proposed cut. The edit star
 
 Test each proposal on its own. Alternative cuts can overlap. The table identifies earlier overlaps and includes the origin of each picture and crossed cue. It uses only the supplied markers and never opens links. Give markers short public labels. After an approved edit, rebuild all affected times, including the surviving links downstream. Play each destination and confirm the promised action is still there.
 
+### When the dialogue cuts are different
+
+Add an optional `dialogue` list to each picture cut. The intervals describe **omitted** voice samples on the same original frame clock, in order, without overlap. Omit the field when the sound edit is unknown. Use `[]` when testing a picture cut with the sound untouched. For several alternatives, list the same picture range once per alternative.
+
+```json
+{
+  "proposedCuts": [
+    {"start": 90, "end": 162, "dialogue": [{"start": 90, "end": 182}]}
+  ],
+  "presenter": {
+    "canvas": [3840, 2160],
+    "runs": [{"start": 165, "end": 240, "width": 768}]
+  },
+  "lessonLinks": [{"name": "Next exercise", "at": 162}]
+}
+```
+
+The picture returns at frame 162. This voice preview would remove 17 frames of speech track under the visible presenter at frames 165 through 181. Closing each gap independently would place the voice 20 frames early at frame 182 of the source. Check the words at the exercise link. Preserve the face, voice and timing together.
+
+The picture and dialogue rows show the affected scenes, caption boundaries and links separately. A link in a voice range needs a listening check even if the picture stays. The combined row uses the strictest affected status, including later on-camera scenes that could lose sync. It checks each omission against the supplied presenter intervals and estimates the offset at the first surviving presenter frame between edits. It cannot verify an actual take, silence, room tone, edits elsewhere or compensation in a mix. Recheck the export by ear and eye. Never use a sync estimate to retime lips.
+
 ## Check a prompt as it appears
 
 Add these optional fields at the top of a local scene list. Keep private prompt records out of a shared report. The checker prints card numbers and times. Other fields such as captions and issue descriptions can still contain private text.

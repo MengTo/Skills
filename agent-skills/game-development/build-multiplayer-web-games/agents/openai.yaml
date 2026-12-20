@@ -1,0 +1,4 @@
+interface:
+  display_name: "Build Multiplayer Web Games"
+  short_description: "Make a browser game online multiplayer, no server to write"
+  default_prompt: "Use $build-multiplayer-web-games to make this game multiplayer so a friend can join from a link."

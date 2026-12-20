@@ -31,6 +31,8 @@ Keep an ordered JSON edit list beside the planning work. Set `duration` in secon
 - `demo` is the tool and an observable action in a short string, or JSON `null` when there is no hands-on action. A model name on its own does not qualify.
 - Add `chapter` (1–5) and `title_seconds` (1–2) at chapter entrances. Optional `image` points to a local preview relative to the list. Use a fresh interval whenever the layout, camera or action changes. Count titles once, inside their incoming interval.
 
+For the standard five-chapter cut, split the first three minutes at 01:00, 01:30, 02:00 and 03:00. Mark intervals with `segment` of `hook`, `demo`, `workflow` (in that order during the first minute), `roadmap` (60–90s), `intro` (90–120s), then either `sponsor` or `fallback` (120–180s). The opening demonstration can show a finished result. It only earns hands-on time if the separate `demo` field records an actual tool action. At 180s start chapter 1 with a voiced title. Keep all five title phrases in the read. When a different opening is specifically requested, pass `--custom-opening` and check the agreed times manually.
+
 Try the [30-minute example](example.json) with `python3 -B scripts/check_timing.py references/example.json --strict`. The helper checks time coverage, IDs, chapter order, preview paths and all four targets. Strict mode also fails on adjacent framed presentations. Check the actual images for placement and verify that each named interaction happens on screen. For custom targets read the reported seconds and compare them with the brief manually.
 
 ## Plan the production pass

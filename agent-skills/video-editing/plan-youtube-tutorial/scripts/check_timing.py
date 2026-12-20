@@ -23,7 +23,28 @@ def coverage(rows):
     return visible, hands_on
 
 
-def check(plan, folder, chapters=5):
+def check_opening(rows):
+    first = next((r for r in rows if r.get("chapter") == 1), None)
+    if not first or first["start"] != 180:
+        raise ValueError("Chapter 1 must start at 03:00, including its title.")
+    expected = ((60, ["hook", "demo", "workflow"]), (90, ["roadmap"]),
+                (120, ["intro"]), (180, ["sponsor"]))
+    start = 0
+    for stop, wanted in expected:
+        actual = []
+        for row in rows:
+            if start <= row["start"] < stop:
+                if row["end"] > stop:
+                    raise ValueError(f"Split {row['id']} at {stop}s.")
+                segment = row.get("segment")
+                if not actual or actual[-1] != segment:
+                    actual.append(segment)
+        if actual != wanted and not (stop == 180 and actual == ["fallback"]):
+            raise ValueError(f"Opening {start}–{stop}s expects {wanted}, got {actual}.")
+        start = stop
+
+
+def check(plan, folder, chapters=5, standard_opening=True):
     if not isinstance(plan, dict) or not numeric(plan.get("duration")) or plan["duration"] <= 0:
         raise ValueError("Expected a positive duration.")
     rows = plan.get("scenes")
@@ -69,6 +90,8 @@ def check(plan, folder, chapters=5):
         raise ValueError("Last scene does not end at the planned duration.")
     if titles != list(range(1, chapters+1)):
         raise ValueError(f"Expected chapters 1 through {chapters}, found {titles}.")
+    if standard_opening and chapters == 5:
+        check_opening(rows)
     visible, hands_on = coverage(rows)
     for label, value, target in (("Full view", totals["full"], .5),
                                  ("Hands-on tool demos", hands_on, .5),
@@ -85,12 +108,13 @@ def main():
     ap.add_argument("plan", type=Path)
     ap.add_argument("--chapters", type=int, default=5)
     ap.add_argument("--strict", action="store_true", help="Fail if any mix target or layout needs review.")
+    ap.add_argument("--custom-opening", action="store_true", help="Use only for a different opening schedule.")
     args = ap.parse_args()
     try:
         if args.chapters < 0:
             raise ValueError("Chapter count must be nonnegative.")
         data = json.loads(args.plan.read_text(encoding="utf-8-sig"))
-        totals, notes = check(data, args.plan.parent, args.chapters)
+        totals, notes = check(data, args.plan.parent, args.chapters, not args.custom_opening)
     except (ValueError, OSError) as err:
         ap.error(str(err))
     print(f"{len(data['scenes'])} scenes · {data['duration']:g} seconds")

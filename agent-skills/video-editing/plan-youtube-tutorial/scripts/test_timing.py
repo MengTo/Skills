@@ -55,6 +55,34 @@ class EditTests(unittest.TestCase):
             notes = check(self.plan, self.root, 1)[1]
             self.assertEqual(any("10–20%" in s for s in notes), not ok)
 
+    def standard_plan(self):
+        import json
+        path = Path(__file__).resolve().parents[1] / "references" / "example.json"
+        return json.loads(path.read_text(encoding="utf-8"))
+
+    def test_both_confirmed_and_unconfirmed_partner_minute(self):
+        data = self.standard_plan()
+        for item in data["scenes"]:
+            if item.get("segment") == "fallback":
+                item["segment"] = "sponsor"
+        self.assertFalse(check(data, self.root)[1])
+        next(item for item in data["scenes"] if item.get("segment") == "sponsor")["segment"] = "fallback"
+        self.assertRaises(ValueError, check, data, self.root)
+
+    def test_first_minute_and_roadmap_order(self):
+        data = self.standard_plan()
+        data["scenes"][0]["segment"] = "intro"
+        self.assertRaises(ValueError, check, data, self.root)
+        self.assertFalse(check(data, self.root, standard_opening=False)[1])
+
+    def test_boundary_and_chapter_one_time(self):
+        for boundary in (60, 90, 120, 180):
+            data = self.standard_plan()
+            rows = data["scenes"]
+            i = next(i for i, r in enumerate(rows) if r["start"] == boundary)
+            rows[i-1]["end"] = rows[i]["start"] = boundary + 1
+            self.assertRaises(ValueError, check, data, self.root)
+
     def test_example_matches_30_minute_plan(self):
         import json
         path = Path(__file__).resolve().parents[1] / "references" / "example.json"

@@ -11,6 +11,8 @@ python3 scripts/scene_audit.py captions.srt
 
 **Scene list.** Use JSON to check picture coverage and prepare decisions. Keep editorial notes in a separate copy of the map. A file containing only `window.cut=` followed by JSON and an optional semicolon also works. No JavaScript runs.
 
+Each attention phrase gets one count per caption. Three captions using the same cue put all three in the review list. “Notice the gap” and “Press play and you’ll notice a delay” both count toward *notice*. “What did you see first?” can be a useful test. Play the moment and check whether the answer changes a decision before suggesting a cut.
+
 ## Small example
 
 This is a fictional edit. The instructor points at an obscured switch. The next scene has yet to be made.

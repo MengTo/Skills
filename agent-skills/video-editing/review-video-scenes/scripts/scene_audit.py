@@ -21,6 +21,10 @@ TIMING = re.compile(SRT_CLOCK + r"\s*-->\s*" + SRT_CLOCK)
 POINTER = re.compile(
     r"(?:^|[.!?,]\s+)(?:(?:now|so|and|but|i mean|can you|do you|you['’]ll)\s+)*"
     r"(watch|notice|see|look|follow|right here|right there|as you can see)\b", re.I)
+# A short prompt can come after a clause or inside an attention question.
+IN_LINE = re.compile(
+    r"\b(?:you['’]ll|you will)\s+(notice)\b"
+    r"|\bwhat (?:do|did|can) you (see|notice) first\b", re.I)
 COUNT = (r"(?:\d[\d,.]*|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|"
          r"thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|"
          r"twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|million)")
@@ -271,7 +275,9 @@ def audit(data, srt=False):
                 leads.append((p, who, "Repeated line", f"Also at {stamp(phrases[norm])} · {sample}"))
             else:
                 phrases[norm] = p
-        for hit in dict.fromkeys(k.casefold() for k in POINTER.findall(raw)):
+        hits = POINTER.findall(raw)
+        hits.extend(a or b for a, b in IN_LINE.findall(raw))
+        for hit in dict.fromkeys(k.casefold() for k in hits):
             pointers[hit].append((p, who, sample))
         if CLAIM.search(raw):
             leads.append((p, who, "Check source", sample))

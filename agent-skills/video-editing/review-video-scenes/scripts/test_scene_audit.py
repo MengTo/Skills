@@ -189,6 +189,41 @@ class TestSceneAudit(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     qa.load(p)
 
+    def test_attention_phrases_inside_sentences_are_only_leads(self):
+        data = example()
+        lines = [
+            "Notice the arrow.",
+            "Press play and you’ll notice a delay.",
+            "Do you notice the gap?",
+            "See the switch?",
+            "Wait. What did you see first?",
+            "Now see how the door closes.",
+        ]
+        data["scenes"][0]["cues"] = [
+            dict(begin=120*i, finish=120*i+112, text=text)
+            for i, text in enumerate(lines)
+        ]
+        out = qa.audit(data)
+        self.assertEqual(out.count("Repeated cue · notice"), 3)
+        self.assertEqual(out.count("Repeated cue · see"), 3)
+        self.assertIn("0 submitted findings · 0 submitted checks · 6 inspection leads", out)
+        self.assertIn("No approval recorded", out)
+
+    def test_one_caption_counts_once_and_plain_speech_does_not_trigger(self):
+        data = example()
+        lines = [
+            "You'll notice the lamp. Notice the door as well.",
+            "You will notice where it lands.",
+            "I didn't notice until I played it back.",
+            "My first job was drawing notices.",
+            "I see how it works.",
+        ]
+        data["scenes"][0]["cues"] = [
+            dict(begin=110*i, finish=110*i+90, text=text)
+            for i, text in enumerate(lines)
+        ]
+        self.assertNotIn("Repeated cue", qa.audit(data))
+
     def test_transition_and_uncovered_frames_are_reported(self):
         data = example()
         data["scenes"][1]["start"] = 25

@@ -384,6 +384,20 @@ class TestSceneAudit(unittest.TestCase):
         self.assertIn("15 frames early at presenter f45", pair)
         self.assertIn("No approval recorded", out)
 
+    def test_picture_follows_voice_can_bring_back_a_rejected_shot(self):
+        data = example()
+        data["proposedCuts"] = [
+            dict(start=30, end=60, dialogue=[dict(start=15, end=49)]),
+            dict(start=30, end=60, dialogue=[dict(start=31, end=51), dict(start=55, end=60)]),
+            dict(start=30, end=60, dialogue=[dict(start=15, end=37), dict(start=37, end=60)]),
+            dict(start=30, end=60, dialogue=[]),
+        ]
+        pairs = [s for s in qa.audit(data).splitlines() if s.startswith("| Together ")]
+        self.assertIn("Picture kept if cut to dialogue · f49–59 (11 frames)", pairs[0])
+        self.assertIn("Picture kept if cut to dialogue · f30 (1 frame), f51–54 (4 frames)", pairs[1])
+        for row in pairs[2:]:
+            self.assertNotIn("Picture kept", row)
+
     def test_matching_duration_can_still_split_the_take(self):
         data = example()
         data["presenter"] = dict(canvas=[100, 80], runs=[dict(start=10, end=80, width=20)])

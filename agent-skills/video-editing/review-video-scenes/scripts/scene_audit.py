@@ -292,14 +292,16 @@ def check_cuts(data, frames, clock, limits, origins, cues):
 
     shown = union((r["start"], r["end"]) for r in data.get("presenter", {}).get("runs", []))
 
+    def frame_range(x, y):
+        return f"f{x}–{y-1} ({y-x} frames)" if y-x > 1 else f"f{x} (1 frame)"
+
     def on_camera(start, end, prefix=""):
         notes = []
         for a, b in shown:
             if a >= end or start >= b:
                 continue
             x, y = max(start, a), min(end, b)
-            length = f"f{x}–{y-1} ({y-x} frames)" if y-x > 1 else f"f{x} (1 frame)"
-            notes.append(prefix + "Presenter " + length)
+            notes.append(prefix + "Presenter " + frame_range(x, y))
             if a < start:
                 notes.append(f"{start-a} visible before")
             if b > end:
@@ -339,7 +341,7 @@ def check_cuts(data, frames, clock, limits, origins, cues):
             sound.append(f"| D{i}.{j} · f{a}–{b-1} · {stamp(clock(a))}–{stamp(clock(b))} "
                          f"| {group} · {component(gate)} | {detail} | {markers} |")
         delta = sum(b-a for a, b in regions) - (end-start)
-        check = []
+        check, remaining = [], []
         if "presenter" not in data:
             check.append("Presenter times unknown")
         # Equal totals can hide a shifted passage between two removals. Include
@@ -348,6 +350,10 @@ def check_cuts(data, frames, clock, limits, origins, cues):
         for a, b in zip(points, points[1:]):
             picture = start <= a < end
             dialogue = any(x <= a < y for x, y in regions)
+            # A voice cut can put a rejected shot back on screen for a few frames
+            # if its boundaries are later applied to both tracks.
+            if picture and not dialogue and regions:
+                remaining.append(frame_range(a, b))
             if picture != dialogue:
                 visible = on_camera(a, b, "Picture only · " if picture else "Dialogue only · ")
                 if visible:
@@ -364,8 +370,10 @@ def check_cuts(data, frames, clock, limits, origins, cues):
             side = "early" if offset > 0 else "late"
             where = f" at presenter f{at}" if at is not None else ""
             check.append(f"Direct join · voice {abs(offset)} frames {side}{where}")
-        sound.append(f"| Together {i} | {ROUTES[route(states)]} | "
-                     f"Dialogue minus picture · {delta:+d} frames | "
+        difference = f"Dialogue minus picture · {delta:+d} frames"
+        if remaining:
+            difference += " · Picture kept if cut to dialogue · " + ", ".join(remaining)
+        sound.append(f"| Together {i} | {ROUTES[route(states)]} | {difference} | "
                      f"{' · '.join(check) or 'No split detected in supplied presenter ranges'} |")
     return tests, sound
 
@@ -513,7 +521,8 @@ def audit(data, srt=False):
         result.extend(["", "## Dialogue checks · keep the performance in sync", "",
                        "D1.1 is the first sound cut for picture proposal 1. Together includes every shifted picture and cue. Use the strictest "
                        "affected scene. A positive difference removes more sound than picture. "
-                       "Direct joins assume each track closes its own gaps. Check every return, even if the totals match.", "",
+                       "Direct joins assume each track closes its own gaps. Picture kept shows what would survive from the proposed "
+                       "picture omission if the editor used the sound boundaries for both tracks. Check every return.", "",
                        "| Sound on original clock | Affected scenes and cue owners | Caption edges or difference | Links or presenter at risk |",
                        "| --- | --- | --- | --- |", *sound])
     if holds:

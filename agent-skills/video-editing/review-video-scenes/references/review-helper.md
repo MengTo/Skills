@@ -102,6 +102,8 @@ The picture returns at frame 162. This voice preview would remove 17 frames of s
 
 For a paired proposal, use **Together** as the decision for the whole change. A row labeled **scope only** identifies the source material. It never authorizes a component. The decision includes all affected pictures and cues, even when the voice starts in an earlier scene, the presenter is off screen or two timing errors cancel out by the end. A missing presenter record leaves visibility unknown. An empty run list means the reviewer supplied no visible intervals. If no dialogue plan is supplied, the table covers picture only. Leave sound and timing changes open.
 
+**Picture kept if cut to dialogue** is a second test. It lists the parts of a proposed picture omission that would return if the same listening cut were used for both tracks. For example, a menu runs from frame 30 through 59. A voice preview resumes at 49. That leaves 11 frames of the menu. Check those frames at speed. An identifying shot may be useful. An accidental flash needs a different boundary. The check requires at least one dialogue range.
+
 The checker assumes each track closes its own gaps. A link inside a voice cut needs a listening check even if its picture stays. Review offsets at each return. Listen to the exported result with room tone and music. Never fix a mismatch by retiming lips.
 
 ## Check a prompt as it appears

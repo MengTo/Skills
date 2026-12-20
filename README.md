@@ -46,7 +46,7 @@ I spent 7 days building *Alderford*, an isometric ARPG. These are the three skil
 Alderford was already playable when I made the first Git commit. To show how I got there, I went back to my first prompt and the correction I sent when the game looked blurry on my Retina display.
 
 1. [Create Project History](agent-skills/workflow/create-project-history/SKILL.md) · Save the prompts, corrections, tools, models, assets and sources in a private `HISTORY.md`. The [example](agent-skills/workflow/create-project-history/references/example.json) keeps two identical prompts because they refer to different screenshots.
-2. [Plan a YouTube Tutorial](agent-skills/video-editing/plan-youtube-tutorial/SKILL.md) · Turn those decisions into a `Tutorial.MD` with five hands-on chapters, screen layouts, illustrated storyboards and spoken dialogue. Try the [30-minute timing example](agent-skills/video-editing/plan-youtube-tutorial/references/example.json).
+2. [Plan a YouTube Tutorial](agent-skills/video-editing/plan-youtube-tutorial/SKILL.md) · Turn those decisions into a `Tutorial.MD` with five hands-on chapters, three-screen previews from real captures and spoken dialogue. Try the [30-minute timing example](agent-skills/video-editing/plan-youtube-tutorial/references/example.json).
 
 ## Halcyon pixel game skills
 

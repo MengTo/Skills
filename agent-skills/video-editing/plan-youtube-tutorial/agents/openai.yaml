@@ -1,4 +1,4 @@
 interface:
   display_name: "Plan a YouTube Tutorial"
   short_description: "Turn project history into a demo-led tutorial"
-  default_prompt: "Use $plan-youtube-tutorial to build a roughly 30-minute Tutorial.MD from the actual project history, with prompts, visual layouts and spoken dialogue. Use Markdown headings for the opening, five chapters and close. Start Chapter 1 at 03:00. For Codex tutorials show 50% Codex UI in a 95% dark Mac window. Plan 50% hands-on tool demos, 50% full view, 25% camera including overlays and 10–20% framed presentations."
+  default_prompt: "Use $plan-youtube-tutorial to build a roughly 30-minute Tutorial.MD from the actual project history, with prompts and spoken dialogue. Under each Layout, show one three-screen color collage from real captures. Omit drawings and duplicate full-width previews. Use native X captures for posts and replies. Use Markdown headings for the opening, five chapters and close. Start Chapter 1 at 03:00. For Codex tutorials show 50% Codex UI in a 95% dark Mac window. Plan 50% hands-on tool demos, 50% full view, 25% camera including overlays and 10–20% framed presentations."

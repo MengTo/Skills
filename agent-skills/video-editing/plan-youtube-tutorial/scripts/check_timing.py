@@ -11,6 +11,18 @@ def numeric(x):
     return type(x) in (int, float) and math.isfinite(x)
 
 
+def coverage(rows):
+    """These two measures can overlap one another and any layout."""
+    visible = hands_on = 0
+    for row in rows:
+        duration = row["end"] - row["start"]
+        if row["camera"] != "off":
+            visible += duration
+        if row["demo"]:
+            hands_on += duration
+    return visible, hands_on
+
+
 def check(plan, folder, chapters=5):
     if not isinstance(plan, dict) or not numeric(plan.get("duration")) or plan["duration"] <= 0:
         raise ValueError("Expected a positive duration.")
@@ -28,6 +40,13 @@ def check(plan, folder, chapters=5):
         names.add(uid)
         if not isinstance(layout, str) or not layout.strip():
             raise ValueError(f"{uid} needs a layout.")
+        if row.get("camera") not in ("off", "overlay", "presenter"):
+            raise ValueError(f"{uid} needs camera set to off, overlay or presenter.")
+        if layout == "presenter" and row["camera"] != "presenter":
+            raise ValueError(f"{uid} presenter layout needs the presenter camera.")
+        if "demo" not in row or (row["demo"] is not None and
+                                  (not isinstance(row["demo"], str) or not row["demo"].strip())):
+            raise ValueError(f"{uid} needs demo set to a tool and action, or null.")
         a, b = row.get("start"), row.get("end")
         if not numeric(a) or not numeric(b) or a < 0 or b <= a:
             raise ValueError(f"{uid} needs a valid positive interval.")
@@ -50,10 +69,14 @@ def check(plan, folder, chapters=5):
         raise ValueError("Last scene does not end at the planned duration.")
     if titles != list(range(1, chapters+1)):
         raise ValueError(f"Expected chapters 1 through {chapters}, found {titles}.")
-    if not .45 <= totals["full"]/cursor <= .55:
-        notes.append("Compare the full-screen share with the current brief.")
-    if not .1 <= totals["framed"]/cursor <= .2:
-        notes.append("Compare the presentation share with the current brief.")
+    visible, hands_on = coverage(rows)
+    for label, value, target in (("Full view", totals["full"], .5),
+                                 ("Hands-on tool demos", hands_on, .5),
+                                 ("Camera including overlays", visible, .25)):
+        if abs(value - cursor * target) > 1e-6:
+            notes.append(f"{label} runs {value:g}s. Target {cursor*target:g}s ({target:.0%}).")
+    if not cursor * .1 - 1e-6 <= totals["framed"] <= cursor * .2 + 1e-6:
+        notes.append("Keep framed presentations within 10–20% of runtime.")
     return totals, notes
 
 
@@ -61,6 +84,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("plan", type=Path)
     ap.add_argument("--chapters", type=int, default=5)
+    ap.add_argument("--strict", action="store_true", help="Fail if any mix target or layout needs review.")
     args = ap.parse_args()
     try:
         if args.chapters < 0:
@@ -72,8 +96,13 @@ def main():
     print(f"{len(data['scenes'])} scenes · {data['duration']:g} seconds")
     for name, total in totals.most_common():
         print(f"{name} · {total:g}s · {total / data['duration']:.1%}")
+    visible, hands_on = coverage(data["scenes"])
+    for label, value in (("Camera including overlays", visible), ("Hands-on tool demos", hands_on)):
+        print(f"{label} · {value:g}s · {value/data['duration']:.1%}")
     for note in notes:
         print(f"Review · {note}")
+    if args.strict and notes:
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":

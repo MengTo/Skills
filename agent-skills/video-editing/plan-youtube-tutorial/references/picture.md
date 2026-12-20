@@ -4,8 +4,8 @@
 
 Start from project footage, app captures, model viewers and the selected camera take. Inspect the creator’s examples. My own references are optional. For *What the Hands Remember* study the full-view browser, the depth of the title against its own scene, the transition into the real tool and the time spent letting a motion play. For Saltmere and Andon study the presenter’s placement, early browser demonstration and short chapter orientation. Use the relevant technique without bringing another project’s names, sponsor, props or statistics into the lesson.
 
-- **Full screen** should occupy about half of the cut. Use the whole game or app, sharp at its intended scale. Keep the presenter on a quiet edge, moving sides at cuts if the controls move. Blur only the material behind a short annotation or title. Give the camera a soft shadow to separate it from the scene. Time a pointer, type entrance or depth change to what the presenter says. Check that the underlying task is still visible.
-- **Framed presentation** can use 10–20% of the time. Reserve an inset screen with explanatory space and a camera for tasks that benefit from reading two things at once. Avoid adjacent copies. Relabeling the same window leaves the layout unchanged.
+- **Full screen** should occupy about half of the cut. Use the whole game or app, sharp at its intended scale. When the camera is scheduled, keep the presenter on a quiet edge, moving sides at cuts if the controls move. Blur only the material behind a short annotation or title. Give the camera a soft shadow to separate it from the scene. Time a pointer, type entrance or depth change to what the presenter says. Check that the underlying task is still visible.
+- **Framed presentation** can use 10–20% of the time. Reserve an inset screen with explanatory space and an optional camera for tasks that benefit from reading two things at once. Avoid adjacent copies. Relabeling the same window leaves the layout unchanged.
 - **Other compositions** should have their own purpose. Use a direct reference comparison with matched scale, a browser beside a real input, a physical object against a defocused scene, a model viewer during a fitting, or a sound audition. No persistent progress rail. Use empty space for legibility. Keep the diagram of the task distinct from a fake interface.
 - **Titles** get a black-and-white storyboard strip, ideally entrance, held title and handoff. Anchor movement to an object. In a 90-frame title at 60 fps, try 18 frames to arrive, 54 to read and 18 to exit. Speak the brief chapter name over its entrance. Keep longer explanations in the incoming demonstration. Use authentic artwork. Respect the user's image generation and editing rules. In my workflow I use Seedream 5.0 or 5.5 for new or changed images. Use only models the creator approves.
 - **Resolution** is a property of the active source. Compare source and displayed crop dimensions, including the camera. Avoid enlarged thumbnails, stretched models, fuzzy controls, low-detail substitutes and zooms used to hide weak material. Check a sharp frame before, during and after every move. Label mockups, proposed exercises and reconstructions in the image. A UI still cannot prove animation, a successful generation or a purchase.
@@ -14,9 +14,24 @@ For an avatar workflow such as HeyGen Avatar 6, ask which approved look to use i
 
 ## Check the clock
 
-Keep a private JSON file beside the planning work. Use a positive `duration` in seconds and an ordered `scenes` array. Give each scene a unique `id`, numeric `start` and `end`, and `layout` of `full`, `framed` or a descriptive alternative. Add `chapter` (1–5) and `title_seconds` (1–2) to each chapter entrance only. Optional `image` is a local preview path relative to the JSON. Use a separate scene for a real layout change. When a title shares a shot, count that interval once.
+Use elapsed time across the entire cut, including the introduction and the quiet ending. Write these four measures in the breakdown and verify them against the picture.
 
-Try the [30-minute example](example.json) with `python3 -B scripts/check_timing.py references/example.json`. It has five 1.5-second title entrances, 15 minutes full-screen and 4 minutes 30 seconds framed. Run `python3 scripts/check_timing.py path/to/plan.json` from the skill. The helper checks contiguous coverage, unique IDs, optional preview paths and chapter order. It reports seconds per layout and repeated framed layouts. It cannot evaluate visual quality or record work hours. If the user chooses a different format, use the relevant chapter count and percentages, then verify manually.
+| Measure | Target | 30 minutes | What qualifies |
+|---|---:|---:|---|
+| Hands-on in tools | 50% | 15:00 | Edit, prompt, inspect, audition or run a reproducible test in a named tool. |
+| Full view | 50% | 15:00 | The game or application fills the screen at normal scale. A transient overlay is fine. |
+| Camera visible | 25% | 7:30 | Every visible second of the presenter, including overlays, split screens and full camera. Voiceover alone counts as zero. |
+| Framed presentation | 10–20% | 3:00–6:00 | A window on a designed backdrop with text or statistics beside it. Aim for 4:30. |
+
+Give each interval one primary layout. Track the camera and the demo separately. A full-screen browser with a face inset for 10 seconds while you change a material contributes 10 seconds to all three measures, and 10 seconds to total runtime. If the face disappears after 3 seconds, split that interval at 3 seconds. Count a still containing the presenter as visible. Keep the preview for the remaining 7 seconds camera-free. A slide listing tools and a completed game montage both count as zero hands-on time.
+
+Keep an ordered JSON edit list beside the planning work. Set `duration` in seconds. Each item in `scenes` needs a unique `id`, numeric `start` and `end`, a primary `layout` such as `full`, `framed`, `presenter`, `comparison` or `study`, plus two independent fields.
+
+- `camera` is `off`, `overlay` or `presenter`. The last two both count toward 25%. For a presenter beside a reference, choose the composition as the layout and set camera according to who leads.
+- `demo` is the tool and an observable action in a short string, or JSON `null` when there is no hands-on action. A model name on its own does not qualify.
+- Add `chapter` (1–5) and `title_seconds` (1–2) at chapter entrances. Optional `image` points to a local preview relative to the list. Use a fresh interval whenever the layout, camera or action changes. Count titles once, inside their incoming interval.
+
+Try the [30-minute example](example.json) with `python3 -B scripts/check_timing.py references/example.json --strict`. The helper checks time coverage, IDs, chapter order, preview paths and all four targets. Strict mode also fails on adjacent framed presentations. Check the actual images for placement and verify that each named interaction happens on screen. For custom targets read the reported seconds and compare them with the brief manually.
 
 ## Plan the production pass
 

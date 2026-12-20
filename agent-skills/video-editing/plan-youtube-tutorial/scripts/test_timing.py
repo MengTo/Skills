@@ -1,7 +1,7 @@
 import tempfile
 import unittest
 from pathlib import Path
-from check_timing import check
+from check_timing import check, coverage
 
 
 class EditTests(unittest.TestCase):
@@ -10,9 +10,10 @@ class EditTests(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
         self.root = Path(self.tmp.name)
         self.shots = [
-            dict(id="a", start=0, end=50, layout="full", chapter=1, title_seconds=1.5),
-            dict(id="b", start=50, end=65, layout="framed"),
-            dict(id="c", start=65, end=100, layout="comparison"),
+            dict(id="a", start=0, end=50, layout="full", chapter=1, title_seconds=1.5, camera="off", demo="Codex · Run the scene"),
+            dict(id="b", start=50, end=65, layout="framed", camera="off", demo=None),
+            dict(id="c", start=65, end=90, layout="comparison", camera="overlay", demo=None),
+            dict(id="d", start=90, end=100, layout="study", camera="off", demo=None),
         ]
         self.plan = dict(duration=100, scenes=self.shots)
 
@@ -20,6 +21,47 @@ class EditTests(unittest.TestCase):
         totals, notes = check(self.plan, self.root, 1)
         self.assertEqual(totals["full"], 50)
         self.assertEqual(totals["framed"], 15)
+        self.assertFalse(notes)
+
+    def test_overlay_counts_and_screen_time_does_not_assume_demo(self):
+        self.shots[0]["demo"] = None
+        self.shots[3]["camera"] = "presenter"
+        totals, notes = check(self.plan, self.root, 1)
+        self.assertEqual(coverage(self.shots), (35, 0))
+        self.assertEqual(sum(totals.values()), 100)
+        self.assertEqual(len(notes), 2)
+        self.assertTrue(any("overlays" in s for s in notes))
+        self.assertTrue(any("tool demos" in s for s in notes))
+
+    def test_simultaneous_demo_and_inset(self):
+        self.shots[0]["camera"] = "overlay"
+        self.assertEqual(coverage(self.shots), (75, 50))
+        totals, notes = check(self.plan, self.root, 1)
+        self.assertEqual(len(notes), 1)
+        self.assertEqual(sum(totals.values()), 100)
+
+    def test_missing_and_invalid_attributes(self):
+        for field, value in (("camera", None), ("camera", True), ("demo", True), ("demo", "   ")):
+            with self.subTest(field=field, value=value):
+                saved = self.shots[1].pop(field)
+                self.assertRaises(ValueError, check, self.plan, self.root, 1)
+                self.shots[1][field] = value
+                self.assertRaises(ValueError, check, self.plan, self.root, 1)
+                self.shots[1][field] = saved
+
+    def test_presentation_limits_are_inclusive(self):
+        for end, ok in ((59, False), (60, True), (70, True), (71, False)):
+            self.shots[1]["end"] = self.shots[2]["start"] = end
+            notes = check(self.plan, self.root, 1)[1]
+            self.assertEqual(any("10–20%" in s for s in notes), not ok)
+
+    def test_example_matches_30_minute_plan(self):
+        import json
+        path = Path(__file__).resolve().parents[1] / "references" / "example.json"
+        data = json.loads(path.read_text(encoding="utf-8"))
+        totals, notes = check(data, path.parent)
+        self.assertEqual(coverage(data["scenes"]), (450, 900))
+        self.assertEqual((totals["full"], totals["framed"]), (900, 270))
         self.assertFalse(notes)
 
     def test_gap_overlap_or_repeated_id(self):

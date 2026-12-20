@@ -13,6 +13,16 @@ These are the skills I open sourced from my landing pages, games and films. Give
 | [Saltmere](https://threeui.com/saltmere) | A coastal field station with 3D instruments, a crane that dissolves into particles and interactive terrain maps. I had a working prototype in 30 minutes. The finished page took about 20 hours of agent time over four days. | [Hover Particle Dissolve](agent-skills/3d/hover-particle-dissolve/SKILL.md) · [Interactive Topography](agent-skills/3d/interactive-topography/SKILL.md) |
 | [Cloud Pass](https://threeui.com/cloud-pass) | I built an endless Three.js motorcycle ride over a few days. Short stretches of road repeat while the distant hills move slowly. A scroll-controlled fisheye widens the view around the rider. | [Endless Riding Parallax](agent-skills/3d/endless-riding-parallax/SKILL.md) · [Scroll Fisheye Dolly Zoom](agent-skills/3d/scroll-fisheye-dolly-zoom/SKILL.md) |
 
+## Rain Hollow
+
+I built *Rain Hollow*, an old-school Diablo-inspired game with procedural dungeons, using Astra 6.3. I used Muse Video 2 to study how the bosses move, then rebuilt the attacks in Three.js.
+
+1. [Game Bosses](agent-skills/game-development/game-bosses/SKILL.md) — Give the Keywarden a chain you can dodge, block or stop with a gate. Build four fights with different ways to win.
+2. [Video to Animations](agent-skills/game-development/video-to-animations/SKILL.md) — Turn a five-second clip into a playable throw. Keep the grip on the chain and stagger the Rogue’s seven knives.
+3. [Procedural Dungeons](agent-skills/game-development/procedural-dungeons/SKILL.md) — Generate five kinds of floors and test every path, including the second bridge across a flooded cave.
+
+[How I built Rain Hollow](RAIN-HOLLOW.md) · [Install all three and replay the fight](RAIN-HOLLOW.md#use-the-three-skills)
+
 ## Room 07 · Five Three.js skills
 
 Explore [Room 07](https://mengto.com/) or [install all five skills together](ROOM-07.md#use-the-skills). Each skill includes a scene from the room and a working code example.
@@ -258,6 +268,24 @@ agent-skills/
       demo/
   game-development/
     README.md
+    game-bosses/
+      SKILL.md
+      agents/
+      assets/
+      references/
+      scripts/
+    video-to-animations/
+      SKILL.md
+      agents/
+      assets/
+      references/
+      scripts/
+    procedural-dungeons/
+      SKILL.md
+      agents/
+      assets/
+      references/
+      scripts/
     game-vfx/
       SKILL.md
       references/
@@ -487,7 +515,7 @@ Conventions:
 
 ## Current library
 
-This snapshot contains **307 skills** across twelve categories.
+This snapshot contains **310 skills** across twelve categories.
 
 Use `find agent-skills -name SKILL.md | sort` for the source of truth.
 
@@ -659,11 +687,13 @@ Combat animation and combat skills that read and look like Diablo IV, measured a
 - `lightning-energy-skill-vfx` - a skill's effects as one language in Three.js: lightning that reaches out as a stepped leader, flares, holds and fades, one discharge at a time, with forks of forks and hair-fine branchlets; a storm-cloud orb with plasma-globe arcs that churns in place and carries its own torn black shadow; ground strikes that crawl along the stone's cracks; refraction-only air fronts, sparks, fractured debris and ink-negative impact frames, with a reusable module, a five-beat demo on a scanned CC0 floor and a blind-judged scorecard.
 - `water-crystal-skill-vfx` - a water and crystal skill's effects as one language in Three.js: clear water that bends and mirrors instead of glowing teal; a sphere-traced water orb whose drop modes, capillary rings and drifting warp deform it in place, with a crisp inverted horizon and a silver rim; beaded streams wound up out of tide pools, a lash that whips into a torn, lopsided splash crown, and analytic ripple rings and rain; quartz traced against its own planes (total internal reflection, a clamped dispersion fringe, fracture discs, a white-hot root glow and a climbing resonance band) that grows out of the water and shatters into splinters resting on the rock with real contact; flat mirror pools with a moon-glitter column on a tidal rock flat laid out from target images, with a reusable module, a five-beat demo on a scanned CC0 floor and a target-image scorecard.
 
-### Game development (49)
+### Game development (52)
 
 Playable Three.js and browser-game workflows. See the [game-development guide](agent-skills/game-development/README.md) for the skill-selection table and system boundaries.
 
 See [Alderford game skills](#alderford-game-skills) for reactive spell effects, multipart character rigs and visual testing in motion.
+
+Use the [three Rain Hollow skills](#rain-hollow) to generate a dungeon, stage a boss fight and turn reference footage into a timed attack.
 
 From Brackenmere, use [First-person spellblade](agent-skills/game-development/build-first-person-spellblade/SKILL.md) for sword grip and off-hand casting, [Elemental spells](agent-skills/game-combat/build-elemental-spells/SKILL.md) for the effects and hits, and [Wayfinder HUD](agent-skills/game-development/build-wayfinder-hud/SKILL.md) for the illustrated map, portrait, skill slots and logo.
 

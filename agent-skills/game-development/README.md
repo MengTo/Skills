@@ -8,6 +8,9 @@ Start with the narrowest matching skill. Combine skills only when the task cross
 
 | Need | Start with |
 | --- | --- |
+| Build a boss with a readable windup, fair defenses, changing phases and a reward that persists | [Game Bosses](game-bosses/SKILL.md) |
+| Turn video landmarks into a Three.js skeletal animation with accurate contacts and weapon trails | [Video to Animations](video-to-animations/SKILL.md) |
+| Generate seeded caves and dungeons with alternate routes, safe boss rooms and camera clearance | [Procedural Dungeons](procedural-dungeons/SKILL.md) |
 | Turn a Muse Video 2 study into a three.js spell that reacts to water, terrain and creatures | [Game VFX](game-vfx/SKILL.md) |
 | Rig a multipart Tripo3D character, fit armor and solve weapon, foot and bite contacts | [Character Rig](character-rig/SKILL.md) |
 | Iterate on a visual target until it holds up in motion, on a second route and under load | [AAA Realism Persistence](aaa-realism-persistence/SKILL.md) |
@@ -56,6 +59,8 @@ Start with the narrowest matching skill. Combine skills only when the task cross
 
 ## Foundation and world
 
+- [`procedural-dungeons`](procedural-dungeons/SKILL.md) — turn a room graph into the collision grid, a playable route and an editor blockout.
+
 - [`build-isometric-arpg`](build-isometric-arpg/SKILL.md) — assemble one coherent production-ready action-RPG loop in vertical slices.
 - [`author-game-levels`](author-game-levels/SKILL.md) — author flat, readable routes with separated collision/navigation/visual layers and source-motivated lighting.
 - [`build-game-map-editor`](build-game-map-editor/SKILL.md) — build or audit production-linked browser map editors for Three.js and isometric games.
@@ -63,6 +68,9 @@ Start with the narrowest matching skill. Combine skills only when the task cross
 - [`build-mobile-threejs-games`](build-mobile-threejs-games/SKILL.md) — treat mobile controls, safe areas, responsive HUD, orientation, and performance as primary surfaces.
 
 ## Combat, enemies, and encounters
+
+- [`game-bosses`](game-bosses/SKILL.md) — choose counters, commit to an attack and test what happens on a hit, a miss and an interruption.
+- [`video-to-animations`](video-to-animations/SKILL.md) — study a filmed movement, retime it to combat and bind it to the rig.
 
 - [`design-action-combat`](design-action-combat/SKILL.md) — specify startup, active, recovery, contact authority, defense, interruption, and deterministic combat proof.
 - [`build-threejs-enemy-systems`](build-threejs-enemy-systems/SKILL.md) — define portable enemy content, model/rig/collider/socket conventions, movesets, runtime hooks, fallbacks, and fixtures.
@@ -88,6 +96,8 @@ Start with the narrowest matching skill. Combine skills only when the task cross
 - [`ship-web-games`](ship-web-games/SKILL.md) — release an exact verified commit and prove the deployed game separately from local readiness.
 
 ## Important boundaries
+
+In [Rain Hollow](../../RAIN-HOLLOW.md), Procedural Dungeons determines where a fight fits. Game Bosses decides when a strike lands. Video to Animations makes the hand and weapon meet that moment. [Replay all three together](../../RAIN-HOLLOW.md#use-the-three-skills).
 
 Use the [Alderford workflows](../../README.md#alderford-game-skills) together when a spell depends on a moving hand or a visible ground contact. Start with the rig for the physical anchor, Game VFX for the response and AAA Realism Persistence for matched replays and regression checks.
 

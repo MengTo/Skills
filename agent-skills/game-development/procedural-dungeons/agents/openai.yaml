@@ -1,0 +1,4 @@
+interface:
+  display_name: "Procedural Dungeons"
+  short_description: "Generate seeded dungeons with verifiable routes"
+  default_prompt: "Use $procedural-dungeons to generate a cave with a flooded crossing, a reward branch and a boss room, then verify it across seeds."

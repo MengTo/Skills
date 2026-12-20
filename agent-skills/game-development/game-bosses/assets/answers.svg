@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="630" viewBox="0 0 1280 630" role="img" aria-labelledby="title desc">
+<title id="title">Five responses to a committed chain attack</title>
+<desc id="desc">The player stands five metres away. Only an unguarded hit pulls them. Moving sideways leaves the hook free to miss at 6.5 metres. A gate stops the hook at two metres.</desc>
+<rect width="1280" height="630" fill="#10191e"/>
+<g fill="#f5eddb" font-family="Arial, sans-serif">
+<text x="50" y="51" font-size="16" letter-spacing="3" fill="#dec795">RAIN HOLLOW   /   01     GAME BOSSES</text>
+<text x="50" y="112" font-size="46" font-family="Georgia,serif">One throw, five answers</text>
+<text x="1230" y="107" text-anchor="end" font-size="19" fill="#9eafb7">60 Hz   /   Player at 5 m</text>
+<path d="M50 147H1230" stroke="#3a484d"/>
+<text x="50" y="203" font-size="16" letter-spacing="2" fill="#9eafb7">INPUT</text>
+<text x="1040" y="203" font-size="16" letter-spacing="2" fill="#9eafb7">RESULT</text>
+<path d="M308 211V552" stroke="#26343b"/><text x="308" y="203" text-anchor="middle" font-size="16" fill="#9eafb7">0</text>
+<path d="M413 211V552" stroke="#26343b"/><text x="413" y="203" text-anchor="middle" font-size="16" fill="#9eafb7">1</text>
+<path d="M518 211V552" stroke="#26343b"/><text x="518" y="203" text-anchor="middle" font-size="16" fill="#9eafb7">2</text>
+<path d="M623 211V552" stroke="#26343b"/><text x="623" y="203" text-anchor="middle" font-size="16" fill="#9eafb7">3</text>
+<path d="M728 211V552" stroke="#26343b"/><text x="728" y="203" text-anchor="middle" font-size="16" fill="#9eafb7">4</text>
+<path d="M833 211V552" stroke="#26343b"/><text x="833" y="203" text-anchor="middle" font-size="16" fill="#9eafb7">5</text>
+<path d="M938 211V552" stroke="#26343b"/><text x="938" y="203" text-anchor="middle" font-size="16" fill="#9eafb7">6</text>
+<path d="M990.5 211V552" stroke="#26343b"/><text x="990.5" y="203" text-anchor="middle" font-size="16" fill="#9eafb7">6.5</text>
+<g transform="translate(0 250)">
+    <text x="50" y="7" font-size="21">Stand still</text>
+    <path d="M308 0H990.5" stroke="#405058" stroke-dasharray="4 5"/>
+    <path d="M308 0H833" stroke="#ff9475" stroke-width="3"/>
+    <path d="M820 -6l13 6 -13 6" fill="none" stroke="#ff9475" stroke-width="3"/>
+    <circle cx="308" r="11" fill="#253338" stroke="#dec795" stroke-width="2"/>
+    <path d="M305 -5l7 5 -7 5z" fill="#dec795"/>
+    <circle cx="833" cy="0" r="10" fill="#ff9475" stroke="#ff9475" stroke-width="2"/>
+    <text x="1040" y="7" font-size="20" fill="#ff9475">−4 HP + pull</text>
+    </g>
+<g transform="translate(0 318)">
+    <text x="50" y="7" font-size="21">Roll through</text>
+    <path d="M308 0H990.5" stroke="#405058" stroke-dasharray="4 5"/>
+    <path d="M308 0H833" stroke="#80e3ca" stroke-width="3"/>
+    <path d="M820 -6l13 6 -13 6" fill="none" stroke="#80e3ca" stroke-width="3"/>
+    <circle cx="308" r="11" fill="#253338" stroke="#dec795" stroke-width="2"/>
+    <path d="M305 -5l7 5 -7 5z" fill="#dec795"/>
+    <circle cx="833" cy="0" r="10" fill="#10191e" stroke="#80e3ca" stroke-width="2"/>
+    <path d="M812 -7q21 -22 42 0" fill="none" stroke="#80e3ca" stroke-width="2"/>
+    <text x="1040" y="7" font-size="20" fill="#80e3ca">Dodge · 0 dmg</text>
+    </g>
+<g transform="translate(0 386)">
+    <text x="50" y="7" font-size="21">Raise shield</text>
+    <path d="M308 0H990.5" stroke="#405058" stroke-dasharray="4 5"/>
+    <path d="M308 0H833" stroke="#b8b8ff" stroke-width="3"/>
+    <path d="M820 -6l13 6 -13 6" fill="none" stroke="#b8b8ff" stroke-width="3"/>
+    <circle cx="308" r="11" fill="#253338" stroke="#dec795" stroke-width="2"/>
+    <path d="M305 -5l7 5 -7 5z" fill="#dec795"/>
+    <circle cx="833" cy="0" r="10" fill="#10191e" stroke="#b8b8ff" stroke-width="2"/>
+    <path d="M818 -14q-9 14 0 28" stroke="#b8b8ff" stroke-width="5" fill="none"/>
+    <text x="1040" y="7" font-size="20" fill="#b8b8ff">Block · 0 dmg</text>
+    </g>
+<g transform="translate(0 454)">
+    <text x="50" y="7" font-size="21">Step aside</text>
+    <path d="M308 0H990.5" stroke="#405058" stroke-dasharray="4 5"/>
+    <path d="M308 0H990.5" stroke="#83ccff" stroke-width="3"/>
+    <path d="M977.5 -6l13 6 -13 6" fill="none" stroke="#83ccff" stroke-width="3"/>
+    <circle cx="308" r="11" fill="#253338" stroke="#dec795" stroke-width="2"/>
+    <path d="M305 -5l7 5 -7 5z" fill="#dec795"/>
+    <path d="M833 -6v-13" stroke="#83ccff" stroke-width="2"/>
+    <circle cx="833" cy="-22" r="10" fill="#10191e" stroke="#83ccff" stroke-width="2"/>
+    <text x="1040" y="7" font-size="20" fill="#83ccff">Miss · 0 dmg</text>
+    </g>
+<g transform="translate(0 522)">
+    <text x="50" y="7" font-size="21">Close gate</text>
+    <path d="M308 0H990.5" stroke="#405058" stroke-dasharray="4 5"/>
+    <path d="M308 0H518" stroke="#ffd58a" stroke-width="3"/>
+    <path d="M505 -6l13 6 -13 6" fill="none" stroke="#ffd58a" stroke-width="3"/>
+    <circle cx="308" r="11" fill="#253338" stroke="#dec795" stroke-width="2"/>
+    <path d="M305 -5l7 5 -7 5z" fill="#dec795"/>
+    <path d="M518 -20v40m7 -40v40" stroke="#ffd58a" stroke-width="4"/>
+    <circle cx="833" cy="0" r="10" fill="#10191e" stroke="#ffd58a" stroke-width="2"/>
+    <text x="1040" y="7" font-size="20" fill="#ffd58a">Cover · 0 dmg</text>
+    </g>
+<path d="M50 564H1230" stroke="#3a484d"/>
+<text x="50" y="605" font-size="19" fill="#abc0cb">Tick 23   ·   Aim locks</text>
+<text x="335" y="605" font-size="19" fill="#abc0cb">59   ·   Release</text>
+<text x="600" y="605" font-size="19" fill="#abc0cb">73–81   ·   Contact window</text>
+<text x="1000" y="605" font-size="19" fill="#abc0cb">179   ·   Ready again</text>
+</g></svg>

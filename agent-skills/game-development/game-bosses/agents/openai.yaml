@@ -1,0 +1,4 @@
+interface:
+  display_name: "Game Bosses"
+  short_description: "Build readable boss fights with fair counters"
+  default_prompt: "Use $game-bosses to build a two-phase guardian and prove that I can dodge, block or punish its signature attack."

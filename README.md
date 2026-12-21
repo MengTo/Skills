@@ -2,6 +2,8 @@
 
 These are the skills I open sourced from my landing pages, games and films. Give a linked `SKILL.md` to Codex, Claude Code or Cursor with the page or scene you want to build.
 
+At [DesignCode](https://designcode.io), I teach courses on using AI tools to build apps and games.
+
 ![Exuvia in the rain and Folvra’s coin handoff above Saltmere’s coastal atlas and the Cloud Pass motorbike ride](assets/landing-page-skills.gif)
 
 ## Skills from the cover

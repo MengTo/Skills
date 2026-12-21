@@ -59,6 +59,18 @@ function readJpegDimensions(file) {
   return null;
 }
 
+function htmlOutsideCommentsAndDataUris(html) {
+  return html
+    // HTML comments and inline data: payloads never fetch a remote resource.
+    .replace(/<!--[\s\S]*?-->/g, "")
+    .replace(/url\(\s*(["']?)([\s\S]*?)\1\s*\)/gi, (match, quote, value) =>
+      /^\s*data:/i.test(value) ? "url()" : match,
+    )
+    .replace(/(\b[\w-]+\s*=\s*)(["'])([\s\S]*?)\2/g, (match, prefix, quote, value) =>
+      /^\s*data:/i.test(value) ? prefix + quote + quote : match,
+    );
+}
+
 for (const skillFile of skillFiles) {
   const parts = skillFile.split("/");
   const category = parts[1];
@@ -116,7 +128,9 @@ for (const skillFile of skillFiles) {
     if (!sourceDerived && category !== "codex" && !html.includes("prefers-reduced-motion")) {
       fail(path.relative(root, htmlFile), "missing reduced-motion fallback");
     }
-    if (!sourceDerived && /https?:\/\/[^"'\s<>]+/i.test(html)) fail(path.relative(root, htmlFile), "remote URL found; demos must be self-contained");
+    if (!sourceDerived && /https?:\/\/[^"'\s<>]+/i.test(htmlOutsideCommentsAndDataUris(html))) {
+      fail(path.relative(root, htmlFile), "remote URL found; demos must be self-contained");
+    }
     if (/\/Users\/|file:\/\//i.test(html)) fail(path.relative(root, htmlFile), "personal absolute path found");
     if (!sourceDerived && /[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/.test(html)) fail(path.relative(root, htmlFile), "email address found");
 

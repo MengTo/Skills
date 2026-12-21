@@ -256,7 +256,7 @@ function parseFrontmatter(source) {
   if (!nameMatch || !descriptionMatch) throw new Error("Missing name or description");
   return {
     name: nameMatch[1].trim(),
-    description: descriptionMatch[1].trim().replace(/^"|"$/g, ""),
+    description: descriptionMatch[1].trim().replace(/^(["'])(.*)\1$/, "$2"),
   };
 }
 

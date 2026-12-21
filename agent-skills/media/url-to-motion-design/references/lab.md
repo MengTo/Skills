@@ -8,7 +8,7 @@ iframe with Fil's runtime, seeks it frame by frame and posts JPEGs back. Many bu
 Add a config to the project's `.claude/launch.json` once (the lab needs the facet-studio repo for the runtime):
 ```json
 { "name": "url-motion-lab", "runtimeExecutable": "node",
-  "runtimeArgs": ["/Users/mengto/.claude/skills/url-to-motion-design/lab/server.mjs", "5212"], "port": 5212 }
+  "runtimeArgs": ["<skill>/lab/server.mjs", "5212"], "port": 5212 }
 ```
 then `preview_start {name: "url-motion-lab"}` (opens the runner tab at localhost:5212). A hidden pane gives a new tab a 0×0 viewport
 and no animation frames, so the first render times out: right away `resize_window` the runner tab to 1440×900, `navigate` it to

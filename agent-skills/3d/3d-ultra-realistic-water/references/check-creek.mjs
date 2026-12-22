@@ -9,4 +9,6 @@ assert.deepEqual(bedTransmission(0,1,[.8,.4,.2]),[1,1,1]);
 const [r,g,b]=bedTransmission(1,.8,[.8,.4,.2]);assert.ok(r<g && g<b && b<1);
 assert.equal(waterFresnel(1),.0204);assert.equal(waterFresnel(0),1);
 assert.ok(Math.abs(cascadeAt(.35,2,1.1).drop-.35)<1e-10);
+assert.throws(()=>cascadeAt(NaN,1,1),RangeError);
+assert.throws(()=>cascadeAt(1,NaN,1),RangeError);
 console.log('Creek optics and flow checks passed.');

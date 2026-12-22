@@ -124,7 +124,8 @@ for (const skillFile of skillFiles) {
       .map((match) => match[1])
       .filter((reference) => !/^(?:data:|javascript:|mailto:)/i.test(reference));
     for (const reference of references) {
-      if (sourceDerived && /^(?:https?:|\/|\?|#)/i.test(reference)) continue;
+      if (/^https?:/i.test(reference)) continue;
+      if (sourceDerived && /^(?:\/|\?|#)/i.test(reference)) continue;
       if (sourceDerived && !reference.startsWith("assets/")) continue;
       const decoded = decodeURIComponent(reference.split("?")[0]);
       const target = path.resolve(demoDirectory, decoded);

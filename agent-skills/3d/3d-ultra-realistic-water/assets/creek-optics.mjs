@@ -17,7 +17,7 @@ export function waterFresnel(cosView) {
   return .0204+.9796*Math.pow(1-angle,5);
 }
 export function cascadeAt(head,t,inlet) {
-  if(head<0||t<0)throw new RangeError('Head and time must be nonnegative');
+  if(!(head>=0&&t>=0))throw new RangeError('Head and time must be nonnegative');
   const age=Math.min(t,Math.sqrt(2*head/9.81));
   return {downstream:inlet*age,drop:.5*9.81*age*age};
 }

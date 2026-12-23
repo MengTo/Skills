@@ -128,7 +128,8 @@ for (const skillFile of skillFiles) {
       if (sourceDerived && !reference.startsWith("assets/")) continue;
       const decoded = decodeURIComponent(reference.split("?")[0]);
       const target = path.resolve(demoDirectory, decoded);
-      if (!target.startsWith(demoDirectory)) {
+      const relative = path.relative(demoDirectory, target);
+      if (relative === ".." || relative.startsWith(".." + path.sep) || path.isAbsolute(relative)) {
         fail(path.relative(root, htmlFile), "reference escapes demo folder: " + reference);
       } else if (!existsSync(target)) {
         fail(path.relative(root, htmlFile), "missing referenced file: " + reference);
